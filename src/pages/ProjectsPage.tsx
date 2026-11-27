@@ -2,6 +2,7 @@ import { useMemo, useState } from 'react';
 import { AnimatePresence, motion, useReducedMotion } from 'motion/react';
 import { ArrowLeft, ArrowRight, ArrowUpRight } from 'lucide-react';
 import { PROJECTS, ProjectCategory } from '../data/projects';
+import { HOME_CONTENT } from '../data/siteContent';
 import { ResilientImage } from '../components/ResilientImage';
 import { Reveal } from '../components/MotionPrimitives';
 
@@ -13,10 +14,9 @@ interface ProjectsPageProps {
 const CATEGORIES: ProjectCategory[] = [
   'All',
   'Game Development',
-  'Science & Research',
-  'Technology',
-  'Creative Design',
-  'Experiments',
+  'Creative Technology',
+  'Interactive Experiences',
+  'Future',
 ];
 
 export function ProjectsPage({ selectedSlug, onNavigate }: ProjectsPageProps) {
@@ -59,11 +59,11 @@ export function ProjectsPage({ selectedSlug, onNavigate }: ProjectsPageProps) {
 
           <header className="space-y-4 pb-8 border-b border-[#D9D6C9]">
             <div className="flex flex-wrap items-center gap-2.5 text-xs text-[#4E574D]">
+              <span className="font-mono text-[#1D4435]">{selectedProject.number}</span>
+              <span aria-hidden="true">·</span>
               <span className="font-medium text-[#1D4435]">{selectedProject.category}</span>
               <span aria-hidden="true">·</span>
-              <span>Status: {selectedProject.status}</span>
-              <span aria-hidden="true">·</span>
-              <span className="font-mono tabular-nums">{selectedProject.year}</span>
+              <span>{selectedProject.status}</span>
             </div>
 
             <h1 className="font-serif text-4xl sm:text-5xl font-medium tracking-tight text-[#142D25]">
@@ -75,28 +75,26 @@ export function ProjectsPage({ selectedSlug, onNavigate }: ProjectsPageProps) {
             </p>
           </header>
 
-          <div className="aspect-16/10 overflow-hidden border border-[#D9D6C9] bg-[#E6E2D5]">
-            <ResilientImage
-              src={selectedProject.coverImage}
-              alt={selectedProject.coverAlt}
-              fallbackTitle={selectedProject.name}
-              className="w-full h-full object-cover"
-            />
-          </div>
-
-          <div className="grid grid-cols-1 sm:grid-cols-3 gap-6 py-6 border-y border-[#D9D6C9] text-sm">
-            <div className="space-y-1">
-              <p className="text-xs text-[#4E574D]">Scope</p>
-              <p className="font-medium text-[#142D25]">{selectedProject.role}</p>
+          {selectedProject.coverImage && (
+            <div className="aspect-16/10 overflow-hidden border border-[#D9D6C9] bg-[#E6E2D5]">
+              <ResilientImage
+                src={selectedProject.coverImage}
+                alt={selectedProject.coverAlt ?? selectedProject.name}
+                fallbackTitle={selectedProject.name}
+                className="w-full h-full object-cover"
+              />
             </div>
+          )}
+
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-6 py-6 border-y border-[#D9D6C9] text-sm">
             <div className="space-y-1">
-              <p className="text-xs text-[#4E574D]">Stack & Focus</p>
+              <p className="text-xs text-[#4E574D]">Focus Areas</p>
               <p className="font-mono text-xs text-[#202520] leading-relaxed">
-                {selectedProject.technologies.join(' · ')}
+                {selectedProject.focusAreas.join(' · ')}
               </p>
             </div>
             <div className="space-y-1">
-              <p className="text-xs text-[#4E574D]">Reference</p>
+              <p className="text-xs text-[#4E574D]">Destination</p>
               {isInternal ? (
                 <button
                   type="button"
@@ -132,10 +130,10 @@ export function ProjectsPage({ selectedSlug, onNavigate }: ProjectsPageProps) {
 
             <section className="space-y-3 pt-4 border-t border-[#D9D6C9]">
               <h2 className="font-serif text-2xl font-medium text-[#142D25]">
-                Architecture & Craft Notes
+                Direction & Structure
               </h2>
               <ul className="space-y-2.5 list-disc pl-5 text-[15px] leading-relaxed text-[#3D453C]">
-                {selectedProject.architectureNotes.map((note, idx) => (
+                {selectedProject.notes.map((note, idx) => (
                   <li key={idx}>{note}</li>
                 ))}
               </ul>
@@ -152,13 +150,13 @@ export function ProjectsPage({ selectedSlug, onNavigate }: ProjectsPageProps) {
         <Reveal className="space-y-6 pb-10 border-b border-[#D9D6C9]">
           <div className="space-y-3 max-w-2xl">
             <p className="font-mono text-xs text-[#1D4435]">
-              Project Discovery
+              Creations & Roadmap
             </p>
             <h1 className="font-serif text-4xl sm:text-5xl font-medium tracking-tight text-[#142D25]">
-              Projects, Studies & Blueprints
+              {HOME_CONTENT.creationsShowcase.heading}
             </h1>
             <p className="text-sm sm:text-base leading-relaxed text-[#4E574D]">
-              Organized across game development, science & research, technology, creative design, and experiments. Add or customize entries anytime in src/data/projects.ts.
+              {HOME_CONTENT.creationsShowcase.supportingText}
             </p>
           </div>
 
@@ -190,7 +188,6 @@ export function ProjectsPage({ selectedSlug, onNavigate }: ProjectsPageProps) {
           </div>
         </Reveal>
 
-        {/* Distinct Non-Repetitive Discovery Layout */}
         <AnimatePresence mode="wait">
           <motion.div
             key={activeCategory}
@@ -201,8 +198,7 @@ export function ProjectsPage({ selectedSlug, onNavigate }: ProjectsPageProps) {
             className="mt-10 space-y-10"
           >
             {filteredProjects.map((project, index) => {
-              const isDarkBand = index === 0;
-              if (isDarkBand) {
+              if (index === 0 && project.coverImage) {
                 return (
                   <article
                     key={project.id}
@@ -211,7 +207,7 @@ export function ProjectsPage({ selectedSlug, onNavigate }: ProjectsPageProps) {
                     <div className="lg:col-span-7 aspect-16/10 lg:aspect-auto overflow-hidden bg-[#0E201A]">
                       <ResilientImage
                         src={project.coverImage}
-                        alt={project.coverAlt}
+                        alt={project.coverAlt ?? project.name}
                         fallbackTitle={project.name}
                         className="w-full h-full object-cover transition-transform duration-500 ease-out group-hover:scale-[1.03]"
                       />
@@ -219,7 +215,9 @@ export function ProjectsPage({ selectedSlug, onNavigate }: ProjectsPageProps) {
                     <div className="lg:col-span-5 p-7 sm:p-10 flex flex-col justify-between gap-6">
                       <div className="space-y-4">
                         <div className="flex flex-wrap items-center gap-2 text-xs text-[#A8B6A0]">
-                          <span className="text-[#C7A559]">{project.category}</span>
+                          <span className="font-mono text-[#C7A559]">{project.number}</span>
+                          <span aria-hidden="true">·</span>
+                          <span>{project.category}</span>
                           <span aria-hidden="true">·</span>
                           <span>{project.status}</span>
                         </div>
@@ -230,7 +228,7 @@ export function ProjectsPage({ selectedSlug, onNavigate }: ProjectsPageProps) {
                           {project.description}
                         </p>
                         <p className="font-mono text-xs text-[#A8B6A0]">
-                          {project.technologies.join(' · ')}
+                          {project.focusAreas.join(' · ')}
                         </p>
                       </div>
 
@@ -240,7 +238,7 @@ export function ProjectsPage({ selectedSlug, onNavigate }: ProjectsPageProps) {
                           onClick={() => onNavigate(`/projects/${project.slug}`)}
                           className="inline-flex items-center gap-1.5 text-sm font-medium text-[#C7A559] hover:text-[#F3F0E6] transition-colors"
                         >
-                          <span>View Project</span>
+                          <span>View Entry</span>
                           <ArrowRight size={15} />
                         </button>
                         <a
@@ -248,8 +246,6 @@ export function ProjectsPage({ selectedSlug, onNavigate }: ProjectsPageProps) {
                           onClick={(e) => {
                             if (handleLinkClick(project.link)) e.preventDefault();
                           }}
-                          target={project.link.startsWith('#/') ? undefined : '_blank'}
-                          rel={project.link.startsWith('#/') ? undefined : 'noopener noreferrer'}
                           className="inline-flex items-center gap-1 text-xs text-[#A8B6A0] hover:text-[#F3F0E6] transition-colors"
                         >
                           <span>{project.linkLabel}</span>
@@ -266,27 +262,40 @@ export function ProjectsPage({ selectedSlug, onNavigate }: ProjectsPageProps) {
                   key={project.id}
                   className="group grid grid-cols-1 md:grid-cols-12 gap-6 sm:gap-8 items-center py-8 border-t border-[#D9D6C9]"
                 >
-                  <div
-                    className={`md:col-span-5 aspect-4/3 overflow-hidden border border-[#D9D6C9] bg-[#E6E2D5] ${
-                      index % 2 === 0 ? 'md:order-2' : ''
-                    }`}
-                  >
-                    <button
-                      type="button"
-                      onClick={() => onNavigate(`/projects/${project.slug}`)}
-                      className="w-full h-full block"
+                  {project.coverImage ? (
+                    <div
+                      className={`md:col-span-5 aspect-4/3 overflow-hidden border border-[#D9D6C9] bg-[#E6E2D5] ${
+                        index % 2 === 0 ? 'md:order-2' : ''
+                      }`}
                     >
-                      <ResilientImage
-                        src={project.coverImage}
-                        alt={project.coverAlt}
-                        fallbackTitle={project.name}
-                        className="w-full h-full object-cover transition-transform duration-500 ease-out group-hover:scale-[1.03]"
-                      />
-                    </button>
-                  </div>
+                      <button
+                        type="button"
+                        onClick={() => onNavigate(`/projects/${project.slug}`)}
+                        className="w-full h-full block"
+                      >
+                        <ResilientImage
+                          src={project.coverImage}
+                          alt={project.coverAlt ?? project.name}
+                          fallbackTitle={project.name}
+                          className="w-full h-full object-cover transition-transform duration-500 ease-out group-hover:scale-[1.03]"
+                        />
+                      </button>
+                    </div>
+                  ) : (
+                    <div className="md:col-span-5 border border-dashed border-[#BDB9A8] bg-[#EAE6DA] p-8 flex flex-col justify-center min-h-[180px]">
+                      <p className="font-mono text-xs text-[#4E574D]">
+                        Slot {project.number} · Open
+                      </p>
+                      <p className="font-serif text-xl text-[#142D25] mt-2">
+                        Ready for future additions in src/data/projects.ts
+                      </p>
+                    </div>
+                  )}
 
-                  <div className={`md:col-span-7 space-y-4 ${index % 2 === 0 ? 'md:order-1' : ''}`}>
+                  <div className={`md:col-span-7 space-y-4 ${index % 2 === 0 && project.coverImage ? 'md:order-1' : ''}`}>
                     <div className="flex flex-wrap items-center gap-2 text-xs text-[#4E574D]">
+                      <span className="font-mono text-[#1D4435]">{project.number}</span>
+                      <span aria-hidden="true">·</span>
                       <span className="font-medium text-[#1D4435]">{project.category}</span>
                       <span aria-hidden="true">·</span>
                       <span>{project.status}</span>
@@ -307,7 +316,7 @@ export function ProjectsPage({ selectedSlug, onNavigate }: ProjectsPageProps) {
                     </p>
 
                     <p className="font-mono text-xs text-[#4E574D]">
-                      {project.technologies.join(' · ')}
+                      {project.focusAreas.join(' · ')}
                     </p>
 
                     <div className="pt-2 flex flex-wrap items-center gap-6">
@@ -316,7 +325,7 @@ export function ProjectsPage({ selectedSlug, onNavigate }: ProjectsPageProps) {
                         onClick={() => onNavigate(`/projects/${project.slug}`)}
                         className="inline-flex items-center gap-1.5 text-sm font-medium text-[#1D4435] hover:text-[#142D25] hover:underline"
                       >
-                        <span>View Project</span>
+                        <span>View Entry</span>
                         <ArrowRight size={15} />
                       </button>
 
@@ -325,8 +334,6 @@ export function ProjectsPage({ selectedSlug, onNavigate }: ProjectsPageProps) {
                         onClick={(e) => {
                           if (handleLinkClick(project.link)) e.preventDefault();
                         }}
-                        target={project.link.startsWith('#/') ? undefined : '_blank'}
-                        rel={project.link.startsWith('#/') ? undefined : 'noopener noreferrer'}
                         className="inline-flex items-center gap-1 text-sm text-[#4E574D] hover:text-[#142D25] transition-colors"
                       >
                         <span>{project.linkLabel}</span>

@@ -1,169 +1,126 @@
 import gameWorldImg from '../assets/images/interest_game_world_1795787623002.jpg';
-import physicsCyclotronImg from '../assets/images/interest_physics_cyclotron_1795787624568.jpg';
 import techTopographyImg from '../assets/images/project_topography_engine_1795764261571.jpg';
-import graphicEditorialImg from '../assets/images/interest_graphic_editorial_1795787625405.jpg';
-import archiveImg from '../assets/images/project_archive_study_1795764262764.jpg';
+import gameHorizonImg from '../assets/images/game_horizon_concept_1795764262626.jpg';
 
 export type ProjectCategory =
   | 'All'
   | 'Game Development'
-  | 'Science & Research'
-  | 'Technology'
-  | 'Creative Design'
-  | 'Experiments';
+  | 'Creative Technology'
+  | 'Interactive Experiences'
+  | 'Future';
 
 export type ProjectStatus =
-  | 'Template Concept'
-  | 'In Exploration'
-  | 'Prototype Ready'
-  | 'Editable Entry';
+  | 'Ongoing Exploration'
+  | 'Concept & Prototyping'
+  | 'Upcoming Destination'
+  | 'Reserved Slot';
 
 export interface ProjectEntry {
   id: string;
+  number: string;
   slug: string;
   name: string;
   category: Exclude<ProjectCategory, 'All'>;
-  year: string;
   status: ProjectStatus;
   featured: boolean;
-  coverImage: string;
-  coverAlt: string;
+  coverImage?: string;
+  coverAlt?: string;
   description: string;
-  technologies: string[];
+  focusAreas: string[];
   link: string;
   linkLabel: string;
-  role: string;
   overview: string;
-  architectureNotes: string[];
-  accentTone: 'evergreen' | 'stone' | 'forest' | 'ivory';
+  notes: string[];
 }
 
 export const PROJECTS: ProjectEntry[] = [
   {
-    id: 'kinetic-arena-systems',
-    slug: 'kinetic-arena-systems',
-    name: 'Modular FPS & Movement Sandbox',
+    id: 'roblox-development',
+    number: '01',
+    slug: 'roblox-development',
+    name: 'ROBLOX DEVELOPMENT',
     category: 'Game Development',
-    year: 'Editable',
-    status: 'Template Concept',
+    status: 'Ongoing Exploration',
     featured: true,
     coverImage: gameWorldImg,
     coverAlt:
       'Architectural 3D level design greybox courtyard with volumetric twilight lighting and spatial grid sightlines',
     description:
-      'An expandable blueprint for original Roblox Studio and 3D FPS mechanics—covering character movement feel, combat state machines, greybox sightlines, and clean HUD feedback.',
-    technologies: ['Roblox Studio', 'Luau', 'Movement Systems', 'Level Design'],
-    link: 'https://github.com/your-username',
-    linkLabel: 'Repository Placeholder',
-    role: 'Systems & Level Concept (Editable)',
-    accentTone: 'evergreen',
+      'Exploring Roblox Studio, creating original gameplay systems, developing interactive worlds and turning game concepts into playable experiences.',
+    focusAreas: ['Roblox Studio', 'Gameplay Systems', 'Level Design', 'Interactive Worlds'],
+    link: '#/games',
+    linkLabel: 'Open Games Architecture',
     overview:
-      'Structured as a starter project slot for your Roblox Studio or original game systems. Highlights how movement responsiveness, vertical courtyard sightlines, and minimal combat UI work together before full art passes.',
-    architectureNotes: [
-      'Modular separation between character locomotion state, weapon recoil curves, and HUD telemetry.',
-      'Greybox architectural layout prioritizing clean sightlines, flank routes, and vertical elevation.',
-      'Prepared to link directly to a playable experience or Roblox place URL once published.',
+      'An ongoing creative track dedicated to building inside Roblox Studio—studying character movement, FPS mechanics, combat feel, progression structures, and atmospheric world design without inventing completed commercial releases.',
+    notes: [
+      'Modular Luau system architecture designed for responsive movement and crisp feedback.',
+      'Greybox spatial testing focused on sightlines, vertical traversal, and pacing.',
+      'Prepared to link directly to playable Roblox Studio places when ready.',
     ],
   },
   {
-    id: 'cyclotron-field-visualizer',
-    slug: 'cyclotron-field-visualizer',
-    name: 'Cyclotron & Lorentz Trajectory Study',
-    category: 'Science & Research',
-    year: 'Editable',
-    status: 'Prototype Ready',
+    id: 'innovation',
+    number: '02',
+    slug: 'innovation',
+    name: 'INNOVATION',
+    category: 'Creative Technology',
+    status: 'Concept & Prototyping',
     featured: true,
-    coverImage: physicsCyclotronImg,
-    coverAlt:
-      'Precision copper electromagnetic cyclotron coil and brass magnetic field poles on dark evergreen slate',
-    description:
-      'A computational physics and electromagnetism visualization exploring how perpendicular magnetic fields and alternating dee voltages accelerate charged particles along outward spirals.',
-    technologies: ['Electromagnetism', 'Cyclotron Theory', 'TypeScript', 'Canvas Physics'],
-    link: '#/experiments',
-    linkLabel: 'Open Interactive Study',
-    role: 'Research & Simulation (Editable)',
-    accentTone: 'forest',
-    overview:
-      'Connects classical cyclotron equations (f = qB / 2πm) with a live visual simulation on the Experiments page—letting visitors adjust magnetic flux density and accelerating gap voltage in real time.',
-    architectureNotes: [
-      'Numerical integration of Lorentz force F = q(E + v × B) across alternating dee gap crossings.',
-      'Visualizes orbital radius growth alongside kinetic energy gain without heavy math libraries.',
-      'Easily extensible toward relativistic frequency correction studies.',
-    ],
-  },
-  {
-    id: 'ai-creative-pipeline',
-    slug: 'ai-creative-pipeline',
-    name: 'AI-Assisted Creative Tooling Workspace',
-    category: 'Technology',
-    year: 'Editable',
-    status: 'In Exploration',
-    featured: false,
     coverImage: techTopographyImg,
     coverAlt:
       'Milled dark evergreen slate and brushed bronze plates engraved with fine topographic contours',
     description:
-      'A personal workflow study investigating how AI-assisted code generation, structured design tokens, and rapid prototyping turn raw technical ideas into working software.',
-    technologies: ['React', 'TypeScript', 'AI Workflows', 'Static Architecture'],
-    link: 'https://github.com/your-username',
-    linkLabel: 'Workflow Placeholder',
-    role: 'Builder & Experimenter (Editable)',
-    accentTone: 'stone',
+      'Exploring unconventional ideas, experimenting with technology and transforming concepts into creative digital projects.',
+    focusAreas: ['Creative Technology', 'AI-Assisted Workflows', 'Interactive Prototyping', 'Visual Systems'],
+    link: '#/experiments',
+    linkLabel: 'Open Interactive Lab',
     overview:
-      'Documents an intentional approach to AI-powered development where human taste, architectural boundaries, and visual restraint govern every generated output.',
-    architectureNotes: [
-      'Centralized typed data modules allow new projects, essays, and games to be added cleanly.',
-      'Static-first build ensures instant deployment to GitHub Pages with zero backend maintenance.',
+      'A space for bridging scientific curiosity, modern web technologies, AI-powered workflows, and visual design—testing unconventional concepts through interactive prototypes like the Cyclotron Orbit Simulator and Velocity Curve Lab.',
+    notes: [
+      'Connects physics concepts, motion design, and clean frontend engineering.',
+      'Every study starts as a focused prototype before expanding into larger tools.',
     ],
   },
   {
-    id: 'velocity-motion-system',
-    slug: 'velocity-motion-system',
-    name: 'Velocity Rhythm & Editorial Identity System',
-    category: 'Creative Design',
-    year: 'Editable',
-    status: 'Editable Entry',
+    id: 'game-hosting',
+    number: '03',
+    slug: 'game-hosting',
+    name: 'GAME HOSTING',
+    category: 'Interactive Experiences',
+    status: 'Upcoming Destination',
     featured: false,
-    coverImage: graphicEditorialImg,
+    coverImage: gameHorizonImg,
     coverAlt:
-      'Swiss typographic poster proofs on warm ivory cotton paper alongside an optical loupe and evergreen swatches',
+      'Misty evergreen mountain valley at dawn with a geometric stone observatory overlooking a still lake',
     description:
-      'An exploration bridging video velocity edits, keyframe easing curves, visual effects pacing, and editorial graphic typography into a unified digital brand language.',
-    technologies: ['Typography', 'Velocity Curves', 'VFX Timing', 'Brand Systems'],
-    link: '#/experiments',
-    linkLabel: 'Inspect Curve Study',
-    role: 'Visual & Motion Direction (Editable)',
-    accentTone: 'ivory',
+      'An upcoming destination for discovering and playing original games directly through my personal website.',
+    focusAreas: ['Playable Web Builds', 'Game Pages', 'Screenshots & Updates', 'Direct Hosting'],
+    link: '#/games',
+    linkLabel: 'Preview Hosting Template',
     overview:
-      'Examines how high-contrast speed-ramps from velocity editing translate into smooth, restrained UI choreography—combining sharp timing peaks with calm settling tails.',
-    architectureNotes: [
-      'Defines custom cubic-bezier easing curves inspired by optical speed-ramp envelopes.',
-      'Pairs high-contrast editorial serif display typography with disciplined geometric sans body copy.',
+      'Built directly into this website’s architecture so future original games can launch with dedicated detail pages, cover artwork, screenshot galleries, control guides, development logs, and embedded playable canvases.',
+    notes: [
+      'Supports both custom HTML5/WebGL canvases and external iframe game embeds.',
+      'Kept discreet until the first original game milestone is ready for public play.',
     ],
   },
   {
-    id: 'topographic-sandbox-lab',
-    slug: 'topographic-sandbox-lab',
-    name: 'Organic Geometry & Shader Experiments',
-    category: 'Experiments',
-    year: 'Editable',
-    status: 'Prototype Ready',
+    id: 'reserved-future-content',
+    number: '04',
+    slug: 'reserved-future-content',
+    name: 'RESERVED FOR FUTURE CONTENT',
+    category: 'Future',
+    status: 'Reserved Slot',
     featured: false,
-    coverImage: archiveImg,
-    coverAlt:
-      'Archival geometric diagrams on cotton paper and brushed aluminum caliper on stone surface',
     description:
-      'A modular collection of interactive mathematical sketches—combining pointer-reactive contour fields, golden-angle lattices, and atmospheric light studies.',
-    technologies: ['HTML5 Canvas', 'SVG Math', 'Harmonic Motion', 'Interactive UI'],
-    link: '#/experiments',
-    linkLabel: 'Launch Sandbox',
-    role: 'Experimental Design (Editable)',
-    accentTone: 'stone',
+      'Leave this slot ready for upcoming projects, experiments, or personal creations to be added later—without fabricated details.',
+    focusAreas: ['Editable Placeholder', 'Future Release'],
+    link: '#/contact',
+    linkLabel: 'Collaborate or Inquire',
     overview:
-      'Serves as a living laboratory where visual and mathematical concepts are tested in isolation before graduating into full applications or game environments.',
-    architectureNotes: [
-      'Built strictly with lightweight native Canvas 2D and SVG primitives for mobile smoothness.',
-      'Honors prefers-reduced-motion across every interactive canvas.',
+      'This entry is intentionally kept clean and unpopulated in src/data/projects.ts so new projects can be dropped in seamlessly without rewriting page layouts or inventing placeholder accomplishments.',
+    notes: [
+      'Edit title, category, cover image, and links in src/data/projects.ts whenever you are ready.',
     ],
   },
 ];
