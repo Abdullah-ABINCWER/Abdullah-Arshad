@@ -1,0 +1,316 @@
+import { useMemo, useState } from 'react';
+import { AnimatePresence, motion, useReducedMotion } from 'motion/react';
+import { ArrowLeft, ArrowRight, ArrowUpRight } from 'lucide-react';
+import { PROJECTS, ProjectCategory } from '../data/projects';
+import { ResilientImage } from '../components/ResilientImage';
+import { Reveal } from '../components/MotionPrimitives';
+
+interface ProjectsPageProps {
+  selectedSlug?: string;
+  onNavigate: (path: string) => void;
+}
+
+const CATEGORIES: ProjectCategory[] = [
+  'All',
+  'Web & Systems',
+  'Interactive',
+  'Design & Tooling',
+];
+
+export function ProjectsPage({ selectedSlug, onNavigate }: ProjectsPageProps) {
+  const [activeCategory, setActiveCategory] = useState<ProjectCategory>('All');
+  const prefersReduced = useReducedMotion();
+
+  const selectedProject = useMemo(
+    () => (selectedSlug ? PROJECTS.find((p) => p.slug === selectedSlug) : undefined),
+    [selectedSlug]
+  );
+
+  const filteredProjects = useMemo(() => {
+    if (activeCategory === 'All') return PROJECTS;
+    return PROJECTS.filter((project) => project.category === activeCategory);
+  }, [activeCategory]);
+
+  // Individual Project Detail View
+  if (selectedProject) {
+    return (
+      <div className="pt-28 pb-24 bg-[#F4F1E8] text-[#242923]">
+        <div className="max-w-4xl mx-auto px-6 sm:px-8 space-y-10">
+          <button
+            type="button"
+            onClick={() => onNavigate('/projects')}
+            className="inline-flex items-center gap-2 text-sm font-medium text-[#173D32] hover:text-[#102820] transition-colors"
+          >
+            <ArrowLeft size={16} />
+            <span>All Projects</span>
+          </button>
+
+          <header className="space-y-4 pb-8 border-b border-[#DEDCCF]">
+            <div className="flex flex-wrap items-center gap-2.5 text-xs text-[#525A4E]">
+              <span>{selectedProject.category}</span>
+              <span aria-hidden="true">·</span>
+              <span>Status: {selectedProject.status}</span>
+              <span aria-hidden="true">·</span>
+              <span className="font-mono tabular-nums">{selectedProject.year}</span>
+            </div>
+
+            <h1 className="font-serif text-4xl sm:text-5xl font-medium tracking-tight text-[#102820]">
+              {selectedProject.name}
+            </h1>
+
+            <p className="text-base sm:text-lg leading-relaxed text-[#3F463D]">
+              {selectedProject.description}
+            </p>
+          </header>
+
+          <div className="aspect-16/10 overflow-hidden rounded-lg border border-[#DEDCCF] bg-[#EAE6DA]">
+            <ResilientImage
+              src={selectedProject.coverImage}
+              alt={selectedProject.coverAlt}
+              fallbackTitle={selectedProject.name}
+              className="w-full h-full object-cover"
+            />
+          </div>
+
+          <div className="grid grid-cols-1 sm:grid-cols-3 gap-6 py-6 border-y border-[#DEDCCF] text-sm">
+            <div className="space-y-1">
+              <p className="text-xs text-[#525A4E]">Role</p>
+              <p className="font-medium text-[#102820]">{selectedProject.role}</p>
+            </div>
+            <div className="space-y-1">
+              <p className="text-xs text-[#525A4E]">Technologies</p>
+              <p className="font-mono text-xs text-[#242923] leading-relaxed">
+                {selectedProject.technologies.join(' · ')}
+              </p>
+            </div>
+            <div className="space-y-1">
+              <p className="text-xs text-[#525A4E]">Reference</p>
+              <a
+                href={selectedProject.link}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex items-center gap-1 font-medium text-[#173D32] hover:underline"
+              >
+                <span>{selectedProject.linkLabel}</span>
+                <ArrowUpRight size={14} />
+              </a>
+            </div>
+          </div>
+
+          <div className="space-y-8 max-w-prose">
+            <section className="space-y-3">
+              <h2 className="font-serif text-2xl font-medium text-[#102820]">
+                Project Overview
+              </h2>
+              <p className="text-base leading-[1.78] text-[#3F463D]">
+                {selectedProject.overview}
+              </p>
+            </section>
+
+            <section className="space-y-3 pt-4 border-t border-[#DEDCCF]">
+              <h2 className="font-serif text-2xl font-medium text-[#102820]">
+                Engineering & Design Notes
+              </h2>
+              <ul className="space-y-2.5 list-disc pl-5 text-[15px] leading-relaxed text-[#3F463D]">
+                {selectedProject.architectureNotes.map((note, idx) => (
+                  <li key={idx}>{note}</li>
+                ))}
+              </ul>
+            </section>
+          </div>
+        </div>
+      </div>
+    );
+  }
+
+  return (
+    <div className="pt-28 pb-24 bg-[#F4F1E8] text-[#242923]">
+      <div className="max-w-6xl mx-auto px-6 sm:px-8">
+        <Reveal className="flex flex-col md:flex-row md:items-end justify-between gap-6 pb-10 border-b border-[#DEDCCF]">
+          <div className="space-y-3 max-w-2xl">
+            <p className="text-xs font-medium text-[#486B56]">
+              Selected Portfolio
+            </p>
+            <h1 className="font-serif text-4xl sm:text-5xl font-medium tracking-tight text-[#102820]">
+              Projects & Systems
+            </h1>
+            <p className="text-sm sm:text-base leading-relaxed text-[#525A4E]">
+              Each entry below is structured in src/data/projects.ts so new work can be added in minutes. Starter descriptions avoid fabricated achievements.
+            </p>
+          </div>
+
+          {/* Segmented Category Filter */}
+          <div
+            role="tablist"
+            aria-label="Filter projects by category"
+            className="inline-flex items-center gap-1 p-1 bg-[#EAE6DA] border border-[#DEDCCF] rounded-lg self-start md:self-auto overflow-x-auto max-w-full"
+          >
+            {CATEGORIES.map((category) => {
+              const isActive = activeCategory === category;
+              return (
+                <button
+                  key={category}
+                  type="button"
+                  role="tab"
+                  aria-selected={isActive}
+                  onClick={() => setActiveCategory(category)}
+                  className={`px-3.5 py-2 text-xs font-medium rounded-md transition-colors whitespace-nowrap shrink-0 ${
+                    isActive
+                      ? 'bg-[#173D32] text-[#F4F1E8]'
+                      : 'text-[#525A4E] hover:text-[#102820]'
+                  }`}
+                >
+                  {category}
+                </button>
+              );
+            })}
+          </div>
+        </Reveal>
+
+        {/* Filtered Showcase */}
+        <AnimatePresence mode="wait">
+          <motion.div
+            key={activeCategory}
+            initial={prefersReduced ? false : { opacity: 0, y: 10 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={prefersReduced ? undefined : { opacity: 0, y: -6 }}
+            transition={{ duration: 0.25, ease: [0.16, 1, 0.3, 1] }}
+            className="mt-10 space-y-10"
+          >
+            {filteredProjects.map((project, index) => {
+              const isLead = index === 0;
+              if (isLead) {
+                return (
+                  <article
+                    key={project.id}
+                    className="group grid grid-cols-1 lg:grid-cols-12 bg-[#102820] text-[#F4F1E8] border border-[#2B594B] rounded-lg overflow-hidden"
+                  >
+                    <div className="lg:col-span-7 aspect-16/10 lg:aspect-auto overflow-hidden bg-[#0B1C16]">
+                      <ResilientImage
+                        src={project.coverImage}
+                        alt={project.coverAlt}
+                        fallbackTitle={project.name}
+                        className="w-full h-full object-cover transition-transform duration-500 ease-out group-hover:scale-[1.03]"
+                      />
+                    </div>
+                    <div className="lg:col-span-5 p-7 sm:p-10 flex flex-col justify-between gap-6">
+                      <div className="space-y-4">
+                        <div className="flex flex-wrap items-center gap-2 text-xs text-[#A6B49B]">
+                          <span className="text-[#C6A45D]">{project.category}</span>
+                          <span aria-hidden="true">·</span>
+                          <span>{project.status}</span>
+                          <span aria-hidden="true">·</span>
+                          <span className="font-mono tabular-nums">{project.year}</span>
+                        </div>
+                        <h2 className="font-serif text-3xl font-medium text-[#F4F1E8]">
+                          {project.name}
+                        </h2>
+                        <p className="text-sm sm:text-[15px] leading-relaxed text-[#DEDCCF]">
+                          {project.description}
+                        </p>
+                        <p className="font-mono text-xs text-[#A6B49B]">
+                          {project.technologies.join(' · ')}
+                        </p>
+                      </div>
+
+                      <div className="pt-4 border-t border-[#1E3F33] flex items-center justify-between gap-4">
+                        <button
+                          type="button"
+                          onClick={() => onNavigate(`/projects/${project.slug}`)}
+                          className="inline-flex items-center gap-1.5 text-sm font-medium text-[#C6A45D] hover:text-[#F4F1E8] transition-colors"
+                        >
+                          <span>View Project Brief</span>
+                          <ArrowRight size={15} />
+                        </button>
+                        <a
+                          href={project.link}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="inline-flex items-center gap-1 text-xs text-[#A6B49B] hover:text-[#F4F1E8] transition-colors"
+                        >
+                          <span>{project.linkLabel}</span>
+                          <ArrowUpRight size={13} />
+                        </a>
+                      </div>
+                    </div>
+                  </article>
+                );
+              }
+
+              return (
+                <article
+                  key={project.id}
+                  className="group grid grid-cols-1 md:grid-cols-12 gap-6 sm:gap-8 items-center py-8 border-t border-[#DEDCCF]"
+                >
+                  <div className="md:col-span-5 aspect-4/3 overflow-hidden rounded-lg border border-[#DEDCCF] bg-[#EAE6DA]">
+                    <button
+                      type="button"
+                      onClick={() => onNavigate(`/projects/${project.slug}`)}
+                      className="w-full h-full block"
+                    >
+                      <ResilientImage
+                        src={project.coverImage}
+                        alt={project.coverAlt}
+                        fallbackTitle={project.name}
+                        className="w-full h-full object-cover transition-transform duration-500 ease-out group-hover:scale-[1.03]"
+                      />
+                    </button>
+                  </div>
+
+                  <div className="md:col-span-7 space-y-4">
+                    <div className="flex flex-wrap items-center gap-2 text-xs text-[#525A4E]">
+                      <span className="font-medium text-[#486B56]">{project.category}</span>
+                      <span aria-hidden="true">·</span>
+                      <span>{project.status}</span>
+                      <span aria-hidden="true">·</span>
+                      <span className="font-mono tabular-nums">{project.year}</span>
+                    </div>
+
+                    <h2 className="font-serif text-2xl sm:text-3xl font-medium text-[#102820]">
+                      <button
+                        type="button"
+                        onClick={() => onNavigate(`/projects/${project.slug}`)}
+                        className="text-left hover:text-[#173D32] transition-colors"
+                      >
+                        {project.name}
+                      </button>
+                    </h2>
+
+                    <p className="text-[15px] leading-relaxed text-[#3F463D] max-w-xl">
+                      {project.description}
+                    </p>
+
+                    <p className="font-mono text-xs text-[#525A4E]">
+                      {project.technologies.join(' · ')}
+                    </p>
+
+                    <div className="pt-2 flex flex-wrap items-center gap-6">
+                      <button
+                        type="button"
+                        onClick={() => onNavigate(`/projects/${project.slug}`)}
+                        className="inline-flex items-center gap-1.5 text-sm font-medium text-[#173D32] hover:text-[#102820] hover:underline"
+                      >
+                        <span>Read Case Study</span>
+                        <ArrowRight size={15} />
+                      </button>
+
+                      <a
+                        href={project.link}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="inline-flex items-center gap-1 text-sm text-[#525A4E] hover:text-[#102820] transition-colors"
+                      >
+                        <span>{project.linkLabel}</span>
+                        <ArrowUpRight size={14} />
+                      </a>
+                    </div>
+                  </div>
+                </article>
+              );
+            })}
+          </motion.div>
+        </AnimatePresence>
+      </div>
+    </div>
+  );
+}
