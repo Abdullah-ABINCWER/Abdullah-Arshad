@@ -1,9 +1,9 @@
 import heroCanopyImg from '../assets/images/hero_sunlight_canopy_1795764260835.jpg';
 import atelierDeskImg from '../assets/images/about_atelier_desk_1795764260763.jpg';
 import gameWorldImg from '../assets/images/interest_game_world_1795787623002.jpg';
-import physicsCyclotronImg from '../assets/images/interest_physics_cyclotron_1795787624568.jpg';
 import techTopographyImg from '../assets/images/project_topography_engine_1795764261571.jpg';
 import graphicEditorialImg from '../assets/images/interest_graphic_editorial_1795787625405.jpg';
+import { MEDIA_ASSETS } from './mediaAssets';
 
 export const BRAND = {
   name: 'Abdullah Arshad',
@@ -27,11 +27,11 @@ export const BRAND = {
 
 export const INTRO_SEQUENCE = {
   brandLabel: 'Abdullah Arshad',
-  statement: 'IDEAS ARE ONLY THE BEGINNING.',
+  statement: 'CURIOUS BY NATURE. BUILT TO CREATE.',
   supportingLine:
-    'Exploring technology, science, creativity and the process of building something original.',
+    "Exploring ideas, building experiences and experimenting with what's possible.",
   skipLabel: 'Skip Intro',
-  enterLabel: 'Enter Space',
+  enterLabel: 'Enter Website',
 };
 
 export const HOME_CONTENT = {
@@ -39,7 +39,7 @@ export const HOME_CONTENT = {
   headlineLine1: 'CURIOUS BY NATURE.',
   headlineLine2: 'BUILT TO CREATE.',
   supportingDescription:
-    "A space for experiments, ideas, digital creations and the things I'm constantly exploring.",
+    "Exploring ideas, building experiences and experimenting with what's possible.",
   primaryCta: 'Explore Projects',
   secondaryCta: 'Discover My Interests',
 
@@ -95,9 +95,9 @@ export const HOME_CONTENT = {
         'Quantum Physics & Mathematical Modeling',
         'Research-Oriented Technical Inquiry',
       ],
-      image: physicsCyclotronImg,
+      image: MEDIA_ASSETS.cyclotronPhoto,
       imageAlt:
-        'Precision copper electromagnetic cyclotron coil and brass magnetic poles resting on dark evergreen slate',
+        'Archival laboratory photograph of researchers standing beside an early electromagnetic cyclotron accelerator',
     },
     {
       number: '03',
@@ -134,6 +134,13 @@ export const HOME_CONTENT = {
         'Minimalist Swiss typographic poster proofs on warm ivory paper alongside an optical loupe and evergreen swatches',
     },
   ],
+
+  projectsSection: {
+    eyebrow: '03 · Projects & Focus',
+    heading: "IDEAS, EXPERIMENTS & THINGS I'M BUILDING",
+    supportingText:
+      'A collection of digital creations, experiments and interactive experiences exploring game development, technology and innovation.',
+  },
 
   currentExplorations: {
     heading: 'Current Explorations',

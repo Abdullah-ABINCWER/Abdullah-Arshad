@@ -7,9 +7,10 @@ import { GAMES_CONFIG } from '../data/games';
 interface NavbarProps {
   currentBase: string;
   onNavigate: (path: string) => void;
+  hiddenDuringIntro?: boolean;
 }
 
-export function Navbar({ currentBase, onNavigate }: NavbarProps) {
+export function Navbar({ currentBase, onNavigate, hiddenDuringIntro = false }: NavbarProps) {
   const [scrolled, setScrolled] = useState(false);
   const [mobileOpen, setMobileOpen] = useState(false);
   const prefersReduced = useReducedMotion();
@@ -55,10 +56,13 @@ export function Navbar({ currentBase, onNavigate }: NavbarProps) {
   return (
     <>
       <header
-        className={`fixed top-0 inset-x-0 z-40 transition-colors duration-300 ${
+        aria-hidden={hiddenDuringIntro}
+        className={`fixed top-0 inset-x-0 z-40 transition-all duration-500 ${
+          hiddenDuringIntro ? 'opacity-0 pointer-events-none -translate-y-2' : 'opacity-100 translate-y-0'
+        } ${
           isDarkHeroTop
-            ? 'bg-[#142D25]/35 backdrop-blur-xs text-[#F3F0E6] border-b border-[#F3F0E6]/12'
-            : 'bg-[#F3F0E6]/95 backdrop-blur-sm text-[#202520] border-b border-[#D9D6C9]'
+            ? 'bg-[#142D25]/82 text-[#F3F0E6] border-b border-[#F3F0E6]/12'
+            : 'bg-[#F3F0E6] text-[#202520] border-b border-[#D9D6C9]'
         }`}
       >
         <div className="max-w-6xl mx-auto px-6 sm:px-8 h-16 flex items-center justify-between gap-8">
