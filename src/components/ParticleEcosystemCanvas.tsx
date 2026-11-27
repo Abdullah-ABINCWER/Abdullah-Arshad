@@ -16,12 +16,12 @@ interface ParticleEcosystemCanvasProps {
 }
 
 const TONE_RGB: Record<ParticleTone, string> = {
-  evergreen: '20, 45, 37',
-  forest: '42, 92, 72',
-  sage: '168, 182, 160',
-  ivory: '243, 240, 230',
+  evergreen: '16, 43, 35',
+  forest: '25, 60, 48',
+  sage: '166, 181, 159',
+  ivory: '243, 240, 231',
   champagne: '232, 223, 197',
-  gold: '199, 165, 89',
+  gold: '213, 180, 119',
 };
 
 function createGlowSprite(rgb: string, soft: boolean): HTMLCanvasElement {
@@ -250,9 +250,9 @@ export function ParticleEcosystemCanvas({
         centerY,
         Math.max(width, height) * 0.78
       );
-      bgGrad.addColorStop(0, '#1B3E31');
-      bgGrad.addColorStop(0.45, '#142D25');
-      bgGrad.addColorStop(1, '#0D1E18');
+      bgGrad.addColorStop(0, '#193C30');
+      bgGrad.addColorStop(0.45, '#102B23');
+      bgGrad.addColorStop(1, '#0A1D17');
       bgCtx.fillStyle = bgGrad;
       bgCtx.fillRect(0, 0, width, height);
 
@@ -264,9 +264,9 @@ export function ParticleEcosystemCanvas({
         centerY - treeScale * 0.1,
         treeScale * 0.34
       );
-      crownAura.addColorStop(0, `rgba(199, 165, 89, ${(0.15 * treeReveal).toFixed(3)})`);
-      crownAura.addColorStop(0.55, `rgba(168, 182, 160, ${(0.06 * treeReveal).toFixed(3)})`);
-      crownAura.addColorStop(1, 'rgba(20, 45, 37, 0)');
+      crownAura.addColorStop(0, `rgba(213, 180, 119, ${(0.15 * treeReveal).toFixed(3)})`);
+      crownAura.addColorStop(0.55, `rgba(166, 181, 159, ${(0.06 * treeReveal).toFixed(3)})`);
+      crownAura.addColorStop(1, 'rgba(16, 43, 35, 0)');
       bgCtx.fillStyle = crownAura;
       bgCtx.fillRect(0, 0, width, height);
 
@@ -278,8 +278,8 @@ export function ParticleEcosystemCanvas({
         centerY + treeScale * 0.35,
         treeScale * 0.16
       );
-      rootGlow.addColorStop(0, `rgba(168, 182, 160, ${(0.16 * treeReveal).toFixed(3)})`);
-      rootGlow.addColorStop(1, 'rgba(20, 45, 37, 0)');
+      rootGlow.addColorStop(0, `rgba(166, 181, 159, ${(0.16 * treeReveal).toFixed(3)})`);
+      rootGlow.addColorStop(1, 'rgba(16, 43, 35, 0)');
       bgCtx.fillStyle = rootGlow;
       bgCtx.fillRect(
         centerX - treeScale * 0.2,
@@ -559,14 +559,14 @@ export function ParticleEcosystemCanvas({
       data-testid="particle-ecosystem-canvas"
       data-mode={mode}
       data-stage={String(introStage)}
-      className={`pointer-events-none select-none overflow-hidden bg-[#142D25] ${className}`}
+      className={`pointer-events-none select-none overflow-hidden bg-[#102B23] ${className}`}
     >
       {canvasFailed ? (
         <div
           className="w-full h-full"
           style={{
             background:
-              'radial-gradient(circle at 60% 48%, rgba(199, 165, 89, 0.16) 0%, rgba(29, 68, 53, 0.45) 38%, rgba(20, 45, 37, 0.98) 78%)',
+              'radial-gradient(circle at 60% 48%, rgba(213, 180, 119, 0.16) 0%, rgba(25, 60, 48, 0.48) 38%, rgba(16, 43, 35, 0.98) 78%)',
           }}
         />
       ) : (

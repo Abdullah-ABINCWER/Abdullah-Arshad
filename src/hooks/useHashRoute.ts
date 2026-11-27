@@ -1,37 +1,16 @@
 import { useCallback, useEffect, useState } from 'react';
+import { ParsedRoute, parseHashRoute } from '../utils/platformLogic';
 
-export interface ParsedRoute {
-  base: string;
-  param?: string;
-  full: string;
-}
-
-function parseHash(rawHash: string): ParsedRoute {
-  const cleaned = rawHash.replace(/^#/, '') || '/';
-  const normalized = cleaned.startsWith('/') ? cleaned : `/${cleaned}`;
-  const segments = normalized.split('/').filter(Boolean);
-
-  if (segments.length === 0) {
-    return { base: '/', full: '/' };
-  }
-  if (segments.length === 1) {
-    return { base: `/${segments[0]}`, full: `/${segments[0]}` };
-  }
-  return {
-    base: `/${segments[0]}`,
-    param: segments.slice(1).join('/'),
-    full: `/${segments.join('/')}`,
-  };
-}
+export type { ParsedRoute };
 
 export function useHashRoute() {
   const [route, setRoute] = useState<ParsedRoute>(() =>
-    parseHash(typeof window !== 'undefined' ? window.location.hash : '/')
+    parseHashRoute(typeof window !== 'undefined' ? window.location.hash : '/')
   );
 
   useEffect(() => {
     const onHashChange = () => {
-      setRoute(parseHash(window.location.hash));
+      setRoute(parseHashRoute(window.location.hash));
       window.scrollTo({ top: 0, behavior: 'auto' });
     };
     window.addEventListener('hashchange', onHashChange);

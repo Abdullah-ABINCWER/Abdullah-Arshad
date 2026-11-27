@@ -1,5 +1,5 @@
 export const MEDIA_ASSETS = {
-  robloxLogo: '/assets/aistudio/image_f6c5c10e.png',
-  cyclotronPhoto: '/assets/aistudio/image_be74868a.png',
+  robloxLogo: '/images/roblox-logo.png',
+  cyclotronPhoto: '/images/cyclotron.jpg',
   gameHostingPlaceholder: '/images/image-3.png',
 } as const;

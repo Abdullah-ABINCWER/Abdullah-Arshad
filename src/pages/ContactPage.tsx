@@ -1,313 +1,233 @@
 import { FormEvent, useState } from 'react';
-import { ArrowRight, ArrowUpRight, Check, Copy, Mail } from 'lucide-react';
+import { ArrowUpRight, CheckCircle2, Mail } from 'lucide-react';
 import { BRAND } from '../data/siteContent';
-import { Reveal } from '../components/MotionPrimitives';
+import { ContactFormFields, validateContactForm } from '../utils/platformLogic';
 
-interface FormErrors {
-  name?: string;
-  email?: string;
-  message?: string;
-}
+const INITIAL_FIELDS: ContactFormFields = {
+  name: '',
+  email: '',
+  topic: 'General Inquiry',
+  message: '',
+};
 
 export function ContactPage() {
-  const [name, setName] = useState('');
-  const [email, setEmail] = useState('');
-  const [topic, setTopic] = useState('Collaboration');
-  const [message, setMessage] = useState('');
+  const [fields, setFields] = useState<ContactFormFields>(INITIAL_FIELDS);
+  const [errors, setErrors] = useState<Partial<Record<keyof ContactFormFields, string>>>({});
+  const [submitted, setSubmitted] = useState(false);
 
-  const [errors, setErrors] = useState<FormErrors>({});
-  const [validatedDraft, setValidatedDraft] = useState<string | null>(null);
-  const [copiedEmail, setCopiedEmail] = useState(false);
-  const [copiedDraft, setCopiedDraft] = useState(false);
-
-  const validate = (): FormErrors => {
-    const next: FormErrors = {};
-    if (name.trim().length < 2) {
-      next.name = 'Please enter your name (at least 2 characters).';
-    }
-    const emailPattern = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-    if (!emailPattern.test(email.trim())) {
-      next.email = 'Please enter a valid email address.';
-    }
-    if (message.trim().length < 10) {
-      next.message = 'Please include a brief message (at least 10 characters).';
-    }
-    return next;
-  };
-
-  const handleSubmit = (event: FormEvent<HTMLFormElement>) => {
-    event.preventDefault();
-    const validationErrors = validate();
-    setErrors(validationErrors);
-    if (Object.keys(validationErrors).length > 0) {
-      setValidatedDraft(null);
+  const handleSubmit = (e: FormEvent) => {
+    e.preventDefault();
+    const result = validateContactForm(fields);
+    if (!result.valid) {
+      setErrors(result.errors);
       return;
     }
-
-    const formatted = [
-      `To: ${BRAND.email}`,
-      `Subject: [${topic}] Message from ${name.trim()}`,
-      `Reply-To: ${email.trim()}`,
-      '',
-      message.trim(),
-    ].join('\n');
-
-    setValidatedDraft(formatted);
+    setErrors({});
+    setSubmitted(true);
   };
 
-  const handleOpenMailto = () => {
-    const subject = encodeURIComponent(`[${topic}] Message from ${name.trim()}`);
-    const body = encodeURIComponent(
-      `From: ${name.trim()} (${email.trim()})\n\n${message.trim()}`
-    );
-    window.location.href = `mailto:${BRAND.email}?subject=${subject}&body=${body}`;
-  };
-
-  const handleCopyEmail = async () => {
-    try {
-      await navigator.clipboard.writeText(BRAND.email);
-      setCopiedEmail(true);
-      window.setTimeout(() => setCopiedEmail(false), 2500);
-    } catch {
-      window.location.href = `mailto:${BRAND.email}`;
-    }
-  };
-
-  const handleCopyDraft = async () => {
-    if (!validatedDraft) return;
-    try {
-      await navigator.clipboard.writeText(validatedDraft);
-      setCopiedDraft(true);
-      window.setTimeout(() => setCopiedDraft(false), 2500);
-    } catch {
-      // Clipboard blocked
-    }
-  };
+  const mailtoHref = `mailto:${BRAND.email}?subject=${encodeURIComponent(
+    `[${fields.topic}] Inquiry from ${fields.name.trim() || 'Website Visitor'}`
+  )}&body=${encodeURIComponent(
+    `${fields.message.trim()}\n\nReply-To: ${fields.email.trim()}`
+  )}`;
 
   return (
-    <div className="pt-28 pb-24 bg-[#F3F0E6] text-[#202520]">
-      <div className="max-w-6xl mx-auto px-6 sm:px-8">
-        <Reveal className="pb-12 border-b border-[#D9D6C9] max-w-3xl space-y-4">
-          <p className="font-mono text-xs text-[#1D4435]">
-            Correspondence
+    <div className="bg-[#F3F0E7] text-[#222822]">
+      {/* ==================================================================== */}
+      {/* HERO                                                                 */}
+      {/* ==================================================================== */}
+      <section className="bg-[#102B23] text-[#F3F0E7] pt-28 pb-16 sm:pb-20 border-b border-[#244B3D]">
+        <div className="max-w-7xl mx-auto px-5 sm:px-8 space-y-4">
+          <p className="font-mono text-xs tracking-wider uppercase text-[#D5B477]">
+            07 · Contact
           </p>
-          <h1 className="font-serif text-4xl sm:text-5xl font-medium tracking-tight text-[#142D25]">
-            Get in Touch
+          <h1 className="font-serif text-4xl sm:text-6xl font-medium leading-[1.04] tracking-tight max-w-3xl">
+            Let’s connect on ideas, systems, or creative builds.
           </h1>
-          <p className="text-base leading-relaxed text-[#3D453C]">
-            Whether you want to talk about game systems, physics concepts, creative technology, or collaborating on an original build, reach out directly or prepare a message below.
+          <p className="text-base sm:text-lg leading-relaxed text-[#DCD8CB] max-w-2xl">
+            Open to thoughtful conversations around Roblox development, physics exploration, creative collaboration, and future interactive projects.
           </p>
-        </Reveal>
+        </div>
+      </section>
 
-        <div className="mt-12 grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-16 items-start">
-          {/* Direct Channels */}
-          <Reveal className="lg:col-span-5 space-y-8">
-            <div className="space-y-3">
-              <p className="text-xs font-medium text-[#1D4435]">Direct Email</p>
-              <div className="flex flex-wrap items-center gap-3">
-                <a
-                  href={`mailto:${BRAND.email}`}
-                  className="inline-flex items-center gap-2 text-base font-medium text-[#142D25] hover:text-[#1D4435] transition-colors"
-                >
-                  <Mail size={17} className="text-[#1D4435]" />
-                  <span>{BRAND.email}</span>
-                </a>
-                <button
-                  type="button"
-                  onClick={handleCopyEmail}
-                  className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium text-[#202520] bg-[#E6E2D5] border border-[#D9D6C9] hover:border-[#142D25] transition-colors whitespace-nowrap shrink-0"
-                >
-                  {copiedEmail ? (
-                    <>
-                      <Check size={13} className="text-[#1D4435]" />
-                      <span>Copied</span>
-                    </>
-                  ) : (
-                    <>
-                      <Copy size={13} />
-                      <span>Copy</span>
-                    </>
-                  )}
-                </button>
-              </div>
-              <p className="text-xs text-[#4E574D]">
-                Editable placeholder — update in src/data/siteContent.ts.
+      {/* ==================================================================== */}
+      {/* ASYMMETRIC CONTACT WORKSPACE                                         */}
+      {/* ==================================================================== */}
+      <section className="py-18 sm:py-24">
+        <div className="max-w-7xl mx-auto px-5 sm:px-8 grid grid-cols-1 lg:grid-cols-12 gap-12 items-start">
+          {/* Left Column: Direct Email & Socials */}
+          <div className="lg:col-span-5 space-y-10">
+            <div className="space-y-3 border-b border-[#C9C4B4] pb-8">
+              <p className="font-mono text-xs uppercase tracking-wider text-[#193C30]">
+                Direct Email
+              </p>
+              <a
+                href={`mailto:${BRAND.email}`}
+                className="font-serif text-2xl sm:text-3xl font-medium text-[#102B23] hover:text-[#193C30] hover:underline break-all inline-block"
+              >
+                {BRAND.email}
+              </a>
+              <p className="text-xs text-[#4A5349]">
+                Editable address placeholder defined in src/data/siteContent.ts.
               </p>
             </div>
 
-            <div className="pt-6 border-t border-[#D9D6C9] space-y-3">
-              <p className="text-xs font-medium text-[#1D4435]">Profiles</p>
-              <div className="divide-y divide-[#D9D6C9]">
+            <div className="space-y-4">
+              <p className="font-mono text-xs uppercase tracking-wider text-[#193C30]">
+                Profiles & Links
+              </p>
+              <div className="divide-y divide-[#C9C4B4] border-y border-[#C9C4B4]">
                 {BRAND.socials.map((social) => (
                   <a
                     key={social.label}
                     href={social.href}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="py-3 flex items-center justify-between text-sm text-[#202520] hover:text-[#1D4435] transition-colors"
+                    className="py-4 flex items-center justify-between gap-4 text-sm text-[#102B23] hover:text-[#193C30] transition-colors"
                   >
                     <span className="font-medium">{social.label}</span>
-                    <span className="inline-flex items-center gap-1.5 text-xs text-[#4E574D]">
+                    <span className="inline-flex items-center gap-1.5 font-mono text-xs text-[#4A5349]">
                       <span>{social.handle}</span>
-                      <ArrowUpRight size={14} />
+                      <ArrowUpRight size={13} />
                     </span>
                   </a>
                 ))}
               </div>
             </div>
-          </Reveal>
+          </div>
 
-          {/* Validated Contact Form */}
-          <Reveal delay={0.08} className="lg:col-span-7 bg-[#E6E2D5] border border-[#D9D6C9] p-6 sm:p-9">
-            <form onSubmit={handleSubmit} noValidate className="space-y-5">
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
-                <div>
-                  <label
-                    htmlFor="contact-name"
-                    className="block text-xs font-medium text-[#202520] mb-2"
-                  >
-                    Name
-                  </label>
-                  <input
-                    id="contact-name"
-                    type="text"
-                    value={name}
-                    onChange={(e) => {
-                      setName(e.target.value);
-                      if (errors.name) setErrors((prev) => ({ ...prev, name: undefined }));
-                    }}
-                    placeholder="Your name"
-                    aria-invalid={Boolean(errors.name)}
-                    className="w-full px-3.5 py-2.5 text-sm bg-[#F3F0E6] text-[#202520] border border-[#C6C2B2] placeholder:text-[#757D71] focus:border-[#142D25] focus:outline-none"
-                  />
-                  {errors.name && (
-                    <p className="mt-1.5 text-xs text-[#8C2D19]" role="alert">
-                      {errors.name}
-                    </p>
-                  )}
+          {/* Right Column: Validated Inquiry Form */}
+          <div className="lg:col-span-7 bg-[#DCD8CB] border border-[#B9B3A1] p-6 sm:p-10">
+            {submitted ? (
+              <div className="bg-[#F3F0E7] border border-[#C9C4B4] p-7 sm:p-9 space-y-5">
+                <div className="inline-flex items-center gap-2.5 text-[#193C30]">
+                  <CheckCircle2 size={20} />
+                  <span className="font-mono text-xs uppercase tracking-wider">
+                    Draft Validated Locally
+                  </span>
                 </div>
-
-                <div>
-                  <label
-                    htmlFor="contact-email"
-                    className="block text-xs font-medium text-[#202520] mb-2"
+                <h2 className="font-serif text-3xl font-medium text-[#102B23]">
+                  Ready to send from your email client, {fields.name.trim()}.
+                </h2>
+                <p className="text-sm leading-relaxed text-[#4A5349]">
+                  This static platform validates inquiries directly in your browser without storing form entries on an external server. Click below to open your pre-filled draft addressed to{' '}
+                  <span className="font-mono text-[#102B23]">{BRAND.email}</span>.
+                </p>
+                <div className="flex flex-wrap items-center gap-4 pt-2">
+                  <a
+                    href={mailtoHref}
+                    className="inline-flex items-center gap-2 px-6 py-3 text-sm font-medium bg-[#102B23] text-[#F3F0E7] hover:bg-[#193C30] transition-colors whitespace-nowrap"
                   >
-                    Email
-                  </label>
-                  <input
-                    id="contact-email"
-                    type="email"
-                    value={email}
-                    onChange={(e) => {
-                      setEmail(e.target.value);
-                      if (errors.email) setErrors((prev) => ({ ...prev, email: undefined }));
+                    <Mail size={15} />
+                    <span>Open Email Draft</span>
+                  </a>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setSubmitted(false);
+                      setFields(INITIAL_FIELDS);
                     }}
-                    placeholder="you@domain.com"
-                    aria-invalid={Boolean(errors.email)}
-                    className="w-full px-3.5 py-2.5 text-sm bg-[#F3F0E6] text-[#202520] border border-[#C6C2B2] placeholder:text-[#757D71] focus:border-[#142D25] focus:outline-none"
-                  />
-                  {errors.email && (
-                    <p className="mt-1.5 text-xs text-[#8C2D19]" role="alert">
-                      {errors.email}
-                    </p>
-                  )}
+                    className="px-5 py-3 text-sm font-medium border border-[#B9B3A1] text-[#222822] hover:border-[#102B23] transition-colors whitespace-nowrap"
+                  >
+                    Compose Another Note
+                  </button>
                 </div>
               </div>
-
-              <div>
-                <label
-                  htmlFor="contact-topic"
-                  className="block text-xs font-medium text-[#202520] mb-2"
-                >
-                  Topic
-                </label>
-                <select
-                  id="contact-topic"
-                  value={topic}
-                  onChange={(e) => setTopic(e.target.value)}
-                  className="w-full px-3.5 py-2.5 text-sm bg-[#F3F0E6] text-[#202520] border border-[#C6C2B2] focus:border-[#142D25] focus:outline-none"
-                >
-                  <option value="Collaboration">Project Collaboration</option>
-                  <option value="Game Development">Game Development & Systems</option>
-                  <option value="Science & Tech">Science, Physics & Technology</option>
-                  <option value="Creative Design">Graphic Design & Video Editing</option>
-                </select>
-              </div>
-
-              <div>
-                <label
-                  htmlFor="contact-message"
-                  className="block text-xs font-medium text-[#202520] mb-2"
-                >
-                  Message
-                </label>
-                <textarea
-                  id="contact-message"
-                  rows={5}
-                  value={message}
-                  onChange={(e) => {
-                    setMessage(e.target.value);
-                    if (errors.message) setErrors((prev) => ({ ...prev, message: undefined }));
-                  }}
-                  placeholder="Share what you are working on or would like to explore."
-                  aria-invalid={Boolean(errors.message)}
-                  className="w-full px-3.5 py-2.5 text-sm bg-[#F3F0E6] text-[#202520] border border-[#C6C2B2] placeholder:text-[#757D71] focus:border-[#142D25] focus:outline-none resize-y"
-                />
-                {errors.message && (
-                  <p className="mt-1.5 text-xs text-[#8C2D19]" role="alert">
-                    {errors.message}
+            ) : (
+              <form onSubmit={handleSubmit} noValidate className="space-y-6">
+                <div className="space-y-1 border-b border-[#B9B3A1] pb-4">
+                  <p className="font-mono text-xs uppercase tracking-wider text-[#193C30]">
+                    Send a Note
                   </p>
-                )}
-              </div>
+                  <h2 className="font-serif text-3xl font-medium text-[#102B23]">
+                    Direct Message Composer
+                  </h2>
+                </div>
 
-              <div className="pt-2 flex flex-wrap items-center justify-between gap-4">
-                <p className="text-xs text-[#4E574D] max-w-xs">
-                  Static hosting note: validates client-side and builds an email draft without pretending to submit to a server.
-                </p>
-                <button
-                  type="submit"
-                  className="inline-flex items-center justify-center gap-2 px-6 py-2.5 text-sm font-medium bg-[#142D25] text-[#F3F0E6] hover:bg-[#1D4435] transition-colors whitespace-nowrap shrink-0"
-                >
-                  <span>Prepare Message</span>
-                  <ArrowRight size={15} />
-                </button>
-              </div>
-            </form>
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
+                  <label className="block space-y-1.5">
+                    <span className="text-xs font-medium text-[#222822]">Name</span>
+                    <input
+                      type="text"
+                      value={fields.name}
+                      onChange={(e) => {
+                        setFields((prev) => ({ ...prev, name: e.target.value }));
+                        if (errors.name) setErrors((prev) => ({ ...prev, name: undefined }));
+                      }}
+                      placeholder="Your name"
+                      className="w-full px-3.5 py-2.5 text-sm bg-[#F3F0E7] border border-[#B9B3A1] text-[#222822] focus:border-[#102B23]"
+                    />
+                    {errors.name && (
+                      <span className="block text-xs text-[#8B261D]">{errors.name}</span>
+                    )}
+                  </label>
 
-            {validatedDraft && (
-              <div
-                role="status"
-                className="mt-6 pt-6 border-t border-[#D9D6C9] space-y-4"
-              >
-                <p className="text-sm font-medium text-[#1D4435]">
-                  Message validated — send directly via your email application or copy below:
-                </p>
-                <pre className="p-4 text-xs font-mono bg-[#F3F0E6] border border-[#D9D6C9] overflow-x-auto text-[#202520] whitespace-pre-wrap">
-                  {validatedDraft}
-                </pre>
-                <div className="flex flex-wrap items-center gap-3">
-                  <button
-                    type="button"
-                    onClick={handleOpenMailto}
-                    className="inline-flex items-center gap-2 px-5 py-2.5 text-xs font-medium bg-[#142D25] text-[#F3F0E6] hover:bg-[#1D4435] transition-colors whitespace-nowrap shrink-0"
+                  <label className="block space-y-1.5">
+                    <span className="text-xs font-medium text-[#222822]">Email</span>
+                    <input
+                      type="email"
+                      value={fields.email}
+                      onChange={(e) => {
+                        setFields((prev) => ({ ...prev, email: e.target.value }));
+                        if (errors.email) setErrors((prev) => ({ ...prev, email: undefined }));
+                      }}
+                      placeholder="you@example.com"
+                      className="w-full px-3.5 py-2.5 text-sm bg-[#F3F0E7] border border-[#B9B3A1] text-[#222822] focus:border-[#102B23]"
+                    />
+                    {errors.email && (
+                      <span className="block text-xs text-[#8B261D]">{errors.email}</span>
+                    )}
+                  </label>
+                </div>
+
+                <label className="block space-y-1.5">
+                  <span className="text-xs font-medium text-[#222822]">Topic</span>
+                  <select
+                    value={fields.topic}
+                    onChange={(e) => setFields((prev) => ({ ...prev, topic: e.target.value }))}
+                    className="w-full px-3.5 py-2.5 text-sm bg-[#F3F0E7] border border-[#B9B3A1] text-[#222822] focus:border-[#102B23]"
                   >
-                    <Mail size={14} />
-                    <span>Open Email App</span>
-                  </button>
+                    <option value="General Inquiry">General Inquiry</option>
+                    <option value="Roblox Development">Roblox Development</option>
+                    <option value="Science & Cyclotron Study">Science & Cyclotron Study</option>
+                    <option value="Creative Collaboration">Creative Collaboration</option>
+                  </select>
+                </label>
+
+                <label className="block space-y-1.5">
+                  <span className="text-xs font-medium text-[#222822]">Message</span>
+                  <textarea
+                    rows={5}
+                    value={fields.message}
+                    onChange={(e) => {
+                      setFields((prev) => ({ ...prev, message: e.target.value }));
+                      if (errors.message) setErrors((prev) => ({ ...prev, message: undefined }));
+                    }}
+                    placeholder="Share a question, feedback, or collaboration idea..."
+                    className="w-full px-3.5 py-2.5 text-sm bg-[#F3F0E7] border border-[#B9B3A1] text-[#222822] focus:border-[#102B23] resize-y"
+                  />
+                  {errors.message && (
+                    <span className="block text-xs text-[#8B261D]">{errors.message}</span>
+                  )}
+                </label>
+
+                <div className="flex flex-wrap items-center justify-between gap-4 pt-1">
+                  <span className="font-mono text-[11px] text-[#4A5349]">
+                    Validated client-side · Prepares clean email draft
+                  </span>
                   <button
-                    type="button"
-                    onClick={handleCopyDraft}
-                    className="inline-flex items-center gap-2 px-4 py-2.5 text-xs font-medium text-[#202520] bg-[#F3F0E6] border border-[#C6C2B2] hover:border-[#142D25] transition-colors whitespace-nowrap shrink-0"
+                    type="submit"
+                    className="px-7 py-3 text-sm font-medium bg-[#102B23] text-[#F3F0E7] hover:bg-[#193C30] transition-colors whitespace-nowrap"
                   >
-                    {copiedDraft ? <Check size={14} /> : <Copy size={14} />}
-                    <span>{copiedDraft ? 'Draft Copied' : 'Copy Draft'}</span>
+                    Prepare Message
                   </button>
                 </div>
-              </div>
+              </form>
             )}
-          </Reveal>
+          </div>
         </div>
-      </div>
+      </section>
     </div>
   );
 }

@@ -1,5 +1,5 @@
 import { ArrowUpRight, RotateCcw } from 'lucide-react';
-import { BRAND } from '../data/siteContent';
+import { BRAND, CONTACT_NAV_ITEM, PRIMARY_NAV } from '../data/siteContent';
 
 interface FooterProps {
   onNavigate: (path: string) => void;
@@ -7,19 +7,12 @@ interface FooterProps {
 }
 
 export function Footer({ onNavigate, onReplayIntro }: FooterProps) {
-  const links = [
-    { label: 'Home', path: '/' },
-    { label: 'About', path: '/about' },
-    { label: 'Projects', path: '/projects' },
-    { label: 'Experiments', path: '/experiments' },
-    { label: 'Journal', path: '/journal' },
-    { label: 'Contact', path: '/contact' },
-  ];
+  const allLinks = [...PRIMARY_NAV, CONTACT_NAV_ITEM];
 
   return (
-    <footer className="bg-[#142D25] text-[#D9D6C9] border-t border-[#23473B]">
-      <div className="max-w-6xl mx-auto px-6 sm:px-8 py-14 sm:py-16">
-        <div className="grid grid-cols-1 md:grid-cols-12 gap-10 pb-12 border-b border-[#23473B]">
+    <footer className="bg-[#102B23] text-[#DCD8CB] border-t border-[#244B3D]">
+      <div className="max-w-7xl mx-auto px-5 sm:px-8 py-14 sm:py-16">
+        <div className="grid grid-cols-1 md:grid-cols-12 gap-10 pb-12 border-b border-[#244B3D]">
           <div className="md:col-span-5 space-y-4">
             <a
               href="#/"
@@ -27,17 +20,22 @@ export function Footer({ onNavigate, onReplayIntro }: FooterProps) {
                 e.preventDefault();
                 onNavigate('/');
               }}
-              className="font-serif text-2xl font-medium text-[#F3F0E6] tracking-tight inline-block"
+              className="inline-flex items-center gap-3 text-[#F3F0E7] hover:opacity-85 transition-opacity"
             >
-              {BRAND.name}
+              <span className="inline-flex items-center justify-center w-8 h-8 border border-[#D5B477]/55 text-[11px] font-mono text-[#D5B477]">
+                {BRAND.monogram}
+              </span>
+              <span className="font-serif text-2xl font-medium tracking-tight">
+                {BRAND.name}
+              </span>
             </a>
-            <p className="text-sm leading-relaxed text-[#A8B6A0] max-w-sm">
-              A personal digital studio exploring game development, physics & electromagnetism, AI-assisted technology, and visual storytelling.
+            <p className="text-sm leading-relaxed text-[#A6B59F] max-w-sm">
+              Independent personal platform bringing together Roblox systems development, physics & cyclotron exploration, original game concepts, and creative craft.
             </p>
             <button
               type="button"
               onClick={onReplayIntro}
-              className="inline-flex items-center gap-1.5 text-xs text-[#C7A559] hover:text-[#F3F0E6] transition-colors pt-1"
+              className="inline-flex items-center gap-1.5 text-xs font-mono text-[#D5B477] hover:text-[#F3F0E7] transition-colors pt-1"
             >
               <RotateCcw size={12} />
               <span>Replay Opening Sequence</span>
@@ -45,9 +43,11 @@ export function Footer({ onNavigate, onReplayIntro }: FooterProps) {
           </div>
 
           <div className="md:col-span-4 space-y-3">
-            <p className="text-xs font-medium text-[#A8B6A0]">Navigation</p>
+            <p className="font-mono text-[11px] uppercase tracking-wider text-[#A6B59F]">
+              Destinations
+            </p>
             <div className="grid grid-cols-2 gap-y-2.5 gap-x-6 text-sm">
-              {links.map((item) => (
+              {allLinks.map((item) => (
                 <a
                   key={item.path}
                   href={`#${item.path}`}
@@ -55,30 +55,25 @@ export function Footer({ onNavigate, onReplayIntro }: FooterProps) {
                     e.preventDefault();
                     onNavigate(item.path);
                   }}
-                  className="text-[#F3F0E6]/85 hover:text-[#C7A559] transition-colors whitespace-nowrap"
+                  className="inline-flex items-baseline gap-2 text-[#F3F0E7]/85 hover:text-[#D5B477] transition-colors whitespace-nowrap"
                 >
-                  {item.label}
+                  <span className="font-mono text-[10px] text-[#A6B59F] tabular-nums">
+                    {item.index}
+                  </span>
+                  <span>{item.label}</span>
                 </a>
               ))}
-              <a
-                href="#/games"
-                onClick={(e) => {
-                  e.preventDefault();
-                  onNavigate('/games');
-                }}
-                className="text-[#A8B6A0] hover:text-[#C7A559] transition-colors whitespace-nowrap"
-              >
-                Games (Roadmap)
-              </a>
             </div>
           </div>
 
           <div className="md:col-span-3 space-y-3">
-            <p className="text-xs font-medium text-[#A8B6A0]">Correspondence</p>
+            <p className="font-mono text-[11px] uppercase tracking-wider text-[#A6B59F]">
+              Correspondence
+            </p>
             <div className="space-y-2 text-sm">
               <a
                 href={`mailto:${BRAND.email}`}
-                className="block text-[#F3F0E6] hover:text-[#C7A559] transition-colors"
+                className="block text-[#F3F0E7] hover:text-[#D5B477] transition-colors break-all"
               >
                 {BRAND.email}
               </a>
@@ -89,7 +84,7 @@ export function Footer({ onNavigate, onReplayIntro }: FooterProps) {
                     href={social.href}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="inline-flex items-center gap-1 text-[#A8B6A0] hover:text-[#F3F0E6] transition-colors"
+                    className="inline-flex items-center gap-1 text-[#A6B59F] hover:text-[#F3F0E7] transition-colors"
                   >
                     <span>{social.label}</span>
                     <ArrowUpRight size={13} />
@@ -100,9 +95,9 @@ export function Footer({ onNavigate, onReplayIntro }: FooterProps) {
           </div>
         </div>
 
-        <div className="pt-8 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 text-xs text-[#A8B6A0]">
+        <div className="pt-8 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 text-xs text-[#A6B59F]">
           <p>© {new Date().getFullYear()} {BRAND.name}.</p>
-          <p>{BRAND.tagline}</p>
+          <p className="font-mono text-[11px]">{BRAND.tagline}</p>
         </div>
       </div>
     </footer>

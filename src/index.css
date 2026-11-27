@@ -5,20 +5,20 @@
   --font-sans: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
   --font-mono: "IBM Plex Mono", ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
 
-  --color-evergreen: #142D25;
-  --color-forest: #1D4435;
-  --color-sage: #A8B6A0;
-  --color-ivory: #F3F0E6;
-  --color-stone: #D9D6C9;
-  --color-charcoal: #202520;
-  --color-sunlight: #C7A559;
+  --color-evergreen: #102B23;
+  --color-forest: #193C30;
+  --color-sage: #A6B59F;
+  --color-ivory: #F3F0E7;
+  --color-stone: #DCD8CB;
+  --color-charcoal: #222822;
+  --color-champagne: #D5B477;
 }
 
 @layer base {
   html {
     font-family: var(--font-sans);
-    color: #202520;
-    background-color: #F3F0E6;
+    color: #222822;
+    background-color: #F3F0E7;
   }
 
   body {
@@ -30,17 +30,8 @@
   }
 
   *:focus-visible {
-    outline: 2px solid #C7A559;
+    outline: 2px solid #D5B477;
     outline-offset: 2px;
-  }
-}
-
-@keyframes subtleDrift {
-  0%, 100% {
-    transform: translate3d(0, 0, 0) scale(1);
-  }
-  50% {
-    transform: translate3d(0, -8px, 0) scale(1.012);
   }
 }
 
@@ -55,10 +46,6 @@
   }
 }
 
-.animate-subtle-drift {
-  animation: subtleDrift 20s ease-in-out infinite;
-}
-
 .animate-scroll-line {
   animation: scrollPulse 2.4s ease-in-out infinite;
 }
@@ -67,7 +54,6 @@
   html {
     scroll-behavior: auto !important;
   }
-  .animate-subtle-drift,
   .animate-scroll-line {
     animation: none !important;
   }

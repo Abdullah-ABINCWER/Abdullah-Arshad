@@ -1,5 +1,6 @@
 import heroCanopyImg from '../assets/images/hero_sunlight_canopy_1795764260835.jpg';
 import atelierDeskImg from '../assets/images/about_atelier_desk_1795764260763.jpg';
+import portraitImg from '../assets/images/abdullah_portrait_1795763312800.jpg';
 import gameWorldImg from '../assets/images/interest_game_world_1795787623002.jpg';
 import techTopographyImg from '../assets/images/project_topography_engine_1795764261571.jpg';
 import graphicEditorialImg from '../assets/images/interest_graphic_editorial_1795787625405.jpg';
@@ -8,224 +9,321 @@ import { MEDIA_ASSETS } from './mediaAssets';
 export const BRAND = {
   name: 'Abdullah Arshad',
   monogram: 'AA',
-  tagline: 'Curious · Creative · Experimental · Technical',
+  tagline: 'Nature · Technology · Science · Digital Creativity',
   email: 'hello@abdullaharshad.example',
   location: 'Editable Location · Open to Collaboration',
   heroVisual: heroCanopyImg,
-  heroVisualAlt:
-    'Minimalist dark timber and stone architectural pavilion nestled in misty evergreen hills illuminated by golden morning sunlight',
   aboutVisual: atelierDeskImg,
   aboutVisualAlt:
-    'Sunlit walnut desk overlooking misty hills with an open linen sketchbook and stone vessel',
+    'Sunlit walnut desk overlooking misty hills with an open sketchbook and stone vessel',
+  portraitVisual: portraitImg,
+  portraitVisualAlt:
+    'Editorial studio portrait frame reserved for Abdullah Arshad',
   socials: [
     { label: 'GitHub', href: 'https://github.com/your-username', handle: '@your-username' },
     { label: 'LinkedIn', href: 'https://linkedin.com/in/your-profile', handle: 'in/your-profile' },
     { label: 'X / Twitter', href: 'https://x.com/your-handle', handle: '@your-handle' },
-    { label: 'Roblox / Studio', href: 'https://create.roblox.com/', handle: 'Creator Profile' },
+    { label: 'Roblox Creator', href: 'https://create.roblox.com/', handle: 'Roblox Studio' },
   ],
+};
+
+export interface NavItem {
+  index: string;
+  label: string;
+  path: string;
+}
+
+export const PRIMARY_NAV: NavItem[] = [
+  { index: '01', label: 'Home', path: '/' },
+  { index: '02', label: 'Roblox', path: '/roblox' },
+  { index: '03', label: 'Innovation', path: '/innovation' },
+  { index: '04', label: 'Game Vault', path: '/game-vault' },
+  { index: '05', label: 'Creative Lab', path: '/creative-lab' },
+  { index: '06', label: 'About', path: '/about' },
+];
+
+export const CONTACT_NAV_ITEM: NavItem = {
+  index: '07',
+  label: 'Contact',
+  path: '/contact',
 };
 
 export const INTRO_SEQUENCE = {
   brandLabel: 'Abdullah Arshad',
   statement: 'CURIOUS BY NATURE. BUILT TO CREATE.',
   supportingLine:
-    "Exploring ideas, building experiences and experimenting with what's possible.",
+    'Exploring technology, developing interactive experiences, questioning how things work and turning ambitious ideas into reality.',
   skipLabel: 'Skip Intro',
-  enterLabel: 'Enter Website',
+  enterLabel: 'Enter Platform',
 };
 
 export const HOME_CONTENT = {
-  eyebrow: 'Personal Digital Studio · Abdullah Arshad',
+  eyebrow: 'Personal Digital Platform · Abdullah Arshad',
   headlineLine1: 'CURIOUS BY NATURE.',
   headlineLine2: 'BUILT TO CREATE.',
   supportingDescription:
-    "Exploring ideas, building experiences and experimenting with what's possible.",
-  primaryCta: 'Explore Projects',
-  secondaryCta: 'Discover My Interests',
+    'Exploring technology, developing interactive experiences, questioning how things work and turning ambitious ideas into reality.',
+  primaryCta: 'Explore Roblox Work',
+  secondaryCta: 'Discover Explorations',
 
-  mindset: [
-    {
-      index: '01',
-      title: 'EXPLORE',
-      description: 'Learning new concepts and discovering how things work.',
-      note: 'From electromagnetism and cyclotron dynamics to spatial mechanics and visual pacing.',
-    },
-    {
-      index: '02',
-      title: 'EXPERIMENT',
-      description: 'Testing ideas, understanding systems and exploring possibilities.',
-      note: 'Prototyping interactive logic, AI-assisted workflows, and visual rhythm without fear of iteration.',
-    },
-    {
-      index: '03',
-      title: 'CREATE',
-      description: 'Turning imagination into functional projects and experiences.',
-      note: 'Shaping raw curiosity into playable worlds, clean web software, and cohesive visual narratives.',
-    },
-  ],
-
-  interests: [
-    {
-      number: '01',
-      id: 'game-development',
-      title: 'GAME DEVELOPMENT',
-      subtitle: 'Systems, Movement & Interactive Worlds',
-      summary:
-        'Focused on Roblox Studio, original game concepts, responsive FPS systems, character movement and combat feel, progression architecture, level design, interfaces, visual effects, and AI-assisted development.',
-      focusPoints: [
-        'Roblox Studio & Luau Architecture',
-        'FPS Mechanics, Movement & Combat Feel',
-        'World-Building, Level Design & Game UI',
-        'VFX Integration & AI-Assisted Workflows',
-      ],
-      image: gameWorldImg,
-      imageAlt:
-        'Architectural 3D level design greybox courtyard with volumetric twilight illumination and spatial grid sightlines',
-    },
-    {
-      number: '02',
-      id: 'science-physics',
-      title: 'SCIENCE & PHYSICS',
-      subtitle: 'Electromagnetism, Cyclotrons & First Principles',
-      summary:
-        'Driven by a fascination with how physical laws govern reality—exploring electromagnetism, cyclotron particle acceleration theory, quantum concepts, mathematical problem-solving, and engineering design.',
-      focusPoints: [
-        'Electromagnetism & Magnetic Field Geometry',
-        'Cyclotron Theory & Charged Particle Motion',
-        'Quantum Physics & Mathematical Modeling',
-        'Research-Oriented Technical Inquiry',
-      ],
-      image: MEDIA_ASSETS.cyclotronPhoto,
-      imageAlt:
-        'Archival laboratory photograph of researchers standing beside an early electromagnetic cyclotron accelerator',
-    },
-    {
-      number: '03',
-      id: 'technology',
-      title: 'TECHNOLOGY',
-      subtitle: 'AI-Assisted Craft & Digital Tools',
-      summary:
-        'Exploring emerging software, AI-powered engineering workflows, web systems, and practical tooling that bridge conceptual ideas with working, responsive digital experiences.',
-      focusPoints: [
-        'AI-Powered Development & Rapid Prototyping',
-        'Modern Web Systems & TypeScript Craft',
-        'Interactive Simulation Tools',
-        'Translating Theory into Working Software',
-      ],
-      image: techTopographyImg,
-      imageAlt:
-        'Precision-milled dark evergreen slate and brushed bronze plates engraved with topographic contour lines',
-    },
-    {
-      number: '04',
-      id: 'digital-creativity',
-      title: 'DIGITAL CREATIVITY',
-      subtitle: 'Motion, Typography & Visual Storytelling',
-      summary:
-        'Expressing ideas visually through video editing, velocity edits, visual effects, graphic design, digital branding, typography, and structured creative presentations.',
-      focusPoints: [
-        'Video Editing & Velocity Rhythm',
-        'Visual Effects & Motion Timing',
-        'Graphic Design & Digital Branding',
-        'Editorial Typography & Storytelling',
-      ],
-      image: graphicEditorialImg,
-      imageAlt:
-        'Minimalist Swiss typographic poster proofs on warm ivory paper alongside an optical loupe and evergreen swatches',
-    },
-  ],
-
-  projectsSection: {
-    eyebrow: '03 · Projects & Focus',
-    heading: "IDEAS, EXPERIMENTS & THINGS I'M BUILDING",
-    supportingText:
-      'A collection of digital creations, experiments and interactive experiences exploring game development, technology and innovation.',
+  introduction: {
+    eyebrow: '01 · Introduction',
+    heading: 'An independent platform built around curiosity, systems, and craft.',
+    lead: 'I am interested in game development, scientific innovation, emerging technology, and digital creativity — treating every subject as a workspace for asking how things function beneath the surface and building prototypes from first principles.',
+    secondary:
+      'Rather than separating art from mechanics or physics from software, this platform brings my active explorations together in one structured place.',
+    pillars: [
+      {
+        index: '01',
+        title: 'EXPLORE',
+        description: 'Questioning underlying mechanisms before accepting surface explanations.',
+      },
+      {
+        index: '02',
+        title: 'EXPERIMENT',
+        description: 'Testing physics models, Roblox mechanics, and visual timing in small iterations.',
+      },
+      {
+        index: '03',
+        title: 'BUILD',
+        description: 'Shaping raw concepts into playable loops, clear tools, and expressive design.',
+      },
+    ],
   },
 
-  currentExplorations: {
-    heading: 'Current Explorations',
+  areasOfExploration: {
+    eyebrow: '02 · Areas of Exploration',
+    heading: 'Four Disciplines Shaping My Work',
     intro:
-      'Editable study tracks representing subjects I am actively curious about and exploring—never exaggerated as finished credentials.',
+      'Each discipline informs the others — spatial logic from world-building feeds interface structure, while physical laws sharpen how systems behave.',
+    items: [
+      {
+        number: '01',
+        id: 'game-development',
+        title: 'Game Development',
+        subtitle: 'Interactive Systems & Player Feel',
+        route: '/roblox',
+        routeLabel: 'Open Roblox Studio Space',
+        summary:
+          'Developing original game concepts and gameplay architecture inside Roblox Studio — focusing on movement responsiveness, combat pacing, NPC logic, spatial level design, and clear in-game UI.',
+        focusPoints: [
+          'Roblox Studio & Luau Architecture',
+          'Tactical FPS Movement & Combat Loops',
+          'World-Building & Progression Concepts',
+          'AI-Assisted System Prototyping',
+        ],
+        image: gameWorldImg,
+        imageAlt:
+          'Architectural 3D level design greybox courtyard with twilight lighting and spatial sightlines',
+      },
+      {
+        number: '02',
+        id: 'science-innovation',
+        title: 'Science & Innovation',
+        subtitle: 'Electromagnetism, Cyclotrons & Inquiry',
+        route: '/innovation',
+        routeLabel: 'Open Innovation Lab',
+        summary:
+          'Investigating how electromagnetic fields guide charged particles — pairing theoretical physics research and Lorentz force equations with a safe, low-voltage educational cyclotron demonstrator and interactive trajectory simulation.',
+        focusPoints: [
+          'Electromagnetism & Magnetic Field Geometry',
+          'Cyclotron Principles & Resonance',
+          'Quantum Concepts & Calculations',
+          'Low-Voltage Demonstrator Research',
+        ],
+        image: MEDIA_ASSETS.cyclotronPhoto,
+        imageAlt:
+          'Historical laboratory photograph of researchers standing alongside an electromagnetic cyclotron apparatus',
+      },
+      {
+        number: '03',
+        id: 'technology-experimentation',
+        title: 'Technology & Experimentation',
+        subtitle: 'Modern Tooling, Rojo & AI Workflows',
+        route: '/creative-lab',
+        routeLabel: 'Inspect Digital Experiments',
+        summary:
+          'Connecting local engineering tools such as VS Code and Rojo with AI-assisted coding and interactive browser canvases to accelerate solo prototyping without skipping structural understanding.',
+        focusPoints: [
+          'Rojo + VS Code Studio Synchronization',
+          'AI-Assisted Systems Exploration',
+          'Interactive Browser Simulations',
+          'Structured Technical Documentation',
+        ],
+        image: techTopographyImg,
+        imageAlt:
+          'Precision-milled dark evergreen slate and brushed bronze plates engraved with topographic contour lines',
+      },
+      {
+        number: '04',
+        id: 'digital-creativity',
+        title: 'Digital Creativity',
+        subtitle: 'Motion Timing, Graphics & Storytelling',
+        route: '/creative-lab',
+        routeLabel: 'Enter Creative Lab',
+        summary:
+          'Exploring graphic design, typography, digital branding, video editing, velocity curves, and visual effects — treating timing and visual hierarchy as core parts of how ideas communicate.',
+        focusPoints: [
+          'Velocity Editing & Motion Curves',
+          'Graphic Design & Editorial Layouts',
+          'Digital Branding & Presentation Design',
+          'Visual Storytelling & VFX Studies',
+        ],
+        image: graphicEditorialImg,
+        imageAlt:
+          'Minimalist Swiss typographic poster proofs on warm ivory paper alongside an optical loupe',
+      },
+    ],
+  },
+
+  featuredWork: {
+    eyebrow: '03 · Featured Work',
+    heading: 'Active Studies, Systems & Worlds',
+    intro:
+      'Selected destinations across Roblox development, physics research, original game hosting architecture, and visual motion studies.',
+    entries: [
+      {
+        index: '01',
+        title: 'Tactical FPS — Game Systems',
+        category: 'Roblox Development',
+        status: 'In Development / Exploration',
+        summary:
+          'A tactical first-person shooter foundation where map design and spawn placement meet modular AI-assisted combat, melee, dash, and match systems.',
+        image: MEDIA_ASSETS.robloxLogo,
+        imageAlt: 'Roblox Studio emblem representing Tactical FPS development',
+        imageKind: 'squircle' as const,
+        route: '/roblox',
+        cta: 'Inspect FPS Systems',
+      },
+      {
+        index: '02',
+        title: 'Exploring the Cyclotron',
+        category: 'Physics & Innovation',
+        status: 'Ongoing Research & Simulation',
+        summary:
+          'Connecting magnetic-field theory, Lorentz force math, and an interactive spiral orbit model alongside safe low-voltage demonstrator planning.',
+        image: MEDIA_ASSETS.cyclotronPhoto,
+        imageAlt: 'Researchers standing next to an early cyclotron particle accelerator',
+        imageKind: 'editorial' as const,
+        route: '/innovation',
+        cta: 'Open Research Page',
+      },
+      {
+        index: '03',
+        title: 'The Game Vault',
+        category: 'Original Game Hosting',
+        status: 'Coming Soon / Architecture Ready',
+        summary:
+          'A dedicated showcase prepared for original browser-playable prototypes, HTML5 game embeds, controls documentation, and fullscreen sessions.',
+        image: MEDIA_ASSETS.gameHostingPlaceholder,
+        imageAlt: 'Game Vault cover placeholder awaiting /images/image-3.png',
+        imageKind: 'vault' as const,
+        route: '/game-vault',
+        cta: 'Enter The Game Vault',
+      },
+      {
+        index: '04',
+        title: 'Velocity & Visual Craft',
+        category: 'Creative Lab',
+        status: 'Interactive Motion Studies',
+        summary:
+          'Graphic layouts, visual storytelling concepts, and interactive timing-curve & contour tools translating editing rhythm into responsive software.',
+        image: graphicEditorialImg,
+        imageAlt: 'Typographic poster proofs and visual studies',
+        imageKind: 'editorial' as const,
+        route: '/creative-lab',
+        cta: 'Visit Creative Lab',
+      },
+    ],
+  },
+
+  currentDirection: {
+    eyebrow: '04 · Current Direction',
+    heading: 'Where curiosity is pointing next.',
+    summary:
+      'Focusing on deeper mastery over modular game systems inside Roblox Studio, grounding physics curiosity in clear calculations and interactive simulations, and preparing original interactive projects for The Game Vault.',
     tracks: [
       {
-        index: 'A',
-        category: 'Game Systems',
-        title: 'Responsive Movement, Combat Loops & Spatial Pacing',
+        code: 'DIR — 01',
+        title: 'Modular Combat & Movement Feel',
         detail:
-          'Studying how camera feedback, velocity curves, and clean HUD design shape player feel inside Roblox Studio and browser prototypes.',
-        stateLabel: 'Editable Study Track',
+          'Refining how fist-mode conditional double jumping, dashes, weapon switching, and HUD clarity reinforce one another in Tactical FPS.',
       },
       {
-        index: 'B',
-        category: 'Physics Concepts',
-        title: 'Cyclotron Resonance & Electromagnetic Field Visualization',
+        code: 'DIR — 02',
+        title: 'Cyclotron & Electromagnetic Modeling',
         detail:
-          'Translating Lorentz force equations and spiral particle trajectories into intuitive interactive visual models.',
-        stateLabel: 'Editable Study Track',
+          'Deepening theoretical notes on dee-gap resonance and magnetic containment while documenting safe low-voltage demonstrator principles.',
       },
       {
-        index: 'C',
-        category: 'AI Development Workflows',
-        title: 'Human-Directed Engineering With Modern AI Tools',
+        code: 'DIR — 03',
+        title: 'Playable Browser Vault Preparation',
         detail:
-          'Experimenting with how structured prompting, modular codebases, and fast iteration accelerate solo creation.',
-        stateLabel: 'Editable Study Track',
+          'Building out clean HTML5/fullscreen embed infrastructure inside Game Vault so future original prototypes launch seamlessly.',
       },
       {
-        index: 'D',
-        category: 'Creative Experiments',
-        title: 'Velocity Editing Curves, Typography & Visual Rhythm',
+        code: 'DIR — 04',
+        title: 'Editorial Motion & Brand Craft',
         detail:
-          'Applying motion-curve timing from video editing directly to web transitions and graphic compositions.',
-        stateLabel: 'Editable Study Track',
+          'Sharpening visual restraint, graphic typography, and velocity timing curves across video edits and interactive UI.',
       },
     ],
   },
 
   closing: {
     headline: "THERE'S ALWAYS SOMETHING NEW TO BUILD.",
-    copy: 'Explore the evolving collection of projects, interactive studies, and notes—or reach out to collaborate on something original.',
-    primaryCta: 'Explore Projects',
-    secondaryCta: 'Get in Touch',
+    copy: 'Choose a destination to explore active systems, interactive physics tools, visual studies, or start a conversation.',
+    destinations: [
+      { index: '01', label: 'Roblox Systems', path: '/roblox' },
+      { index: '02', label: 'Cyclotron & Science', path: '/innovation' },
+      { index: '03', label: 'The Game Vault', path: '/game-vault' },
+      { index: '04', label: 'Creative Lab', path: '/creative-lab' },
+      { index: '05', label: 'Get in Touch', path: '/contact' },
+    ],
   },
 };
 
 export const ABOUT_CONTENT = {
-  eyebrow: 'About · Abdullah Arshad',
-  leadHeadline: 'Where scientific curiosity, game worlds, and visual craft meet.',
-  leadParagraph:
-    'Every section below is written as an honest, editable foundation in src/data/siteContent.ts—capturing curiosity and direction without invented achievements or padded titles.',
-  sections: [
+  eyebrow: '06 · About Abdullah Arshad',
+  headline: "ALWAYS EXPLORING WHAT'S POSSIBLE.",
+  quote:
+    'I enjoy going beyond the surface of an idea — understanding how it works, experimenting with its possibilities and finding ways to turn it into something tangible.',
+  chapters: [
     {
       index: '01',
-      title: 'Who I Am & How I Think',
-      body: 'I am drawn to understanding how systems work beneath the surface—whether that means tracing the path of a particle inside a magnetic field, refining movement feel in a 3D level, or adjusting the timing curve of a single visual transition.',
+      label: 'Interests',
+      title: 'Where curiosity naturally gravitates',
+      body: 'My curiosity sits at the intersection of interactive games, physics, software experimentation, and visual design. Whether analyzing why movement feels responsive in a level or tracing how magnetic fields bend a charged particle, I am drawn to systems with clear inner logic.',
     },
     {
       index: '02',
-      title: 'Game Development & World-Building',
-      body: 'I enjoy working with Roblox Studio and interactive engines to explore original game mechanics, FPS systems, character movement, progression loops, level layout, UI clarity, and AI-assisted development workflows.',
+      label: 'Creative Approach',
+      title: 'Structure, atmosphere, and restraint',
+      body: 'Good creative work avoids clutter. Inspired by natural systems — proportion, lighting, rhythm, and balanced negative space — I aim to make digital interfaces, game environments, and visual designs feel intentional rather than assembled by chance.',
     },
     {
       index: '03',
-      title: 'Science, Physics & Engineering Curiosity',
-      body: 'Electromagnetism, cyclotron theory, quantum concepts, and mathematical problem-solving continually sharpen how I think about structure, constraints, and experimentation.',
+      label: 'Development Mindset',
+      title: 'Building with modern tools & clear thinking',
+      body: 'In Roblox Studio and web development, I pair hands-on spatial and architectural design with modern workflows like Rojo, VS Code, and AI-assisted coding. Using AI thoughtfully helps test mechanics faster while leaving human taste and direction in charge.',
     },
     {
       index: '04',
-      title: 'Graphic Design, Motion & Visual Storytelling',
-      body: 'Alongside technical building, I explore video editing, velocity edits, visual effects, graphic branding, and editorial typography—treating presentation as an essential part of every creation.',
+      label: 'Learning Philosophy',
+      title: 'Questioning first principles before scaling',
+      body: 'When approaching complex subjects like electromagnetism, cyclotron principles, or progression economies, I prefer honest step-by-step exploration over inflated claims. Understanding the core calculation or game loop makes every iteration stronger.',
     },
     {
       index: '05',
-      title: 'Ambition & What Comes Next',
-      body: 'This website is designed as an expandable home studio: a place where written notes, software prototypes, visual experiments, and eventually original playable games can live together coherently.',
+      label: 'Future Direction',
+      title: 'Expanding worlds, prototypes, and studies',
+      body: 'This platform is structured to grow alongside my work — adding real gameplay screenshots as Tactical FPS matures, expanding physics demonstrators and notes in Innovation, and welcoming future original games inside The Game Vault.',
     },
   ],
   principles: [
-    'Understand the underlying physics or logic before adding visual complexity.',
-    'Treat every interface, frame, and mechanic as an intentional composition.',
-    'Use AI and modern tools to amplify original thinking—never replace it.',
-    'Build modularly so today’s small experiment can grow into tomorrow’s full world.',
+    'Understand the mechanics or physics first before layering visual polish.',
+    'Keep creative work honest about stage, scope, and intent.',
+    'Treat pacing, motion timing, and typography as core functional elements.',
+    'Build modular foundations that remain easy to expand over time.',
   ],
 };

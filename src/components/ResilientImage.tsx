@@ -23,26 +23,28 @@ export function ResilientImage({
     setHasError(false);
   }, [src]);
 
-  if (hasError) {
+  if (hasError || !src) {
     const isDark = variant === 'evergreen';
     return (
       <div
         role="img"
         aria-label={alt}
-        className={`flex flex-col items-center justify-center p-8 text-center ${
+        className={`flex flex-col items-center justify-center p-5 sm:p-6 text-center overflow-hidden ${
           isDark
-            ? 'bg-[#0E201A] text-[#A8B6A0]'
-            : 'bg-[#E6E2D5] text-[#4E574D]'
+            ? 'bg-[#0A1D17] text-[#A6B59F]'
+            : 'bg-[#DCD8CB] text-[#4A5349]'
         } ${className}`}
       >
         <div
-          className={`w-12 h-12 border flex items-center justify-center mb-4 ${
-            isDark ? 'border-[#2C5849] text-[#C7A559]' : 'border-[#BDB9A8] text-[#1D4435]'
+          className={`w-10 h-10 border flex items-center justify-center mb-3 shrink-0 ${
+            isDark
+              ? 'border-[#244B3D] text-[#D5B477]'
+              : 'border-[#B9B3A1] text-[#193C30]'
           }`}
         >
           <svg
-            width="22"
-            height="22"
+            width="20"
+            height="20"
             viewBox="0 0 24 24"
             fill="none"
             stroke="currentColor"
@@ -55,16 +57,16 @@ export function ResilientImage({
           </svg>
         </div>
         <span
-          className={`font-serif text-lg font-medium ${
-            isDark ? 'text-[#F3F0E6]' : 'text-[#142D25]'
+          className={`font-serif text-base sm:text-lg font-medium leading-snug ${
+            isDark ? 'text-[#F3F0E7]' : 'text-[#102B23]'
           }`}
         >
           {fallbackTitle ?? alt}
         </span>
         {fallbackSubtitle && (
           <span
-            className={`mt-1.5 font-mono text-[11px] ${
-              isDark ? 'text-[#A8B6A0]/80' : 'text-[#4E574D]'
+            className={`mt-1.5 max-w-md font-mono text-[11px] leading-relaxed ${
+              isDark ? 'text-[#A6B59F]/90' : 'text-[#4A5349]'
             }`}
           >
             {fallbackSubtitle}

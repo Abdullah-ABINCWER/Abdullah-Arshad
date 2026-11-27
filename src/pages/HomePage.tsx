@@ -1,8 +1,7 @@
 import { useState } from 'react';
-import { ArrowDown, ArrowRight, ArrowUpRight, ChevronDown } from 'lucide-react';
+import { ArrowDown, ArrowRight } from 'lucide-react';
 import { motion, useReducedMotion } from 'motion/react';
 import { BRAND, HOME_CONTENT } from '../data/siteContent';
-import { PROJECTS } from '../data/projects';
 import { ResilientImage } from '../components/ResilientImage';
 import { Reveal } from '../components/MotionPrimitives';
 import { IntroStage, ParticleEcosystemCanvas } from '../components/ParticleEcosystemCanvas';
@@ -14,43 +13,41 @@ interface HomePageProps {
 
 export function HomePage({ onNavigate, introStage = 'done' }: HomePageProps) {
   const prefersReduced = useReducedMotion();
-  const [reservedExpanded, setReservedExpanded] = useState(false);
+  const [selectedClosingIdx, setSelectedClosingIdx] = useState(0);
 
   const introActive = introStage !== 'done';
   const showHeroCopy = introStage === 'done' || introStage === 4;
 
-  const [interestGame, interestPhysics, interestTech, interestCreative] =
-    HOME_CONTENT.interests;
-
-  const [entryRoblox, entryInnovation, entryGameHosting, entryReserved] = PROJECTS;
+  const [areaGames, areaScience, areaTech, areaCreative] =
+    HOME_CONTENT.areasOfExploration.items;
+  const activeClosingDest =
+    HOME_CONTENT.closing.destinations[selectedClosingIdx] ??
+    HOME_CONTENT.closing.destinations[0];
 
   return (
     <div>
       {/* ==================================================================== */}
-      {/* SECTION 1: HERO — LIVING PARTICLE TREE & SYMMETRICAL WING ECOSYSTEM  */}
+      {/* HERO — PARTICLE TREE & DELICATE WING ECOSYSTEM                       */}
       {/* ==================================================================== */}
-      <section className="relative min-h-[100svh] flex flex-col justify-between bg-[#142D25] text-[#F3F0E6] overflow-hidden pt-24 pb-10">
-        {/* Single continuous Particle Ecosystem Canvas shared across Intro & Hero */}
+      <section className="relative min-h-[100svh] flex flex-col justify-between bg-[#102B23] text-[#F3F0E7] overflow-hidden pt-24 pb-10">
         <ParticleEcosystemCanvas
           mode={introActive ? 'intro' : 'hero'}
           introStage={introStage}
           className="absolute inset-0 w-full h-full"
         />
 
-        {/* Controlled Readability Scrims (fade in smoothly as Hero copy appears) */}
         <div
           aria-hidden="true"
           className={`absolute inset-0 pointer-events-none transition-opacity duration-700 ${
             showHeroCopy ? 'opacity-100' : 'opacity-0'
           }`}
         >
-          <div className="absolute inset-0 bg-gradient-to-r from-[#142D25]/88 via-[#142D25]/48 to-transparent" />
-          <div className="absolute inset-0 bg-gradient-to-t from-[#142D25] via-transparent to-[#142D25]/35" />
+          <div className="absolute inset-0 bg-gradient-to-r from-[#102B23]/92 via-[#102B23]/52 to-transparent" />
+          <div className="absolute inset-0 bg-gradient-to-t from-[#102B23] via-transparent to-[#102B23]/35" />
         </div>
 
-        {/* Hero Editorial Typography & Composition */}
         <div
-          className={`relative z-10 max-w-6xl mx-auto w-full px-6 sm:px-8 my-auto py-12 sm:py-16 transition-opacity duration-700 ${
+          className={`relative z-10 max-w-7xl mx-auto w-full px-5 sm:px-8 my-auto py-12 sm:py-16 transition-opacity duration-700 ${
             showHeroCopy ? 'opacity-100' : 'opacity-0 pointer-events-none'
           }`}
         >
@@ -60,7 +57,7 @@ export function HomePage({ onNavigate, introStage = 'done' }: HomePageProps) {
                 initial={prefersReduced ? false : { opacity: 0, y: 10 }}
                 animate={{ opacity: 1, y: 0 }}
                 transition={{ duration: 0.5, delay: 0.15 }}
-                className="font-mono text-xs tracking-[0.16em] uppercase text-[#C7A559]"
+                className="font-mono text-xs tracking-[0.18em] uppercase text-[#D5B477]"
               >
                 {HOME_CONTENT.eyebrow}
               </motion.p>
@@ -69,17 +66,17 @@ export function HomePage({ onNavigate, introStage = 'done' }: HomePageProps) {
                 initial={prefersReduced ? false : { opacity: 0, y: 16 }}
                 animate={{ opacity: 1, y: 0 }}
                 transition={{ duration: 0.6, delay: 0.25 }}
-                className="font-serif text-4xl sm:text-6xl lg:text-[4.5rem] font-medium leading-[1.04] tracking-tight text-[#F3F0E6]"
+                className="font-serif text-4xl sm:text-6xl lg:text-[4.5rem] font-medium leading-[1.03] tracking-tight text-[#F3F0E7]"
               >
                 <span className="block">{HOME_CONTENT.headlineLine1}</span>
-                <span className="block text-[#A8B6A0]">{HOME_CONTENT.headlineLine2}</span>
+                <span className="block text-[#A6B59F]">{HOME_CONTENT.headlineLine2}</span>
               </motion.h1>
 
               <motion.p
                 initial={prefersReduced ? false : { opacity: 0, y: 14 }}
                 animate={{ opacity: 1, y: 0 }}
                 transition={{ duration: 0.6, delay: 0.35 }}
-                className="text-base sm:text-lg leading-[1.7] text-[#E6E2D5] max-w-xl"
+                className="text-base sm:text-lg leading-[1.7] text-[#DCD8CB] max-w-xl"
               >
                 {HOME_CONTENT.supportingDescription}
               </motion.p>
@@ -91,111 +88,110 @@ export function HomePage({ onNavigate, introStage = 'done' }: HomePageProps) {
                 className="pt-3 flex flex-wrap items-center gap-4"
               >
                 <a
-                  href="#/projects"
+                  href="#/roblox"
                   onClick={(e) => {
                     e.preventDefault();
-                    onNavigate('/projects');
+                    onNavigate('/roblox');
                   }}
-                  className="inline-flex items-center justify-center gap-2 px-6 py-3 text-sm font-medium bg-[#F3F0E6] text-[#142D25] hover:bg-[#C7A559] transition-colors whitespace-nowrap shrink-0"
+                  className="inline-flex items-center justify-center gap-2 px-6 py-3 text-sm font-medium bg-[#F3F0E7] text-[#102B23] hover:bg-[#D5B477] transition-colors whitespace-nowrap shrink-0"
                 >
                   <span>{HOME_CONTENT.primaryCta}</span>
                   <ArrowRight size={15} />
                 </a>
 
                 <a
-                  href="#interests"
+                  href="#explorations"
                   onClick={(e) => {
                     e.preventDefault();
                     document
-                      .getElementById('interests')
+                      .getElementById('explorations')
                       ?.scrollIntoView({ behavior: 'smooth' });
                   }}
-                  className="inline-flex items-center justify-center gap-2 px-6 py-3 text-sm font-medium text-[#F3F0E6] bg-[#142D25]/72 border border-[#A8B6A0]/45 hover:border-[#F3F0E6] hover:bg-[#F3F0E6]/10 transition-colors whitespace-nowrap shrink-0"
+                  className="inline-flex items-center justify-center gap-2 px-6 py-3 text-sm font-medium text-[#F3F0E7] bg-[#102B23]/80 border border-[#A6B59F]/45 hover:border-[#F3F0E7] hover:bg-[#F3F0E7]/10 transition-colors whitespace-nowrap shrink-0"
                 >
                   <span>{HOME_CONTENT.secondaryCta}</span>
                 </a>
               </motion.div>
             </div>
 
-            {/* Subtle architectural index column */}
             <motion.div
               initial={prefersReduced ? false : { opacity: 0 }}
               animate={{ opacity: 1 }}
               transition={{ duration: 0.7, delay: 0.5 }}
-              className="lg:col-span-4 hidden lg:block border-t border-[#A8B6A0]/35 pt-4 space-y-2 text-xs text-[#D9D6C9] max-w-xs justify-self-end"
+              className="lg:col-span-4 hidden lg:block border-t border-[#A6B59F]/35 pt-4 space-y-2 text-xs text-[#DCD8CB] max-w-xs justify-self-end"
             >
-              <p className="font-mono text-[#C7A559]">Domains of Inquiry</p>
-              <p>Game Systems · Science & Physics</p>
-              <p>Creative Technology · Visual Craft</p>
+              <p className="font-mono text-[#D5B477] uppercase tracking-wider">
+                Platform Index
+              </p>
+              <p>01 Roblox Systems · 02 Science & Cyclotron</p>
+              <p>03 The Game Vault · 04 Creative Lab</p>
             </motion.div>
           </div>
         </div>
 
-        {/* Minimal Scroll Indicator */}
         <div
-          className={`relative z-10 max-w-6xl mx-auto w-full px-6 sm:px-8 flex items-center justify-between text-xs text-[#A8B6A0] transition-opacity duration-700 ${
+          className={`relative z-10 max-w-7xl mx-auto w-full px-5 sm:px-8 flex items-center justify-between text-xs text-[#A6B59F] transition-opacity duration-700 ${
             showHeroCopy ? 'opacity-100' : 'opacity-0 pointer-events-none'
           }`}
         >
           <a
-            href="#mindset"
+            href="#introduction"
             onClick={(e) => {
               e.preventDefault();
               document
-                .getElementById('mindset')
+                .getElementById('introduction')
                 ?.scrollIntoView({ behavior: 'smooth' });
             }}
-            className="inline-flex items-center gap-2.5 hover:text-[#F3F0E6] transition-colors"
+            className="inline-flex items-center gap-2.5 hover:text-[#F3F0E7] transition-colors"
           >
-            <ArrowDown size={14} className="animate-scroll-line text-[#C7A559]" />
+            <ArrowDown size={14} className="animate-scroll-line text-[#D5B477]" />
             <span>Scroll to explore</span>
           </a>
-          <span className="hidden sm:inline font-mono text-[11px] text-[#A8B6A0]/80">
+          <span className="hidden sm:inline font-mono text-[11px] text-[#A6B59F]/80">
             {BRAND.name}
           </span>
         </div>
       </section>
 
       {/* ==================================================================== */}
-      {/* SECTION 2: THE MINDSET — EXPLORE · EXPERIMENT · CREATE               */}
+      {/* SECTION 01: INTRODUCTION                                             */}
       {/* ==================================================================== */}
       <section
-        id="mindset"
-        className="bg-[#F3F0E6] text-[#202520] py-20 sm:py-28 border-b border-[#D9D6C9]"
+        id="introduction"
+        className="scroll-mt-20 bg-[#F3F0E7] text-[#222822] py-20 sm:py-28 border-b border-[#C9C4B4]"
       >
-        <div className="max-w-6xl mx-auto px-6 sm:px-8 space-y-14">
-          <Reveal className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-end">
-            <div className="lg:col-span-7 space-y-3">
-              <p className="font-mono text-xs text-[#1D4435]">01 · The Mindset</p>
-              <h2 className="font-serif text-3xl sm:text-5xl font-medium leading-[1.12] tracking-tight text-[#142D25]">
-                An iterative cycle between curiosity and functional form.
+        <div className="max-w-7xl mx-auto px-5 sm:px-8 space-y-16">
+          <Reveal className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-start">
+            <div className="lg:col-span-7 space-y-4">
+              <p className="font-mono text-xs tracking-wider uppercase text-[#193C30]">
+                {HOME_CONTENT.introduction.eyebrow}
+              </p>
+              <h2 className="font-serif text-3xl sm:text-5xl font-medium leading-[1.1] tracking-tight text-[#102B23]">
+                {HOME_CONTENT.introduction.heading}
               </h2>
             </div>
-            <p className="lg:col-span-5 text-sm sm:text-base leading-relaxed text-[#4E574D]">
-              Every project begins with a question—tested through small prototypes and shaped through visual and technical discipline.
-            </p>
+
+            <div className="lg:col-span-5 space-y-4 text-sm sm:text-base leading-relaxed text-[#4A5349] border-t lg:border-t-0 lg:border-l border-[#C9C4B4] pt-5 lg:pt-0 lg:pl-8">
+              <p className="text-[#222822]">{HOME_CONTENT.introduction.lead}</p>
+              <p>{HOME_CONTENT.introduction.secondary}</p>
+            </div>
           </Reveal>
 
-          <div className="divide-y divide-[#D9D6C9] border-y border-[#D9D6C9]">
-            {HOME_CONTENT.mindset.map((item, idx) => (
-              <Reveal key={item.index} delay={idx * 0.07}>
-                <div className="py-8 sm:py-10 grid grid-cols-1 lg:grid-cols-12 gap-4 lg:gap-8 items-baseline">
-                  <div className="lg:col-span-2 font-mono text-xs text-[#1D4435] tabular-nums">
-                    {item.index}
+          <div className="divide-y divide-[#C9C4B4] border-y border-[#C9C4B4]">
+            {HOME_CONTENT.introduction.pillars.map((pillar, idx) => (
+              <Reveal key={pillar.index} delay={idx * 0.06}>
+                <div className="py-7 sm:py-9 grid grid-cols-1 lg:grid-cols-12 gap-4 lg:gap-8 items-baseline">
+                  <div className="lg:col-span-2 font-mono text-xs text-[#193C30] tabular-nums">
+                    {pillar.index}
                   </div>
                   <div className="lg:col-span-4">
-                    <h3 className="font-serif text-3xl sm:text-4xl font-medium tracking-tight text-[#142D25]">
-                      {item.title}
+                    <h3 className="font-serif text-3xl sm:text-4xl font-medium tracking-tight text-[#102B23]">
+                      {pillar.title}
                     </h3>
                   </div>
-                  <div className="lg:col-span-6 space-y-2">
-                    <p className="text-base sm:text-lg font-medium text-[#202520]">
-                      {item.description}
-                    </p>
-                    <p className="text-sm leading-relaxed text-[#4E574D]">
-                      {item.note}
-                    </p>
-                  </div>
+                  <p className="lg:col-span-6 text-sm sm:text-base leading-relaxed text-[#4A5349]">
+                    {pillar.description}
+                  </p>
                 </div>
               </Reveal>
             ))}
@@ -204,55 +200,66 @@ export function HomePage({ onNavigate, introStage = 'done' }: HomePageProps) {
       </section>
 
       {/* ==================================================================== */}
-      {/* SECTION 3: AREAS OF INTEREST — 4 VISUALLY DISTINCT COMPOSITIONS      */}
+      {/* SECTION 02: AREAS OF EXPLORATION — 4 ARCHITECTURAL ENVIRONMENTS      */}
       {/* ==================================================================== */}
-      <section id="interests" className="bg-[#D9D6C9] text-[#202520]">
-        {/* Header Band */}
-        <div className="max-w-6xl mx-auto px-6 sm:px-8 pt-20 pb-12">
-          <Reveal className="flex flex-col md:flex-row md:items-end justify-between gap-6 border-b border-[#BDB9A8] pb-8">
-            <div className="space-y-2 max-w-2xl">
-              <p className="font-mono text-xs text-[#1D4435]">02 · Areas of Interest</p>
-              <h2 className="font-serif text-3xl sm:text-5xl font-medium tracking-tight text-[#142D25]">
-                Four Lenses, One Creative Identity
-              </h2>
-            </div>
-            <p className="text-sm text-[#4E574D] max-w-sm">
-              Connecting interactive worlds, physical laws, emerging tools, and visual storytelling.
-            </p>
-          </Reveal>
+      <section id="explorations" className="scroll-mt-20">
+        <div className="bg-[#DCD8CB] text-[#222822]">
+          <div className="max-w-7xl mx-auto px-5 sm:px-8 pt-20 pb-12">
+            <Reveal className="flex flex-col md:flex-row md:items-end justify-between gap-6 border-b border-[#B9B3A1] pb-8">
+              <div className="space-y-2 max-w-2xl">
+                <p className="font-mono text-xs tracking-wider uppercase text-[#193C30]">
+                  {HOME_CONTENT.areasOfExploration.eyebrow}
+                </p>
+                <h2 className="font-serif text-3xl sm:text-5xl font-medium tracking-tight text-[#102B23]">
+                  {HOME_CONTENT.areasOfExploration.heading}
+                </h2>
+              </div>
+              <p className="text-sm text-[#4A5349] max-w-md">
+                {HOME_CONTENT.areasOfExploration.intro}
+              </p>
+            </Reveal>
+          </div>
         </div>
 
-        {/* 01 — GAME DEVELOPMENT (Dark Evergreen Split Architecture) */}
-        <div className="bg-[#142D25] text-[#F3F0E6] py-16 sm:py-20">
-          <div className="max-w-6xl mx-auto px-6 sm:px-8">
+        {/* 01 — GAME DEVELOPMENT (#102B23 Split) */}
+        <div className="bg-[#102B23] text-[#F3F0E7] py-16 sm:py-22 border-b border-[#244B3D]">
+          <div className="max-w-7xl mx-auto px-5 sm:px-8">
             <Reveal className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-center">
               <div className="lg:col-span-6 space-y-5">
-                <div className="flex items-center gap-3 font-mono text-xs text-[#C7A559]">
-                  <span>{interestGame.number}</span>
+                <div className="flex items-center gap-3 font-mono text-xs text-[#D5B477]">
+                  <span>{areaGames.number}</span>
                   <span aria-hidden="true">/</span>
-                  <span>{interestGame.subtitle}</span>
+                  <span>{areaGames.subtitle}</span>
                 </div>
                 <h3 className="font-serif text-3xl sm:text-4xl font-medium tracking-tight">
-                  {interestGame.title}
+                  {areaGames.title}
                 </h3>
-                <p className="text-[15px] sm:text-base leading-relaxed text-[#D9D6C9]">
-                  {interestGame.summary}
+                <p className="text-[15px] sm:text-base leading-relaxed text-[#DCD8CB]">
+                  {areaGames.summary}
                 </p>
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-2 border-t border-[#264D3F]">
-                  {interestGame.focusPoints.map((point) => (
-                    <p key={point} className="text-xs sm:text-sm text-[#A8B6A0] py-1">
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-3 border-t border-[#244B3D]">
+                  {areaGames.focusPoints.map((point) => (
+                    <p key={point} className="text-xs sm:text-sm text-[#A6B59F] py-1">
                       {point}
                     </p>
                   ))}
                 </div>
+                <button
+                  type="button"
+                  onClick={() => onNavigate(areaGames.route)}
+                  className="inline-flex items-center gap-2 text-sm font-medium text-[#D5B477] hover:text-[#F3F0E7] transition-colors pt-2"
+                >
+                  <span>{areaGames.routeLabel}</span>
+                  <ArrowRight size={15} />
+                </button>
               </div>
 
               <div className="lg:col-span-6">
-                <div className="aspect-4/3 overflow-hidden border border-[#2C5849] bg-[#0E201A]">
+                <div className="aspect-4/3 overflow-hidden border border-[#244B3D] bg-[#0A1D17]">
                   <ResilientImage
-                    src={interestGame.image}
-                    alt={interestGame.imageAlt}
-                    fallbackTitle={interestGame.title}
+                    src={areaGames.image}
+                    alt={areaGames.imageAlt}
+                    fallbackTitle={areaGames.title}
                     variant="evergreen"
                     className="w-full h-full object-cover"
                   />
@@ -262,44 +269,44 @@ export function HomePage({ onNavigate, introStage = 'done' }: HomePageProps) {
           </div>
         </div>
 
-        {/* 02 — SCIENCE & PHYSICS (Warm Ivory Editorial Spread w/ Uploaded Cyclotron Photo) */}
-        <div className="bg-[#F3F0E6] text-[#202520] py-16 sm:py-20 border-b border-[#D9D6C9]">
-          <div className="max-w-6xl mx-auto px-6 sm:px-8">
+        {/* 02 — SCIENCE & INNOVATION (#F3F0E7 Exhibition Plate) */}
+        <div className="bg-[#F3F0E7] text-[#222822] py-16 sm:py-22 border-b border-[#C9C4B4]">
+          <div className="max-w-7xl mx-auto px-5 sm:px-8">
             <Reveal className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-center">
               <div className="lg:col-span-7 order-2 lg:order-1">
-                <div className="aspect-[5/4] overflow-hidden border border-[#D9D6C9] bg-[#E6E2D5]">
+                <div className="aspect-[5/4] overflow-hidden border border-[#C9C4B4] bg-[#DCD8CB]">
                   <ResilientImage
-                    src={interestPhysics.image}
-                    alt={interestPhysics.imageAlt}
-                    fallbackTitle={interestPhysics.title}
+                    src={areaScience.image}
+                    alt={areaScience.imageAlt}
+                    fallbackTitle={areaScience.title}
                     className="w-full h-full object-cover object-center transition-transform duration-500 ease-out hover:scale-[1.02]"
                   />
                 </div>
               </div>
 
               <div className="lg:col-span-5 order-1 lg:order-2 space-y-5">
-                <div className="flex items-center gap-3 font-mono text-xs text-[#1D4435]">
-                  <span>{interestPhysics.number}</span>
+                <div className="flex items-center gap-3 font-mono text-xs text-[#193C30]">
+                  <span>{areaScience.number}</span>
                   <span aria-hidden="true">/</span>
-                  <span>{interestPhysics.subtitle}</span>
+                  <span>{areaScience.subtitle}</span>
                 </div>
-                <h3 className="font-serif text-3xl sm:text-4xl font-medium tracking-tight text-[#142D25]">
-                  {interestPhysics.title}
+                <h3 className="font-serif text-3xl sm:text-4xl font-medium tracking-tight text-[#102B23]">
+                  {areaScience.title}
                 </h3>
-                <p className="text-[15px] sm:text-base leading-relaxed text-[#3D453C]">
-                  {interestPhysics.summary}
+                <p className="text-[15px] sm:text-base leading-relaxed text-[#4A5349]">
+                  {areaScience.summary}
                 </p>
-                <ul className="space-y-2 pt-2 border-t border-[#D9D6C9] text-sm text-[#202520]">
-                  {interestPhysics.focusPoints.map((point) => (
+                <ul className="space-y-2 pt-3 border-t border-[#C9C4B4] text-sm text-[#222822]">
+                  {areaScience.focusPoints.map((point) => (
                     <li key={point}>{point}</li>
                   ))}
                 </ul>
                 <button
                   type="button"
-                  onClick={() => onNavigate('/experiments')}
-                  className="inline-flex items-center gap-2 text-sm font-medium text-[#1D4435] hover:text-[#142D25] hover:underline pt-1"
+                  onClick={() => onNavigate(areaScience.route)}
+                  className="inline-flex items-center gap-2 text-sm font-medium text-[#193C30] hover:text-[#102B23] hover:underline pt-1"
                 >
-                  <span>Try the Cyclotron Orbit Simulation</span>
+                  <span>{areaScience.routeLabel}</span>
                   <ArrowRight size={15} />
                 </button>
               </div>
@@ -307,29 +314,39 @@ export function HomePage({ onNavigate, introStage = 'done' }: HomePageProps) {
           </div>
         </div>
 
-        {/* 03 — TECHNOLOGY (Stone Architectural Ledger & Material Plate) */}
-        <div className="bg-[#D9D6C9] text-[#202520] py-16 sm:py-20">
-          <div className="max-w-6xl mx-auto px-6 sm:px-8">
+        {/* 03 — TECHNOLOGY & EXPERIMENTATION (#DCD8CB Ledger) */}
+        <div className="bg-[#DCD8CB] text-[#222822] py-16 sm:py-22 border-b border-[#B9B3A1]">
+          <div className="max-w-7xl mx-auto px-5 sm:px-8">
             <Reveal className="grid grid-cols-1 lg:grid-cols-12 gap-10 items-start">
               <div className="lg:col-span-5 space-y-4">
-                <div className="flex items-center gap-3 font-mono text-xs text-[#1D4435]">
-                  <span>{interestTech.number}</span>
+                <div className="flex items-center gap-3 font-mono text-xs text-[#193C30]">
+                  <span>{areaTech.number}</span>
                   <span aria-hidden="true">/</span>
-                  <span>{interestTech.subtitle}</span>
+                  <span>{areaTech.subtitle}</span>
                 </div>
-                <h3 className="font-serif text-3xl sm:text-4xl font-medium tracking-tight text-[#142D25]">
-                  {interestTech.title}
+                <h3 className="font-serif text-3xl sm:text-4xl font-medium tracking-tight text-[#102B23]">
+                  {areaTech.title}
                 </h3>
-                <p className="text-[15px] leading-relaxed text-[#3D453C]">
-                  {interestTech.summary}
+                <p className="text-[15px] leading-relaxed text-[#4A5349]">
+                  {areaTech.summary}
                 </p>
+                <button
+                  type="button"
+                  onClick={() => onNavigate('/roblox')}
+                  className="inline-flex items-center gap-2 text-sm font-medium text-[#193C30] hover:text-[#102B23] hover:underline pt-2"
+                >
+                  <span>Inspect Studio & Rojo Workflow</span>
+                  <ArrowRight size={15} />
+                </button>
               </div>
 
-              <div className="lg:col-span-4 space-y-3 border-t lg:border-t-0 lg:border-l border-[#BDB9A8] pt-5 lg:pt-0 lg:pl-8">
-                <p className="font-mono text-xs text-[#1D4435]">Core Explorations</p>
-                <div className="divide-y divide-[#BDB9A8]">
-                  {interestTech.focusPoints.map((point) => (
-                    <p key={point} className="py-2.5 text-sm text-[#202520]">
+              <div className="lg:col-span-4 space-y-3 border-t lg:border-t-0 lg:border-l border-[#B9B3A1] pt-5 lg:pt-0 lg:pl-8">
+                <p className="font-mono text-xs uppercase tracking-wider text-[#193C30]">
+                  Tooling & Methods
+                </p>
+                <div className="divide-y divide-[#B9B3A1]">
+                  {areaTech.focusPoints.map((point) => (
+                    <p key={point} className="py-2.5 text-sm text-[#222822]">
                       {point}
                     </p>
                   ))}
@@ -337,11 +354,11 @@ export function HomePage({ onNavigate, introStage = 'done' }: HomePageProps) {
               </div>
 
               <div className="lg:col-span-3">
-                <div className="aspect-4/3 overflow-hidden border border-[#BDB9A8] bg-[#C9C5B6]">
+                <div className="aspect-4/3 overflow-hidden border border-[#B9B3A1] bg-[#C9C4B4]">
                   <ResilientImage
-                    src={interestTech.image}
-                    alt={interestTech.imageAlt}
-                    fallbackTitle={interestTech.title}
+                    src={areaTech.image}
+                    alt={areaTech.imageAlt}
+                    fallbackTitle={areaTech.title}
                     className="w-full h-full object-cover"
                   />
                 </div>
@@ -350,41 +367,41 @@ export function HomePage({ onNavigate, introStage = 'done' }: HomePageProps) {
           </div>
         </div>
 
-        {/* 04 — DIGITAL CREATIVITY (Forest Green Editorial Proof Spread) */}
-        <div className="bg-[#1D4435] text-[#F3F0E6] py-16 sm:py-20">
-          <div className="max-w-6xl mx-auto px-6 sm:px-8">
+        {/* 04 — DIGITAL CREATIVITY (#193C30 Spread) */}
+        <div className="bg-[#193C30] text-[#F3F0E7] py-16 sm:py-22">
+          <div className="max-w-7xl mx-auto px-5 sm:px-8">
             <Reveal className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-center">
               <div className="lg:col-span-5 space-y-5">
-                <div className="flex items-center gap-3 font-mono text-xs text-[#C7A559]">
-                  <span>{interestCreative.number}</span>
+                <div className="flex items-center gap-3 font-mono text-xs text-[#D5B477]">
+                  <span>{areaCreative.number}</span>
                   <span aria-hidden="true">/</span>
-                  <span>{interestCreative.subtitle}</span>
+                  <span>{areaCreative.subtitle}</span>
                 </div>
                 <h3 className="font-serif text-3xl sm:text-4xl font-medium tracking-tight">
-                  {interestCreative.title}
+                  {areaCreative.title}
                 </h3>
-                <p className="text-[15px] sm:text-base leading-relaxed text-[#D9D6C9]">
-                  {interestCreative.summary}
+                <p className="text-[15px] sm:text-base leading-relaxed text-[#DCD8CB]">
+                  {areaCreative.summary}
                 </p>
-                <p className="font-mono text-xs text-[#A8B6A0] leading-relaxed pt-2 border-t border-[#2E5D4B]">
-                  {interestCreative.focusPoints.join(' · ')}
+                <p className="font-mono text-xs text-[#A6B59F] leading-relaxed pt-3 border-t border-[#2A5545]">
+                  {areaCreative.focusPoints.join(' · ')}
                 </p>
                 <button
                   type="button"
-                  onClick={() => onNavigate('/experiments')}
-                  className="inline-flex items-center gap-2 text-sm font-medium text-[#C7A559] hover:text-[#F3F0E6] transition-colors pt-1"
+                  onClick={() => onNavigate(areaCreative.route)}
+                  className="inline-flex items-center gap-2 text-sm font-medium text-[#D5B477] hover:text-[#F3F0E7] transition-colors pt-1"
                 >
-                  <span>Inspect Velocity Curve Timing Lab</span>
+                  <span>{areaCreative.routeLabel}</span>
                   <ArrowRight size={15} />
                 </button>
               </div>
 
               <div className="lg:col-span-7">
-                <div className="aspect-4/3 overflow-hidden border border-[#2E5D4B] bg-[#142D25]">
+                <div className="aspect-4/3 overflow-hidden border border-[#2A5545] bg-[#102B23]">
                   <ResilientImage
-                    src={interestCreative.image}
-                    alt={interestCreative.imageAlt}
-                    fallbackTitle={interestCreative.title}
+                    src={areaCreative.image}
+                    alt={areaCreative.imageAlt}
+                    fallbackTitle={areaCreative.title}
                     variant="evergreen"
                     className="w-full h-full object-cover"
                   />
@@ -396,300 +413,96 @@ export function HomePage({ onNavigate, introStage = 'done' }: HomePageProps) {
       </section>
 
       {/* ==================================================================== */}
-      {/* SECTION 4: IDEAS, EXPERIMENTS & THINGS I'M BUILDING                  */}
+      {/* SECTION 03: FEATURED WORK                                            */}
       {/* ==================================================================== */}
-      <section className="bg-[#F3F0E6] text-[#202520] py-20 sm:py-28 border-b border-[#D9D6C9]">
-        <div className="max-w-6xl mx-auto px-6 sm:px-8 space-y-12">
-          <Reveal className="flex flex-col md:flex-row md:items-end justify-between gap-6 pb-10 border-b border-[#D9D6C9]">
-            <div className="space-y-3 max-w-2xl">
-              <p className="font-mono text-xs text-[#1D4435]">
-                {HOME_CONTENT.projectsSection.eyebrow}
+      <section className="bg-[#F3F0E7] text-[#222822] py-20 sm:py-28 border-b border-[#C9C4B4]">
+        <div className="max-w-7xl mx-auto px-5 sm:px-8 space-y-12">
+          <Reveal className="flex flex-col md:flex-row md:items-end justify-between gap-6 pb-8 border-b border-[#C9C4B4]">
+            <div className="space-y-2 max-w-2xl">
+              <p className="font-mono text-xs tracking-wider uppercase text-[#193C30]">
+                {HOME_CONTENT.featuredWork.eyebrow}
               </p>
-              <h2 className="font-serif text-3xl sm:text-5xl font-medium leading-[1.08] tracking-tight text-[#142D25]">
-                {HOME_CONTENT.projectsSection.heading}
-              </h2>
-              <p className="text-sm sm:text-base leading-relaxed text-[#4E574D] max-w-xl">
-                {HOME_CONTENT.projectsSection.supportingText}
-              </p>
-            </div>
-
-            <a
-              href="#/projects"
-              onClick={(e) => {
-                e.preventDefault();
-                onNavigate('/projects');
-              }}
-              className="inline-flex items-center gap-1.5 text-sm font-medium text-[#1D4435] hover:text-[#142D25] hover:underline whitespace-nowrap shrink-0"
-            >
-              <span>View Full Index</span>
-              <ArrowRight size={15} />
-            </a>
-          </Reveal>
-
-          {/* 01 — ROBLOX DEVELOPMENT */}
-          {entryRoblox && (
-            <Reveal>
-              <article className="group grid grid-cols-1 lg:grid-cols-12 bg-[#142D25] text-[#F3F0E6] border border-[#264D3F] overflow-hidden">
-                <div className="lg:col-span-5 bg-[#E6E2D5] flex items-center justify-center p-10 sm:p-14 min-h-[260px]">
-                  <div className="w-40 h-40 sm:w-52 sm:h-52 rounded-[22%] overflow-hidden shadow-[0_14px_34px_rgba(20,45,37,0.18)] transition-transform duration-500 ease-out group-hover:scale-[1.04]">
-                    <ResilientImage
-                      src={entryRoblox.coverImage ?? ''}
-                      alt={entryRoblox.coverAlt}
-                      fallbackTitle={entryRoblox.name}
-                      className="w-full h-full object-contain scale-[1.01]"
-                    />
-                  </div>
-                </div>
-
-                <div className="lg:col-span-7 p-8 sm:p-12 flex flex-col justify-between gap-8">
-                  <div className="space-y-4">
-                    <div className="flex flex-wrap items-center gap-2.5 text-xs text-[#A8B6A0]">
-                      <span className="font-mono text-[#C7A559] tabular-nums">
-                        {entryRoblox.number}
-                      </span>
-                      <span aria-hidden="true">·</span>
-                      <span>{entryRoblox.category}</span>
-                      <span aria-hidden="true">·</span>
-                      <span>{entryRoblox.status}</span>
-                    </div>
-
-                    <h3 className="font-serif text-3xl sm:text-4xl font-medium tracking-tight text-[#F3F0E6]">
-                      {entryRoblox.number} — {entryRoblox.name}
-                    </h3>
-
-                    <p className="text-[15px] sm:text-base leading-relaxed text-[#D9D6C9] max-w-xl">
-                      {entryRoblox.description}
-                    </p>
-
-                    <p className="font-mono text-xs text-[#A8B6A0] pt-1">
-                      {entryRoblox.focusAreas.join(' · ')}
-                    </p>
-                  </div>
-
-                  <div className="pt-5 border-t border-[#23473B] flex items-center justify-between gap-4">
-                    <button
-                      type="button"
-                      onClick={() => onNavigate(`/projects/${entryRoblox.slug}`)}
-                      className="inline-flex items-center gap-2 text-sm font-medium text-[#C7A559] hover:text-[#F3F0E6] transition-colors"
-                    >
-                      <span>Open Focus Brief</span>
-                      <ArrowRight size={15} />
-                    </button>
-                  </div>
-                </div>
-              </article>
-            </Reveal>
-          )}
-
-          {/* 02 — INNOVATION (Cyclotron Photograph Editorial Composition) */}
-          {entryInnovation && (
-            <Reveal delay={0.05}>
-              <article className="group grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-center py-6 border-b border-[#D9D6C9]">
-                <div className="lg:col-span-6 space-y-5">
-                  <div className="flex flex-wrap items-center gap-2.5 text-xs text-[#4E574D]">
-                    <span className="font-mono text-[#1D4435] tabular-nums">
-                      {entryInnovation.number}
-                    </span>
-                    <span aria-hidden="true">·</span>
-                    <span className="font-medium text-[#1D4435]">{entryInnovation.category}</span>
-                    <span aria-hidden="true">·</span>
-                    <span>{entryInnovation.status}</span>
-                  </div>
-
-                  <h3 className="font-serif text-3xl sm:text-4xl font-medium tracking-tight text-[#142D25]">
-                    {entryInnovation.number} — {entryInnovation.name}
-                  </h3>
-
-                  <p className="text-[15px] sm:text-base leading-relaxed text-[#3D453C] max-w-xl">
-                    {entryInnovation.description}
-                  </p>
-
-                  <p className="font-mono text-xs text-[#4E574D]">
-                    {entryInnovation.focusAreas.join(' · ')}
-                  </p>
-
-                  <div className="pt-4 border-t border-[#D9D6C9] flex items-center gap-6">
-                    <button
-                      type="button"
-                      onClick={() => onNavigate(`/projects/${entryInnovation.slug}`)}
-                      className="inline-flex items-center gap-2 text-sm font-medium text-[#1D4435] hover:text-[#142D25] hover:underline"
-                    >
-                      <span>Open Focus Brief</span>
-                      <ArrowRight size={15} />
-                    </button>
-                  </div>
-                </div>
-
-                <div className="lg:col-span-6">
-                  <div className="aspect-[5/4] overflow-hidden border border-[#D9D6C9] bg-[#E6E2D5]">
-                    <ResilientImage
-                      src={entryInnovation.coverImage ?? ''}
-                      alt={entryInnovation.coverAlt}
-                      fallbackTitle={entryInnovation.name}
-                      className="w-full h-full object-cover object-center transition-transform duration-500 ease-out group-hover:scale-[1.02]"
-                    />
-                  </div>
-                </div>
-              </article>
-            </Reveal>
-          )}
-
-          {/* 03 — GAME HOSTING (/images/image-3.png Ready Composition) */}
-          {entryGameHosting && (
-            <Reveal delay={0.08}>
-              <article className="group grid grid-cols-1 lg:grid-cols-12 bg-[#1D4435] text-[#F3F0E6] border border-[#2C5849] overflow-hidden">
-                <div className="lg:col-span-6 aspect-[16/10] lg:aspect-auto lg:min-h-[300px] overflow-hidden bg-[#0E201A]">
-                  <ResilientImage
-                    src={entryGameHosting.coverImage ?? '/images/image-3.png'}
-                    alt={entryGameHosting.coverAlt}
-                    fallbackTitle={`${entryGameHosting.number} — ${entryGameHosting.name}`}
-                    fallbackSubtitle={entryGameHosting.placeholderNote}
-                    variant="evergreen"
-                    className="w-full h-full object-cover transition-transform duration-500 ease-out group-hover:scale-[1.02]"
-                  />
-                </div>
-
-                <div className="lg:col-span-6 p-8 sm:p-12 flex flex-col justify-between gap-8">
-                  <div className="space-y-4">
-                    <div className="flex flex-wrap items-center gap-2.5 text-xs text-[#A8B6A0]">
-                      <span className="font-mono text-[#C7A559] tabular-nums">
-                        {entryGameHosting.number}
-                      </span>
-                      <span aria-hidden="true">·</span>
-                      <span>{entryGameHosting.category}</span>
-                      <span aria-hidden="true">·</span>
-                      <span>{entryGameHosting.status}</span>
-                    </div>
-
-                    <h3 className="font-serif text-3xl sm:text-4xl font-medium tracking-tight text-[#F3F0E6]">
-                      {entryGameHosting.number} — {entryGameHosting.name}
-                    </h3>
-
-                    <p className="text-[15px] sm:text-base leading-relaxed text-[#D9D6C9] max-w-xl">
-                      {entryGameHosting.description}
-                    </p>
-
-                    <p className="font-mono text-xs text-[#A8B6A0]">
-                      {entryGameHosting.focusAreas.join(' · ')}
-                    </p>
-                  </div>
-
-                  <div className="pt-5 border-t border-[#2E5D4B] flex flex-wrap items-center justify-between gap-4">
-                    <button
-                      type="button"
-                      onClick={() => onNavigate('/games')}
-                      className="inline-flex items-center gap-2 text-sm font-medium text-[#C7A559] hover:text-[#F3F0E6] transition-colors"
-                    >
-                      <span>Preview Game Hosting Space</span>
-                      <ArrowRight size={15} />
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => onNavigate(`/projects/${entryGameHosting.slug}`)}
-                      className="inline-flex items-center gap-1 text-xs text-[#D9D6C9] hover:text-[#F3F0E6] transition-colors"
-                    >
-                      <span>Brief</span>
-                      <ArrowUpRight size={13} />
-                    </button>
-                  </div>
-                </div>
-              </article>
-            </Reveal>
-          )}
-
-          {/* 04 — RESERVED FOR FUTURE CONTENT */}
-          {entryReserved && (
-            <Reveal delay={0.1}>
-              <article className="bg-[#E6E2D5] border border-[#D9D6C9] p-7 sm:p-10">
-                <div className="flex flex-col md:flex-row md:items-center justify-between gap-6">
-                  <div className="space-y-2 max-w-2xl">
-                    <div className="flex items-center gap-2.5 text-xs text-[#4E574D]">
-                      <span className="font-mono text-[#1D4435] tabular-nums">
-                        {entryReserved.number}
-                      </span>
-                      <span aria-hidden="true">·</span>
-                      <span>{entryReserved.category}</span>
-                      <span aria-hidden="true">·</span>
-                      <span>{entryReserved.status}</span>
-                    </div>
-                    <h3 className="font-serif text-2xl sm:text-3xl font-medium tracking-tight text-[#142D25]">
-                      {entryReserved.number} — {entryReserved.name}
-                    </h3>
-                    <p className="text-sm sm:text-[15px] leading-relaxed text-[#3D453C]">
-                      {entryReserved.description}
-                    </p>
-                  </div>
-
-                  <button
-                    type="button"
-                    aria-expanded={reservedExpanded}
-                    onClick={() => setReservedExpanded((prev) => !prev)}
-                    className="inline-flex items-center gap-2 px-4 py-2.5 text-xs font-medium text-[#142D25] border border-[#BDB9A8] bg-[#F3F0E6] hover:border-[#142D25] transition-colors whitespace-nowrap shrink-0 self-start md:self-center"
-                  >
-                    <span>{reservedExpanded ? 'Hide Slot Details' : 'Inspect Future Slot'}</span>
-                    <ChevronDown
-                      size={14}
-                      className={`transition-transform duration-200 ${
-                        reservedExpanded ? 'rotate-180' : ''
-                      }`}
-                    />
-                  </button>
-                </div>
-
-                {reservedExpanded && (
-                  <div className="mt-6 pt-6 border-t border-[#D9D6C9] grid grid-cols-1 md:grid-cols-12 gap-6 text-sm text-[#3D453C]">
-                    <div className="md:col-span-7 space-y-2">
-                      <p className="font-medium text-[#142D25]">Prepared Entry Structure</p>
-                      <p className="leading-relaxed">{entryReserved.overview}</p>
-                    </div>
-                    <div className="md:col-span-5 space-y-2">
-                      <p className="font-medium text-[#142D25]">Expandable Notes</p>
-                      <ul className="space-y-1.5 text-xs leading-relaxed text-[#4E574D]">
-                        {entryReserved.notes.map((note, i) => (
-                          <li key={i}>{note}</li>
-                        ))}
-                      </ul>
-                    </div>
-                  </div>
-                )}
-              </article>
-            </Reveal>
-          )}
-        </div>
-      </section>
-
-      {/* ==================================================================== */}
-      {/* SECTION 5: CURRENT EXPLORATIONS                                      */}
-      {/* ==================================================================== */}
-      <section className="bg-[#D9D6C9] text-[#202520] py-20 sm:py-24">
-        <div className="max-w-6xl mx-auto px-6 sm:px-8 space-y-12">
-          <Reveal className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-end pb-8 border-b border-[#BDB9A8]">
-            <div className="lg:col-span-7 space-y-2">
-              <p className="font-mono text-xs text-[#1D4435]">04 · Study & Inquiry</p>
-              <h2 className="font-serif text-3xl sm:text-5xl font-medium tracking-tight text-[#142D25]">
-                {HOME_CONTENT.currentExplorations.heading}
+              <h2 className="font-serif text-3xl sm:text-5xl font-medium tracking-tight text-[#102B23]">
+                {HOME_CONTENT.featuredWork.heading}
               </h2>
             </div>
-            <p className="lg:col-span-5 text-sm leading-relaxed text-[#4E574D]">
-              {HOME_CONTENT.currentExplorations.intro}
+            <p className="text-sm text-[#4A5349] max-w-md">
+              {HOME_CONTENT.featuredWork.intro}
             </p>
           </Reveal>
 
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-px bg-[#BDB9A8] border border-[#BDB9A8]">
-            {HOME_CONTENT.currentExplorations.tracks.map((track, idx) => (
-              <Reveal key={track.index} delay={idx * 0.05} className="bg-[#F3F0E6] p-7 sm:p-9 space-y-4">
-                <div className="flex items-center justify-between gap-4 text-xs">
-                  <span className="font-mono text-[#1D4435]">
-                    {track.index} · {track.category}
-                  </span>
-                  <span className="text-[#4E574D]">{track.stateLabel}</span>
-                </div>
-                <h3 className="font-serif text-2xl font-medium text-[#142D25]">
-                  {track.title}
-                </h3>
-                <p className="text-sm leading-relaxed text-[#3D453C]">
-                  {track.detail}
-                </p>
+          <div className="divide-y divide-[#C9C4B4] border-b border-[#C9C4B4]">
+            {HOME_CONTENT.featuredWork.entries.map((entry, idx) => (
+              <Reveal key={entry.index} delay={idx * 0.05}>
+                <article className="py-10 grid grid-cols-1 lg:grid-cols-12 gap-8 items-center group">
+                  <div className="lg:col-span-1 font-mono text-xs text-[#193C30] tabular-nums self-start pt-1">
+                    {entry.index}
+                  </div>
+
+                  <div className="lg:col-span-4">
+                    {entry.imageKind === 'squircle' ? (
+                      <div className="aspect-[16/10] bg-[#DCD8CB] border border-[#C9C4B4] flex items-center justify-center p-6">
+                        <div className="w-28 h-28 sm:w-32 sm:h-32 rounded-[22%] overflow-hidden shadow-[0_12px_28px_rgba(16,43,35,0.18)] transition-transform duration-500 group-hover:scale-[1.04]">
+                          <ResilientImage
+                            src={entry.image}
+                            alt={entry.imageAlt}
+                            fallbackTitle={entry.title}
+                            className="w-full h-full object-contain scale-[1.01]"
+                          />
+                        </div>
+                      </div>
+                    ) : entry.imageKind === 'vault' ? (
+                      <div className="aspect-[16/10] bg-[#102B23] border border-[#244B3D] overflow-hidden">
+                        <ResilientImage
+                          src={entry.image}
+                          alt={entry.imageAlt}
+                          fallbackTitle="The Game Vault — /images/image-3.png"
+                          fallbackSubtitle="Cover slot ready for /images/image-3.png upload"
+                          variant="evergreen"
+                          className="w-full h-full object-cover"
+                        />
+                      </div>
+                    ) : (
+                      <div className="aspect-[16/10] bg-[#DCD8CB] border border-[#C9C4B4] overflow-hidden">
+                        <ResilientImage
+                          src={entry.image}
+                          alt={entry.imageAlt}
+                          fallbackTitle={entry.title}
+                          className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-[1.02]"
+                        />
+                      </div>
+                    )}
+                  </div>
+
+                  <div className="lg:col-span-7 space-y-3 lg:pl-4">
+                    <div className="flex flex-wrap items-center gap-2.5 text-xs text-[#4A5349]">
+                      <span className="font-mono text-[#193C30] uppercase tracking-wider">
+                        {entry.category}
+                      </span>
+                      <span aria-hidden="true">·</span>
+                      <span>{entry.status}</span>
+                    </div>
+
+                    <h3 className="font-serif text-3xl sm:text-4xl font-medium tracking-tight text-[#102B23]">
+                      {entry.title}
+                    </h3>
+
+                    <p className="text-sm sm:text-base leading-relaxed text-[#4A5349] max-w-2xl">
+                      {entry.summary}
+                    </p>
+
+                    <div className="pt-2">
+                      <button
+                        type="button"
+                        onClick={() => onNavigate(entry.route)}
+                        className="inline-flex items-center gap-2 text-sm font-medium text-[#102B23] hover:text-[#193C30] hover:underline"
+                      >
+                        <span>{entry.cta}</span>
+                        <ArrowRight size={15} />
+                      </button>
+                    </div>
+                  </div>
+                </article>
               </Reveal>
             ))}
           </div>
@@ -697,40 +510,99 @@ export function HomePage({ onNavigate, introStage = 'done' }: HomePageProps) {
       </section>
 
       {/* ==================================================================== */}
-      {/* SECTION 6: FINAL CTA — THERE'S ALWAYS SOMETHING NEW TO BUILD.        */}
+      {/* SECTION 04: CURRENT DIRECTION                                        */}
       {/* ==================================================================== */}
-      <section className="bg-[#142D25] text-[#F3F0E6] py-24 sm:py-28 border-t border-[#23473B]">
-        <div className="max-w-4xl mx-auto px-6 sm:px-8 text-center space-y-7">
-          <Reveal>
-            <div className="mx-auto h-px w-20 bg-[#C7A559] mb-8" />
-            <h2 className="font-serif text-4xl sm:text-5xl lg:text-6xl font-medium leading-[1.08] tracking-tight text-[#F3F0E6]">
+      <section className="bg-[#DCD8CB] text-[#222822] py-20 sm:py-24">
+        <div className="max-w-7xl mx-auto px-5 sm:px-8 space-y-12">
+          <Reveal className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-end pb-8 border-b border-[#B9B3A1]">
+            <div className="lg:col-span-6 space-y-2">
+              <p className="font-mono text-xs tracking-wider uppercase text-[#193C30]">
+                {HOME_CONTENT.currentDirection.eyebrow}
+              </p>
+              <h2 className="font-serif text-3xl sm:text-5xl font-medium tracking-tight text-[#102B23]">
+                {HOME_CONTENT.currentDirection.heading}
+              </h2>
+            </div>
+            <p className="lg:col-span-6 text-sm sm:text-base leading-relaxed text-[#4A5349]">
+              {HOME_CONTENT.currentDirection.summary}
+            </p>
+          </Reveal>
+
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-px bg-[#B9B3A1] border border-[#B9B3A1]">
+            {HOME_CONTENT.currentDirection.tracks.map((track, idx) => (
+              <Reveal
+                key={track.code}
+                delay={idx * 0.05}
+                className="bg-[#F3F0E7] p-7 sm:p-9 space-y-3"
+              >
+                <p className="font-mono text-xs text-[#193C30]">{track.code}</p>
+                <h3 className="font-serif text-2xl font-medium text-[#102B23]">
+                  {track.title}
+                </h3>
+                <p className="text-sm leading-relaxed text-[#4A5349]">{track.detail}</p>
+              </Reveal>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      {/* ==================================================================== */}
+      {/* SECTION 05: INTERACTIVE CLOSING — ALWAYS SOMETHING NEW TO BUILD      */}
+      {/* ==================================================================== */}
+      <section className="bg-[#102B23] text-[#F3F0E7] py-24 sm:py-28 border-t border-[#244B3D]">
+        <div className="max-w-5xl mx-auto px-5 sm:px-8 space-y-10">
+          <Reveal className="text-center space-y-6">
+            <div className="mx-auto h-px w-20 bg-[#D5B477]" />
+            <h2 className="font-serif text-4xl sm:text-5xl lg:text-6xl font-medium leading-[1.06] tracking-tight text-[#F3F0E7]">
               {HOME_CONTENT.closing.headline}
             </h2>
-            <p className="mt-6 text-base sm:text-lg leading-relaxed text-[#D9D6C9] max-w-2xl mx-auto">
+            <p className="text-base sm:text-lg leading-relaxed text-[#DCD8CB] max-w-2xl mx-auto">
               {HOME_CONTENT.closing.copy}
             </p>
-            <div className="pt-8 flex flex-wrap items-center justify-center gap-4">
-              <a
-                href="#/projects"
-                onClick={(e) => {
-                  e.preventDefault();
-                  onNavigate('/projects');
-                }}
-                className="inline-flex items-center justify-center gap-2 px-7 py-3 text-sm font-medium bg-[#F3F0E6] text-[#142D25] hover:bg-[#C7A559] transition-colors whitespace-nowrap shrink-0"
+          </Reveal>
+
+          <Reveal delay={0.08} className="border border-[#244B3D] bg-[#0A1D17] p-5 sm:p-8 space-y-6">
+            <div className="flex flex-wrap items-center justify-between gap-2 pb-4 border-b border-[#244B3D]">
+              <span className="font-mono text-xs text-[#D5B477] uppercase tracking-wider">
+                Select Next Destination
+              </span>
+              <span className="font-mono text-xs text-[#A6B59F] tabular-nums">
+                {activeClosingDest.index} / {activeClosingDest.label}
+              </span>
+            </div>
+
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-2.5">
+              {HOME_CONTENT.closing.destinations.map((dest, idx) => {
+                const isSelected = idx === selectedClosingIdx;
+                return (
+                  <button
+                    key={dest.path}
+                    type="button"
+                    onClick={() => setSelectedClosingIdx(idx)}
+                    className={`p-3.5 text-left border transition-colors ${
+                      isSelected
+                        ? 'bg-[#193C30] border-[#D5B477] text-[#F3F0E7]'
+                        : 'bg-[#102B23] border-[#244B3D] text-[#A6B59F] hover:border-[#A6B59F] hover:text-[#F3F0E7]'
+                    }`}
+                  >
+                    <span className="block font-mono text-[10px] text-[#D5B477] tabular-nums">
+                      {dest.index}
+                    </span>
+                    <span className="mt-1 block text-sm font-medium">{dest.label}</span>
+                  </button>
+                );
+              })}
+            </div>
+
+            <div className="flex justify-center pt-2">
+              <button
+                type="button"
+                onClick={() => onNavigate(activeClosingDest.path)}
+                className="inline-flex items-center justify-center gap-2.5 px-8 py-3.5 text-sm font-medium bg-[#F3F0E7] text-[#102B23] hover:bg-[#D5B477] transition-colors whitespace-nowrap shrink-0"
               >
-                <span>{HOME_CONTENT.closing.primaryCta}</span>
+                <span>Open {activeClosingDest.label}</span>
                 <ArrowRight size={15} />
-              </a>
-              <a
-                href="#/contact"
-                onClick={(e) => {
-                  e.preventDefault();
-                  onNavigate('/contact');
-                }}
-                className="inline-flex items-center justify-center px-7 py-3 text-sm font-medium text-[#F3F0E6] border border-[#A8B6A0]/45 hover:border-[#F3F0E6] transition-colors whitespace-nowrap shrink-0"
-              >
-                {HOME_CONTENT.closing.secondaryCta}
-              </a>
+              </button>
             </div>
           </Reveal>
         </div>

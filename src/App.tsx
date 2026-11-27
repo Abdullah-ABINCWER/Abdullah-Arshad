@@ -6,12 +6,12 @@ import { PageTransition } from './components/MotionPrimitives';
 import { IntroStage } from './components/ParticleEcosystemCanvas';
 import { useHashRoute } from './hooks/useHashRoute';
 import { HomePage } from './pages/HomePage';
+import { RobloxPage } from './pages/RobloxPage';
+import { InnovationPage } from './pages/InnovationPage';
+import { GameVaultPage } from './pages/GameVaultPage';
+import { CreativeLabPage } from './pages/CreativeLabPage';
 import { AboutPage } from './pages/AboutPage';
-import { ProjectsPage } from './pages/ProjectsPage';
-import { ExperimentsPage } from './pages/ExperimentsPage';
-import { JournalPage } from './pages/JournalPage';
 import { ContactPage } from './pages/ContactPage';
-import { GamesPage } from './pages/GamesPage';
 
 const INTRO_STORAGE_KEY = 'abdullah_arshad_intro_completed';
 
@@ -50,18 +50,18 @@ export default function App() {
 
   const renderPage = () => {
     switch (route.base) {
+      case '/roblox':
+        return <RobloxPage selectedSlug={route.param} onNavigate={navigate} />;
+      case '/innovation':
+        return <InnovationPage onNavigate={navigate} />;
+      case '/game-vault':
+        return <GameVaultPage selectedSlug={route.param} onNavigate={navigate} />;
+      case '/creative-lab':
+        return <CreativeLabPage />;
       case '/about':
         return <AboutPage onNavigate={navigate} />;
-      case '/projects':
-        return <ProjectsPage selectedSlug={route.param} onNavigate={navigate} />;
-      case '/experiments':
-        return <ExperimentsPage onNavigate={navigate} />;
-      case '/journal':
-        return <JournalPage selectedSlug={route.param} onNavigate={navigate} />;
       case '/contact':
         return <ContactPage />;
-      case '/games':
-        return <GamesPage selectedSlug={route.param} onNavigate={navigate} />;
       case '/':
       default:
         return <HomePage onNavigate={navigate} introStage={introStage} />;
@@ -71,7 +71,7 @@ export default function App() {
   const hideNavbarForIntro = introStage !== 'done' && introStage !== 4;
 
   return (
-    <div className="min-h-screen flex flex-col bg-[#F3F0E6] text-[#202520]">
+    <div className="min-h-screen flex flex-col bg-[#F3F0E7] text-[#222822]">
       <CinematicIntro
         stage={introStage}
         isHomeRoute={route.base === '/'}
