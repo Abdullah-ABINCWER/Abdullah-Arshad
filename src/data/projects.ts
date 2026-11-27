@@ -1,11 +1,22 @@
-import topographyImg from '../assets/images/project_topography_engine_1795764261571.jpg';
+import gameWorldImg from '../assets/images/interest_game_world_1795787623002.jpg';
+import physicsCyclotronImg from '../assets/images/interest_physics_cyclotron_1795787624568.jpg';
+import techTopographyImg from '../assets/images/project_topography_engine_1795764261571.jpg';
+import graphicEditorialImg from '../assets/images/interest_graphic_editorial_1795787625405.jpg';
 import archiveImg from '../assets/images/project_archive_study_1795764262764.jpg';
-import monographImg from '../assets/images/work_editorial_monograph_1795763312591.jpg';
-import architectureImg from '../assets/images/work_systems_architecture_1795763311745.jpg';
 
-export type ProjectCategory = 'All' | 'Web & Systems' | 'Interactive' | 'Design & Tooling';
+export type ProjectCategory =
+  | 'All'
+  | 'Game Development'
+  | 'Science & Research'
+  | 'Technology'
+  | 'Creative Design'
+  | 'Experiments';
 
-export type ProjectStatus = 'Active' | 'Completed' | 'In Progress' | 'Concept';
+export type ProjectStatus =
+  | 'Template Concept'
+  | 'In Exploration'
+  | 'Prototype Ready'
+  | 'Editable Entry';
 
 export interface ProjectEntry {
   id: string;
@@ -24,105 +35,135 @@ export interface ProjectEntry {
   role: string;
   overview: string;
   architectureNotes: string[];
+  accentTone: 'evergreen' | 'stone' | 'forest' | 'ivory';
 }
 
 export const PROJECTS: ProjectEntry[] = [
   {
-    id: 'meridian-topography',
-    slug: 'meridian-topography',
-    name: 'Meridian Field Atlas',
-    category: 'Interactive',
-    year: '2026',
-    status: 'In Progress',
+    id: 'kinetic-arena-systems',
+    slug: 'kinetic-arena-systems',
+    name: 'Modular FPS & Movement Sandbox',
+    category: 'Game Development',
+    year: 'Editable',
+    status: 'Template Concept',
     featured: true,
-    coverImage: topographyImg,
+    coverImage: gameWorldImg,
     coverAlt:
-      'Precision-milled dark evergreen slate and brushed bronze plates engraved with fine topographic contour lines',
+      'Architectural 3D level design greybox courtyard with volumetric twilight lighting and spatial grid sightlines',
     description:
-      'An interactive topographic elevation and daylight simulation workspace exploring how procedural terrain data can be rendered with calm editorial clarity.',
-    technologies: ['TypeScript', 'HTML5 Canvas', 'WebGL', 'Procedural Noise'],
+      'An expandable blueprint for original Roblox Studio and 3D FPS mechanics—covering character movement feel, combat state machines, greybox sightlines, and clean HUD feedback.',
+    technologies: ['Roblox Studio', 'Luau', 'Movement Systems', 'Level Design'],
     link: 'https://github.com/your-username',
-    linkLabel: 'View Repository',
-    role: 'Creator & Architect (Template Entry)',
+    linkLabel: 'Repository Placeholder',
+    role: 'Systems & Level Concept (Editable)',
+    accentTone: 'evergreen',
     overview:
-      'Designed as an atmospheric terrain explorer where natural elevation contours meet crisp vector instrumentation. Built modularly so rendering kernels can later power interactive world maps or standalone exploration games.',
+      'Structured as a starter project slot for your Roblox Studio or original game systems. Highlights how movement responsiveness, vertical courtyard sightlines, and minimal combat UI work together before full art passes.',
     architectureNotes: [
-      'Decoupled elevation field generation from the Canvas/WebGL viewport renderer for deterministic replay.',
-      'Structured color ramps around deep evergreen shadows and warm ivory contour isolines for sustained legibility.',
-      'Engineered zero-dependency camera pan and zoom mechanics respecting reduced-motion preferences.',
+      'Modular separation between character locomotion state, weapon recoil curves, and HUD telemetry.',
+      'Greybox architectural layout prioritizing clean sightlines, flank routes, and vertical elevation.',
+      'Prepared to link directly to a playable experience or Roblox place URL once published.',
     ],
   },
   {
-    id: 'canopy-index',
-    slug: 'canopy-index',
-    name: 'Canopy Research Index',
-    category: 'Web & Systems',
-    year: '2025',
-    status: 'Completed',
+    id: 'cyclotron-field-visualizer',
+    slug: 'cyclotron-field-visualizer',
+    name: 'Cyclotron & Lorentz Trajectory Study',
+    category: 'Science & Research',
+    year: 'Editable',
+    status: 'Prototype Ready',
+    featured: true,
+    coverImage: physicsCyclotronImg,
+    coverAlt:
+      'Precision copper electromagnetic cyclotron coil and brass magnetic field poles on dark evergreen slate',
+    description:
+      'A computational physics and electromagnetism visualization exploring how perpendicular magnetic fields and alternating dee voltages accelerate charged particles along outward spirals.',
+    technologies: ['Electromagnetism', 'Cyclotron Theory', 'TypeScript', 'Canvas Physics'],
+    link: '#/experiments',
+    linkLabel: 'Open Interactive Study',
+    role: 'Research & Simulation (Editable)',
+    accentTone: 'forest',
+    overview:
+      'Connects classical cyclotron equations (f = qB / 2πm) with a live visual simulation on the Experiments page—letting visitors adjust magnetic flux density and accelerating gap voltage in real time.',
+    architectureNotes: [
+      'Numerical integration of Lorentz force F = q(E + v × B) across alternating dee gap crossings.',
+      'Visualizes orbital radius growth alongside kinetic energy gain without heavy math libraries.',
+      'Easily extensible toward relativistic frequency correction studies.',
+    ],
+  },
+  {
+    id: 'ai-creative-pipeline',
+    slug: 'ai-creative-pipeline',
+    name: 'AI-Assisted Creative Tooling Workspace',
+    category: 'Technology',
+    year: 'Editable',
+    status: 'In Exploration',
+    featured: false,
+    coverImage: techTopographyImg,
+    coverAlt:
+      'Milled dark evergreen slate and brushed bronze plates engraved with fine topographic contours',
+    description:
+      'A personal workflow study investigating how AI-assisted code generation, structured design tokens, and rapid prototyping turn raw technical ideas into working software.',
+    technologies: ['React', 'TypeScript', 'AI Workflows', 'Static Architecture'],
+    link: 'https://github.com/your-username',
+    linkLabel: 'Workflow Placeholder',
+    role: 'Builder & Experimenter (Editable)',
+    accentTone: 'stone',
+    overview:
+      'Documents an intentional approach to AI-powered development where human taste, architectural boundaries, and visual restraint govern every generated output.',
+    architectureNotes: [
+      'Centralized typed data modules allow new projects, essays, and games to be added cleanly.',
+      'Static-first build ensures instant deployment to GitHub Pages with zero backend maintenance.',
+    ],
+  },
+  {
+    id: 'velocity-motion-system',
+    slug: 'velocity-motion-system',
+    name: 'Velocity Rhythm & Editorial Identity System',
+    category: 'Creative Design',
+    year: 'Editable',
+    status: 'Editable Entry',
+    featured: false,
+    coverImage: graphicEditorialImg,
+    coverAlt:
+      'Swiss typographic poster proofs on warm ivory cotton paper alongside an optical loupe and evergreen swatches',
+    description:
+      'An exploration bridging video velocity edits, keyframe easing curves, visual effects pacing, and editorial graphic typography into a unified digital brand language.',
+    technologies: ['Typography', 'Velocity Curves', 'VFX Timing', 'Brand Systems'],
+    link: '#/experiments',
+    linkLabel: 'Inspect Curve Study',
+    role: 'Visual & Motion Direction (Editable)',
+    accentTone: 'ivory',
+    overview:
+      'Examines how high-contrast speed-ramps from velocity editing translate into smooth, restrained UI choreography—combining sharp timing peaks with calm settling tails.',
+    architectureNotes: [
+      'Defines custom cubic-bezier easing curves inspired by optical speed-ramp envelopes.',
+      'Pairs high-contrast editorial serif display typography with disciplined geometric sans body copy.',
+    ],
+  },
+  {
+    id: 'topographic-sandbox-lab',
+    slug: 'topographic-sandbox-lab',
+    name: 'Organic Geometry & Shader Experiments',
+    category: 'Experiments',
+    year: 'Editable',
+    status: 'Prototype Ready',
     featured: false,
     coverImage: archiveImg,
     coverAlt:
-      'Archival index cards, geometric grid diagrams on cotton paper, and a brushed aluminum caliper on warm stone',
+      'Archival geometric diagrams on cotton paper and brushed aluminum caliper on stone surface',
     description:
-      'A structured personal knowledge archive and citation catalog built for fast static hosting, clean keyboard navigation, and zero runtime overhead.',
-    technologies: ['React', 'TypeScript', 'Tailwind CSS', 'Static Build'],
-    link: 'https://github.com/your-username',
-    linkLabel: 'Source Overview',
-    role: 'Design & Engineering (Template Entry)',
+      'A modular collection of interactive mathematical sketches—combining pointer-reactive contour fields, golden-angle lattices, and atmospheric light studies.',
+    technologies: ['HTML5 Canvas', 'SVG Math', 'Harmonic Motion', 'Interactive UI'],
+    link: '#/experiments',
+    linkLabel: 'Launch Sandbox',
+    role: 'Experimental Design (Editable)',
+    accentTone: 'stone',
     overview:
-      'Created to organize technical notes, reading annotations, and architectural references into an enduring static publication hosted seamlessly on GitHub Pages.',
+      'Serves as a living laboratory where visual and mathematical concepts are tested in isolation before graduating into full applications or game environments.',
     architectureNotes: [
-      'Structured all entries as strongly typed local modules for effortless Git version control.',
-      'Implemented instant client-side filtering and full keyboard shortcut navigation.',
-      'Added dedicated print stylesheets for exporting clean reference sheets.',
-    ],
-  },
-  {
-    id: 'solstice-system',
-    slug: 'solstice-system',
-    name: 'Solstice Editorial Kit',
-    category: 'Design & Tooling',
-    year: '2025',
-    status: 'Active',
-    featured: false,
-    coverImage: monographImg,
-    coverAlt:
-      'Open linen-bound technical book resting on a pale oak desk beside a ceramic cup in morning daylight',
-    description:
-      'A disciplined typography scale, spacing system, and component library inspired by Swiss print monographs and natural light palettes.',
-    technologies: ['Design Tokens', 'CSS Grid', 'TypeScript', 'Accessibility'],
-    link: 'https://github.com/your-username',
-    linkLabel: 'Inspect Tokens',
-    role: 'System Author (Template Entry)',
-    overview:
-      'Establishes reusable tokens for serif display pairings, tabular numeric ledgers, and high-contrast light/dark surfaces without decorative clutter.',
-    architectureNotes: [
-      'Built strict WCAG AA contrast pairings across warm ivory and deep evergreen surfaces.',
-      'Eliminated redundant pill chrome in favor of clean typographic separators and hairline borders.',
-    ],
-  },
-  {
-    id: 'limestone-gateway',
-    slug: 'limestone-gateway',
-    name: 'Spatial Layout Sandbox',
-    category: 'Web & Systems',
-    year: '2024',
-    status: 'Concept',
-    featured: false,
-    coverImage: architectureImg,
-    coverAlt:
-      'Contemporary limestone and glass atrium with crisp geometric daylight shadows',
-    description:
-      'An architectural grid and asymmetric layout laboratory investigating how editorial proportions translate gracefully across desktop and mobile viewports.',
-    technologies: ['CSS Subgrid', 'Motion', 'React', 'Responsive Systems'],
-    link: 'https://github.com/your-username',
-    linkLabel: 'Explore Concept',
-    role: 'Frontend Exploration (Template Entry)',
-    overview:
-      'Tested fluid typographic clamping, viewport-anchored media frames, and lightweight route transitions under strict performance budgets.',
-    architectureNotes: [
-      'Constrained all scroll animations strictly to compositor properties (transform and opacity).',
-      'Validated layout integrity from 360px mobile screens up to 1440px+ widescreen monitors.',
+      'Built strictly with lightweight native Canvas 2D and SVG primitives for mobile smoothness.',
+      'Honors prefers-reduced-motion across every interactive canvas.',
     ],
   },
 ];

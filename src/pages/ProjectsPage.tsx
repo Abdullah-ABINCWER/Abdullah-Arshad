@@ -12,9 +12,11 @@ interface ProjectsPageProps {
 
 const CATEGORIES: ProjectCategory[] = [
   'All',
-  'Web & Systems',
-  'Interactive',
-  'Design & Tooling',
+  'Game Development',
+  'Science & Research',
+  'Technology',
+  'Creative Design',
+  'Experiments',
 ];
 
 export function ProjectsPage({ selectedSlug, onNavigate }: ProjectsPageProps) {
@@ -31,39 +33,49 @@ export function ProjectsPage({ selectedSlug, onNavigate }: ProjectsPageProps) {
     return PROJECTS.filter((project) => project.category === activeCategory);
   }, [activeCategory]);
 
-  // Individual Project Detail View
+  const handleLinkClick = (link: string) => {
+    if (link.startsWith('#/')) {
+      onNavigate(link.slice(1));
+      return true;
+    }
+    return false;
+  };
+
+  // Dedicated Project Detail View
   if (selectedProject) {
+    const isInternal = selectedProject.link.startsWith('#/');
+
     return (
-      <div className="pt-28 pb-24 bg-[#F4F1E8] text-[#242923]">
+      <div className="pt-28 pb-24 bg-[#F3F0E6] text-[#202520]">
         <div className="max-w-4xl mx-auto px-6 sm:px-8 space-y-10">
           <button
             type="button"
             onClick={() => onNavigate('/projects')}
-            className="inline-flex items-center gap-2 text-sm font-medium text-[#173D32] hover:text-[#102820] transition-colors"
+            className="inline-flex items-center gap-2 text-sm font-medium text-[#1D4435] hover:text-[#142D25] transition-colors"
           >
             <ArrowLeft size={16} />
             <span>All Projects</span>
           </button>
 
-          <header className="space-y-4 pb-8 border-b border-[#DEDCCF]">
-            <div className="flex flex-wrap items-center gap-2.5 text-xs text-[#525A4E]">
-              <span>{selectedProject.category}</span>
+          <header className="space-y-4 pb-8 border-b border-[#D9D6C9]">
+            <div className="flex flex-wrap items-center gap-2.5 text-xs text-[#4E574D]">
+              <span className="font-medium text-[#1D4435]">{selectedProject.category}</span>
               <span aria-hidden="true">·</span>
               <span>Status: {selectedProject.status}</span>
               <span aria-hidden="true">·</span>
               <span className="font-mono tabular-nums">{selectedProject.year}</span>
             </div>
 
-            <h1 className="font-serif text-4xl sm:text-5xl font-medium tracking-tight text-[#102820]">
+            <h1 className="font-serif text-4xl sm:text-5xl font-medium tracking-tight text-[#142D25]">
               {selectedProject.name}
             </h1>
 
-            <p className="text-base sm:text-lg leading-relaxed text-[#3F463D]">
+            <p className="text-base sm:text-lg leading-relaxed text-[#3D453C]">
               {selectedProject.description}
             </p>
           </header>
 
-          <div className="aspect-16/10 overflow-hidden rounded-lg border border-[#DEDCCF] bg-[#EAE6DA]">
+          <div className="aspect-16/10 overflow-hidden border border-[#D9D6C9] bg-[#E6E2D5]">
             <ResilientImage
               src={selectedProject.coverImage}
               alt={selectedProject.coverAlt}
@@ -72,46 +84,57 @@ export function ProjectsPage({ selectedSlug, onNavigate }: ProjectsPageProps) {
             />
           </div>
 
-          <div className="grid grid-cols-1 sm:grid-cols-3 gap-6 py-6 border-y border-[#DEDCCF] text-sm">
+          <div className="grid grid-cols-1 sm:grid-cols-3 gap-6 py-6 border-y border-[#D9D6C9] text-sm">
             <div className="space-y-1">
-              <p className="text-xs text-[#525A4E]">Role</p>
-              <p className="font-medium text-[#102820]">{selectedProject.role}</p>
+              <p className="text-xs text-[#4E574D]">Scope</p>
+              <p className="font-medium text-[#142D25]">{selectedProject.role}</p>
             </div>
             <div className="space-y-1">
-              <p className="text-xs text-[#525A4E]">Technologies</p>
-              <p className="font-mono text-xs text-[#242923] leading-relaxed">
+              <p className="text-xs text-[#4E574D]">Stack & Focus</p>
+              <p className="font-mono text-xs text-[#202520] leading-relaxed">
                 {selectedProject.technologies.join(' · ')}
               </p>
             </div>
             <div className="space-y-1">
-              <p className="text-xs text-[#525A4E]">Reference</p>
-              <a
-                href={selectedProject.link}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="inline-flex items-center gap-1 font-medium text-[#173D32] hover:underline"
-              >
-                <span>{selectedProject.linkLabel}</span>
-                <ArrowUpRight size={14} />
-              </a>
+              <p className="text-xs text-[#4E574D]">Reference</p>
+              {isInternal ? (
+                <button
+                  type="button"
+                  onClick={() => onNavigate(selectedProject.link.slice(1))}
+                  className="inline-flex items-center gap-1 font-medium text-[#1D4435] hover:underline"
+                >
+                  <span>{selectedProject.linkLabel}</span>
+                  <ArrowRight size={14} />
+                </button>
+              ) : (
+                <a
+                  href={selectedProject.link}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex items-center gap-1 font-medium text-[#1D4435] hover:underline"
+                >
+                  <span>{selectedProject.linkLabel}</span>
+                  <ArrowUpRight size={14} />
+                </a>
+              )}
             </div>
           </div>
 
           <div className="space-y-8 max-w-prose">
             <section className="space-y-3">
-              <h2 className="font-serif text-2xl font-medium text-[#102820]">
-                Project Overview
+              <h2 className="font-serif text-2xl font-medium text-[#142D25]">
+                Overview
               </h2>
-              <p className="text-base leading-[1.78] text-[#3F463D]">
+              <p className="text-base leading-[1.78] text-[#3D453C]">
                 {selectedProject.overview}
               </p>
             </section>
 
-            <section className="space-y-3 pt-4 border-t border-[#DEDCCF]">
-              <h2 className="font-serif text-2xl font-medium text-[#102820]">
-                Engineering & Design Notes
+            <section className="space-y-3 pt-4 border-t border-[#D9D6C9]">
+              <h2 className="font-serif text-2xl font-medium text-[#142D25]">
+                Architecture & Craft Notes
               </h2>
-              <ul className="space-y-2.5 list-disc pl-5 text-[15px] leading-relaxed text-[#3F463D]">
+              <ul className="space-y-2.5 list-disc pl-5 text-[15px] leading-relaxed text-[#3D453C]">
                 {selectedProject.architectureNotes.map((note, idx) => (
                   <li key={idx}>{note}</li>
                 ))}
@@ -124,18 +147,18 @@ export function ProjectsPage({ selectedSlug, onNavigate }: ProjectsPageProps) {
   }
 
   return (
-    <div className="pt-28 pb-24 bg-[#F4F1E8] text-[#242923]">
+    <div className="pt-28 pb-24 bg-[#F3F0E6] text-[#202520]">
       <div className="max-w-6xl mx-auto px-6 sm:px-8">
-        <Reveal className="flex flex-col md:flex-row md:items-end justify-between gap-6 pb-10 border-b border-[#DEDCCF]">
+        <Reveal className="space-y-6 pb-10 border-b border-[#D9D6C9]">
           <div className="space-y-3 max-w-2xl">
-            <p className="text-xs font-medium text-[#486B56]">
-              Selected Portfolio
+            <p className="font-mono text-xs text-[#1D4435]">
+              Project Discovery
             </p>
-            <h1 className="font-serif text-4xl sm:text-5xl font-medium tracking-tight text-[#102820]">
-              Projects & Systems
+            <h1 className="font-serif text-4xl sm:text-5xl font-medium tracking-tight text-[#142D25]">
+              Projects, Studies & Blueprints
             </h1>
-            <p className="text-sm sm:text-base leading-relaxed text-[#525A4E]">
-              Each entry below is structured in src/data/projects.ts so new work can be added in minutes. Starter descriptions avoid fabricated achievements.
+            <p className="text-sm sm:text-base leading-relaxed text-[#4E574D]">
+              Organized across game development, science & research, technology, creative design, and experiments. Add or customize entries anytime in src/data/projects.ts.
             </p>
           </div>
 
@@ -143,7 +166,7 @@ export function ProjectsPage({ selectedSlug, onNavigate }: ProjectsPageProps) {
           <div
             role="tablist"
             aria-label="Filter projects by category"
-            className="inline-flex items-center gap-1 p-1 bg-[#EAE6DA] border border-[#DEDCCF] rounded-lg self-start md:self-auto overflow-x-auto max-w-full"
+            className="inline-flex flex-wrap items-center gap-1.5 p-1 bg-[#E6E2D5] border border-[#D9D6C9]"
           >
             {CATEGORIES.map((category) => {
               const isActive = activeCategory === category;
@@ -154,10 +177,10 @@ export function ProjectsPage({ selectedSlug, onNavigate }: ProjectsPageProps) {
                   role="tab"
                   aria-selected={isActive}
                   onClick={() => setActiveCategory(category)}
-                  className={`px-3.5 py-2 text-xs font-medium rounded-md transition-colors whitespace-nowrap shrink-0 ${
+                  className={`px-3.5 py-2 text-xs font-medium transition-colors whitespace-nowrap shrink-0 ${
                     isActive
-                      ? 'bg-[#173D32] text-[#F4F1E8]'
-                      : 'text-[#525A4E] hover:text-[#102820]'
+                      ? 'bg-[#142D25] text-[#F3F0E6]'
+                      : 'text-[#4E574D] hover:text-[#142D25]'
                   }`}
                 >
                   {category}
@@ -167,7 +190,7 @@ export function ProjectsPage({ selectedSlug, onNavigate }: ProjectsPageProps) {
           </div>
         </Reveal>
 
-        {/* Filtered Showcase */}
+        {/* Distinct Non-Repetitive Discovery Layout */}
         <AnimatePresence mode="wait">
           <motion.div
             key={activeCategory}
@@ -178,14 +201,14 @@ export function ProjectsPage({ selectedSlug, onNavigate }: ProjectsPageProps) {
             className="mt-10 space-y-10"
           >
             {filteredProjects.map((project, index) => {
-              const isLead = index === 0;
-              if (isLead) {
+              const isDarkBand = index === 0;
+              if (isDarkBand) {
                 return (
                   <article
                     key={project.id}
-                    className="group grid grid-cols-1 lg:grid-cols-12 bg-[#102820] text-[#F4F1E8] border border-[#2B594B] rounded-lg overflow-hidden"
+                    className="group grid grid-cols-1 lg:grid-cols-12 bg-[#142D25] text-[#F3F0E6] border border-[#264D3F] overflow-hidden"
                   >
-                    <div className="lg:col-span-7 aspect-16/10 lg:aspect-auto overflow-hidden bg-[#0B1C16]">
+                    <div className="lg:col-span-7 aspect-16/10 lg:aspect-auto overflow-hidden bg-[#0E201A]">
                       <ResilientImage
                         src={project.coverImage}
                         alt={project.coverAlt}
@@ -195,38 +218,39 @@ export function ProjectsPage({ selectedSlug, onNavigate }: ProjectsPageProps) {
                     </div>
                     <div className="lg:col-span-5 p-7 sm:p-10 flex flex-col justify-between gap-6">
                       <div className="space-y-4">
-                        <div className="flex flex-wrap items-center gap-2 text-xs text-[#A6B49B]">
-                          <span className="text-[#C6A45D]">{project.category}</span>
+                        <div className="flex flex-wrap items-center gap-2 text-xs text-[#A8B6A0]">
+                          <span className="text-[#C7A559]">{project.category}</span>
                           <span aria-hidden="true">·</span>
                           <span>{project.status}</span>
-                          <span aria-hidden="true">·</span>
-                          <span className="font-mono tabular-nums">{project.year}</span>
                         </div>
-                        <h2 className="font-serif text-3xl font-medium text-[#F4F1E8]">
+                        <h2 className="font-serif text-3xl font-medium text-[#F3F0E6]">
                           {project.name}
                         </h2>
-                        <p className="text-sm sm:text-[15px] leading-relaxed text-[#DEDCCF]">
+                        <p className="text-sm sm:text-[15px] leading-relaxed text-[#D9D6C9]">
                           {project.description}
                         </p>
-                        <p className="font-mono text-xs text-[#A6B49B]">
+                        <p className="font-mono text-xs text-[#A8B6A0]">
                           {project.technologies.join(' · ')}
                         </p>
                       </div>
 
-                      <div className="pt-4 border-t border-[#1E3F33] flex items-center justify-between gap-4">
+                      <div className="pt-4 border-t border-[#23473B] flex items-center justify-between gap-4">
                         <button
                           type="button"
                           onClick={() => onNavigate(`/projects/${project.slug}`)}
-                          className="inline-flex items-center gap-1.5 text-sm font-medium text-[#C6A45D] hover:text-[#F4F1E8] transition-colors"
+                          className="inline-flex items-center gap-1.5 text-sm font-medium text-[#C7A559] hover:text-[#F3F0E6] transition-colors"
                         >
-                          <span>View Project Brief</span>
+                          <span>View Project</span>
                           <ArrowRight size={15} />
                         </button>
                         <a
                           href={project.link}
-                          target="_blank"
-                          rel="noopener noreferrer"
-                          className="inline-flex items-center gap-1 text-xs text-[#A6B49B] hover:text-[#F4F1E8] transition-colors"
+                          onClick={(e) => {
+                            if (handleLinkClick(project.link)) e.preventDefault();
+                          }}
+                          target={project.link.startsWith('#/') ? undefined : '_blank'}
+                          rel={project.link.startsWith('#/') ? undefined : 'noopener noreferrer'}
+                          className="inline-flex items-center gap-1 text-xs text-[#A8B6A0] hover:text-[#F3F0E6] transition-colors"
                         >
                           <span>{project.linkLabel}</span>
                           <ArrowUpRight size={13} />
@@ -240,9 +264,13 @@ export function ProjectsPage({ selectedSlug, onNavigate }: ProjectsPageProps) {
               return (
                 <article
                   key={project.id}
-                  className="group grid grid-cols-1 md:grid-cols-12 gap-6 sm:gap-8 items-center py-8 border-t border-[#DEDCCF]"
+                  className="group grid grid-cols-1 md:grid-cols-12 gap-6 sm:gap-8 items-center py-8 border-t border-[#D9D6C9]"
                 >
-                  <div className="md:col-span-5 aspect-4/3 overflow-hidden rounded-lg border border-[#DEDCCF] bg-[#EAE6DA]">
+                  <div
+                    className={`md:col-span-5 aspect-4/3 overflow-hidden border border-[#D9D6C9] bg-[#E6E2D5] ${
+                      index % 2 === 0 ? 'md:order-2' : ''
+                    }`}
+                  >
                     <button
                       type="button"
                       onClick={() => onNavigate(`/projects/${project.slug}`)}
@@ -257,30 +285,28 @@ export function ProjectsPage({ selectedSlug, onNavigate }: ProjectsPageProps) {
                     </button>
                   </div>
 
-                  <div className="md:col-span-7 space-y-4">
-                    <div className="flex flex-wrap items-center gap-2 text-xs text-[#525A4E]">
-                      <span className="font-medium text-[#486B56]">{project.category}</span>
+                  <div className={`md:col-span-7 space-y-4 ${index % 2 === 0 ? 'md:order-1' : ''}`}>
+                    <div className="flex flex-wrap items-center gap-2 text-xs text-[#4E574D]">
+                      <span className="font-medium text-[#1D4435]">{project.category}</span>
                       <span aria-hidden="true">·</span>
                       <span>{project.status}</span>
-                      <span aria-hidden="true">·</span>
-                      <span className="font-mono tabular-nums">{project.year}</span>
                     </div>
 
-                    <h2 className="font-serif text-2xl sm:text-3xl font-medium text-[#102820]">
+                    <h2 className="font-serif text-2xl sm:text-3xl font-medium text-[#142D25]">
                       <button
                         type="button"
                         onClick={() => onNavigate(`/projects/${project.slug}`)}
-                        className="text-left hover:text-[#173D32] transition-colors"
+                        className="text-left hover:text-[#1D4435] transition-colors"
                       >
                         {project.name}
                       </button>
                     </h2>
 
-                    <p className="text-[15px] leading-relaxed text-[#3F463D] max-w-xl">
+                    <p className="text-[15px] leading-relaxed text-[#3D453C] max-w-xl">
                       {project.description}
                     </p>
 
-                    <p className="font-mono text-xs text-[#525A4E]">
+                    <p className="font-mono text-xs text-[#4E574D]">
                       {project.technologies.join(' · ')}
                     </p>
 
@@ -288,17 +314,20 @@ export function ProjectsPage({ selectedSlug, onNavigate }: ProjectsPageProps) {
                       <button
                         type="button"
                         onClick={() => onNavigate(`/projects/${project.slug}`)}
-                        className="inline-flex items-center gap-1.5 text-sm font-medium text-[#173D32] hover:text-[#102820] hover:underline"
+                        className="inline-flex items-center gap-1.5 text-sm font-medium text-[#1D4435] hover:text-[#142D25] hover:underline"
                       >
-                        <span>Read Case Study</span>
+                        <span>View Project</span>
                         <ArrowRight size={15} />
                       </button>
 
                       <a
                         href={project.link}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="inline-flex items-center gap-1 text-sm text-[#525A4E] hover:text-[#102820] transition-colors"
+                        onClick={(e) => {
+                          if (handleLinkClick(project.link)) e.preventDefault();
+                        }}
+                        target={project.link.startsWith('#/') ? undefined : '_blank'}
+                        rel={project.link.startsWith('#/') ? undefined : 'noopener noreferrer'}
+                        className="inline-flex items-center gap-1 text-sm text-[#4E574D] hover:text-[#142D25] transition-colors"
                       >
                         <span>{project.linkLabel}</span>
                         <ArrowUpRight size={14} />

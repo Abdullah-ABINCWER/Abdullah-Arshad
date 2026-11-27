@@ -1,7 +1,7 @@
 import gameHorizonImg from '../assets/images/game_horizon_concept_1795764262626.jpg';
-import topographyImg from '../assets/images/project_topography_engine_1795764261571.jpg';
+import gameWorldImg from '../assets/images/interest_game_world_1795787623002.jpg';
 
-export type GameStatus = 'Coming Soon' | 'In Development' | 'Playable';
+export type GameStatus = 'Coming Soon' | 'In Concept' | 'Playable';
 
 export interface GameUpdate {
   date: string;
@@ -27,59 +27,53 @@ export interface GameEntry {
 }
 
 /**
- * Set SHOW_GAMES_IN_PRIMARY_NAV to true once your first playable title
- * is ready to be promoted directly into the main top navigation bar.
- * Even when false, the dedicated Games section remains accessible via #/games
- * and subtle archive links so the architecture is ready whenever you are.
+ * Future Game Integration Switch:
+ * Keep false while the website remains focused on your personal brand.
+ * Flip to true when an original game or playable build is ready for the main navbar.
  */
 export const GAMES_CONFIG = {
   showInPrimaryNav: false,
-  sectionTitle: 'Interactive Worlds & Future Games',
+  sectionTitle: 'Interactive Worlds & Upcoming Games',
   sectionSubtitle:
-    'An extensible corner of this platform reserved for original interactive experiences, atmospheric prototypes, and playable web games.',
+    'A dedicated, expandable architecture prepared for original games, Roblox Studio companions, and browser-playable experiences—kept discreet until releases are ready.',
 };
 
 export const GAMES: GameEntry[] = [
   {
-    id: 'vale-of-meridian',
-    slug: 'vale-of-meridian',
-    title: 'Vale of Meridian',
-    genre: 'Atmospheric Exploration · Concept',
+    id: 'meridian-courtyard',
+    slug: 'meridian-courtyard',
+    title: 'Project Meridian (Template Slot)',
+    genre: 'Tactical Movement & Exploration · Concept',
     status: 'Coming Soon',
-    tagline: 'Navigate misty alpine ridges, align stone observatories, and chart shifting dawn light.',
+    tagline: 'Greybox architecture, kinetic movement loops, and atmospheric lighting studies.',
     description:
-      'An upcoming minimalist exploration study centered on quiet navigation, environmental acoustics, and tactile topographic cartography. Built to run directly inside the browser once playable milestones are ready.',
+      'An expandable game detail template ready for future Roblox Studio or browser-playable releases. Supports cover artwork, screenshot galleries, play controls, embedded playable builds, and development updates.',
     coverArt: gameHorizonImg,
     coverAlt:
-      'Misty evergreen mountain valley at dawn with a geometric stone observatory overlooking a still lake',
+      'Misty evergreen valley at dawn with a geometric stone observatory overlooking a still lake',
     screenshots: [
       {
         src: gameHorizonImg,
-        alt: 'Dawn valley concept frame showing stone observatory and lake',
-        caption: 'Concept Study 01 — Dawn Basin & Stone Observatory',
+        alt: 'Atmospheric dawn basin concept visual',
+        caption: 'Environment Study 01 — Dawn Basin & Horizon Atmosphere',
       },
       {
-        src: topographyImg,
-        alt: 'Topographic bronze relief plate representing map navigation UI',
-        caption: 'Concept Study 02 — Tactile Contour Cartography',
+        src: gameWorldImg,
+        alt: 'Brutalist courtyard greybox level layout with sightlines',
+        caption: 'Level Study 02 — Courtyard Greybox & Vertical Sightlines',
       },
     ],
     supportsBuiltInPreview: true,
     controls: [
-      'Click / Drag — Survey terrain horizon',
-      'Scroll / Pinch — Adjust field scale',
-      'Space — Toggle atmospheric compass overlay',
+      'Click / Drag — Inspect interactive terrain canvas',
+      'WASD / Mouse — Planned core movement & aim loop',
+      'Tab / Esc — Planned tactical HUD & pause overlay',
     ],
     updates: [
       {
-        date: 'November 2026',
-        title: 'Architecture & Canvas Host Prepared',
-        note: 'Established the dedicated game routing, artwork frames, update log, and embeddable runtime container for future releases.',
-      },
-      {
-        date: 'October 2026',
-        title: 'Visual Direction & Color Study',
-        note: 'Completed initial atmospheric key art balancing deep evergreen fog with warm dawn illumination.',
+        date: 'Architecture Ready',
+        title: 'Game Detail & Playable Host Wired',
+        note: 'Supports external iframe embeds, custom HTML5/WebGL canvases, screenshot lightboxes, and release changelogs.',
       },
     ],
   },

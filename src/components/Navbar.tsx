@@ -14,7 +14,7 @@ export function Navbar({ currentBase, onNavigate }: NavbarProps) {
   const [mobileOpen, setMobileOpen] = useState(false);
   const prefersReduced = useReducedMotion();
 
-  const isHomeHeroTop = currentBase === '/' && !scrolled;
+  const isDarkHeroTop = currentBase === '/' && !scrolled;
 
   useEffect(() => {
     const onScroll = () => {
@@ -56,25 +56,25 @@ export function Navbar({ currentBase, onNavigate }: NavbarProps) {
     <>
       <header
         className={`fixed top-0 inset-x-0 z-40 transition-colors duration-300 ${
-          isHomeHeroTop
-            ? 'bg-[#102820]/30 backdrop-blur-xs text-[#F4F1E8] border-b border-[#F4F1E8]/12'
-            : 'bg-[#F4F1E8]/95 backdrop-blur-sm text-[#242923] border-b border-[#DEDCCF]'
+          isDarkHeroTop
+            ? 'bg-[#142D25]/35 backdrop-blur-xs text-[#F3F0E6] border-b border-[#F3F0E6]/12'
+            : 'bg-[#F3F0E6]/95 backdrop-blur-sm text-[#202520] border-b border-[#D9D6C9]'
         }`}
       >
         <div className="max-w-6xl mx-auto px-6 sm:px-8 h-16 flex items-center justify-between gap-8">
-          {/* Zone 1: Custom text-based brand logo */}
+          {/* Zone 1: Custom typographic brand mark */}
           <a
             href="#/"
             onClick={(e) => {
               e.preventDefault();
               handleNav('/');
             }}
-            className="font-serif text-xl sm:text-[1.35rem] font-medium tracking-tight whitespace-nowrap shrink-0 transition-opacity hover:opacity-80"
+            className="inline-flex items-center gap-2.5 font-serif text-xl sm:text-[1.35rem] font-medium tracking-tight whitespace-nowrap shrink-0 transition-opacity hover:opacity-80"
           >
-            {BRAND.name}
+            <span>{BRAND.name}</span>
           </a>
 
-          {/* Zone 2: Horizontal navigation with active indicator */}
+          {/* Zone 2: Horizontal navigation */}
           <nav
             aria-label="Primary"
             className="hidden md:flex items-center gap-7 text-sm font-medium"
@@ -91,20 +91,20 @@ export function Navbar({ currentBase, onNavigate }: NavbarProps) {
                   }}
                   aria-current={isActive ? 'page' : undefined}
                   className={`relative py-1.5 whitespace-nowrap shrink-0 transition-colors ${
-                    isHomeHeroTop
+                    isDarkHeroTop
                       ? isActive
-                        ? 'text-[#F4F1E8]'
-                        : 'text-[#DEDCCF]/85 hover:text-[#F4F1E8]'
+                        ? 'text-[#F3F0E6]'
+                        : 'text-[#D9D6C9]/85 hover:text-[#F3F0E6]'
                       : isActive
-                      ? 'text-[#173D32]'
-                      : 'text-[#525A4E] hover:text-[#242923]'
+                      ? 'text-[#142D25]'
+                      : 'text-[#4E574D] hover:text-[#202520]'
                   }`}
                 >
                   <span>{item.label}</span>
                   <span
                     aria-hidden="true"
                     className={`absolute left-0 right-0 bottom-0 h-[1.5px] transition-transform duration-200 origin-left ${
-                      isHomeHeroTop ? 'bg-[#C6A45D]' : 'bg-[#173D32]'
+                      isDarkHeroTop ? 'bg-[#C7A559]' : 'bg-[#1D4435]'
                     } ${isActive ? 'scale-x-100' : 'scale-x-0'}`}
                   />
                 </a>
@@ -112,7 +112,7 @@ export function Navbar({ currentBase, onNavigate }: NavbarProps) {
             })}
           </nav>
 
-          {/* Zone 3: Single primary Contact action + mobile toggle */}
+          {/* Zone 3: Single Contact CTA + Mobile trigger */}
           <div className="flex items-center gap-3 shrink-0">
             <a
               href="#/contact"
@@ -120,12 +120,12 @@ export function Navbar({ currentBase, onNavigate }: NavbarProps) {
                 e.preventDefault();
                 handleNav('/contact');
               }}
-              className={`hidden md:inline-flex items-center justify-center px-5 py-2 text-sm font-medium rounded-md transition-colors whitespace-nowrap shrink-0 ${
-                isHomeHeroTop
-                  ? 'bg-[#F4F1E8] text-[#102820] hover:bg-[#DEDCCF]'
+              className={`hidden md:inline-flex items-center justify-center px-5 py-2 text-sm font-medium transition-colors whitespace-nowrap shrink-0 ${
+                isDarkHeroTop
+                  ? 'bg-[#F3F0E6] text-[#142D25] hover:bg-[#C7A559]'
                   : currentBase === '/contact'
-                  ? 'bg-[#102820] text-[#F4F1E8]'
-                  : 'bg-[#173D32] text-[#F4F1E8] hover:bg-[#102820]'
+                  ? 'bg-[#142D25] text-[#F3F0E6]'
+                  : 'bg-[#1D4435] text-[#F3F0E6] hover:bg-[#142D25]'
               }`}
             >
               Contact
@@ -136,10 +136,10 @@ export function Navbar({ currentBase, onNavigate }: NavbarProps) {
               onClick={() => setMobileOpen(true)}
               aria-label="Open navigation menu"
               aria-expanded={mobileOpen}
-              className={`md:hidden inline-flex items-center justify-center w-11 h-11 rounded-md transition-colors ${
-                isHomeHeroTop
-                  ? 'text-[#F4F1E8] hover:bg-[#F4F1E8]/10'
-                  : 'text-[#242923] hover:bg-[#DEDCCF]/60'
+              className={`md:hidden inline-flex items-center justify-center w-11 h-11 transition-colors ${
+                isDarkHeroTop
+                  ? 'text-[#F3F0E6] hover:bg-[#F3F0E6]/10'
+                  : 'text-[#202520] hover:bg-[#D9D6C9]/60'
               }`}
             >
               <Menu size={20} />
@@ -148,15 +148,15 @@ export function Navbar({ currentBase, onNavigate }: NavbarProps) {
         </div>
       </header>
 
-      {/* Mobile Fullscreen Navigation Drawer */}
+      {/* Mobile Fullscreen Navigation Overlay */}
       <AnimatePresence>
         {mobileOpen && (
           <motion.div
-            initial={prefersReduced ? { opacity: 1 } : { opacity: 0, y: -12 }}
+            initial={prefersReduced ? { opacity: 1 } : { opacity: 0, y: -10 }}
             animate={{ opacity: 1, y: 0 }}
-            exit={prefersReduced ? { opacity: 0 } : { opacity: 0, y: -12 }}
-            transition={{ duration: 0.25, ease: [0.16, 1, 0.3, 1] }}
-            className="fixed inset-0 z-50 bg-[#102820] text-[#F4F1E8] flex flex-col justify-between p-6 sm:p-8 md:hidden"
+            exit={prefersReduced ? { opacity: 0 } : { opacity: 0, y: -10 }}
+            transition={{ duration: 0.28, ease: [0.16, 1, 0.3, 1] }}
+            className="fixed inset-0 z-50 bg-[#142D25] text-[#F3F0E6] flex flex-col justify-between p-6 sm:p-8 md:hidden"
             role="dialog"
             aria-modal="true"
             aria-label="Mobile navigation"
@@ -169,14 +169,14 @@ export function Navbar({ currentBase, onNavigate }: NavbarProps) {
                 type="button"
                 onClick={() => setMobileOpen(false)}
                 aria-label="Close navigation menu"
-                className="inline-flex items-center justify-center w-11 h-11 rounded-md text-[#F4F1E8] hover:bg-[#173D32] transition-colors"
+                className="inline-flex items-center justify-center w-11 h-11 text-[#F3F0E6] hover:bg-[#1D4435] transition-colors"
               >
                 <X size={22} />
               </button>
             </div>
 
             <nav className="flex flex-col gap-2 my-auto">
-              {[...navItems, { label: 'Contact', path: '/contact' }, { label: 'Interactive Archive', path: '/games' }].map(
+              {[...navItems, { label: 'Contact', path: '/contact' }, { label: 'Future Games', path: '/games' }].map(
                 (item, idx) => {
                   const isActive = currentBase === item.path;
                   return (
@@ -187,14 +187,14 @@ export function Navbar({ currentBase, onNavigate }: NavbarProps) {
                         e.preventDefault();
                         handleNav(item.path);
                       }}
-                      className={`py-3 flex items-baseline justify-between border-b border-[#1E3F33] transition-colors ${
-                        isActive ? 'text-[#C6A45D]' : 'text-[#F4F1E8] hover:text-[#A6B49B]'
+                      className={`py-3 flex items-baseline justify-between border-b border-[#254A3D] transition-colors ${
+                        isActive ? 'text-[#C7A559]' : 'text-[#F3F0E6] hover:text-[#A8B6A0]'
                       }`}
                     >
                       <span className="font-serif text-3xl font-medium">
                         {item.label}
                       </span>
-                      <span className="font-mono text-xs text-[#A6B49B] tabular-nums">
+                      <span className="font-mono text-xs text-[#A8B6A0] tabular-nums">
                         0{idx + 1}
                       </span>
                     </a>
@@ -203,7 +203,7 @@ export function Navbar({ currentBase, onNavigate }: NavbarProps) {
               )}
             </nav>
 
-            <div className="pt-6 border-t border-[#1E3F33] flex items-center justify-between text-xs text-[#A6B49B]">
+            <div className="pt-6 border-t border-[#254A3D] flex flex-wrap items-center justify-between gap-2 text-xs text-[#A8B6A0]">
               <span>{BRAND.tagline}</span>
               <span>{BRAND.email}</span>
             </div>

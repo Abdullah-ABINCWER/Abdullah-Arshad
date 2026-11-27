@@ -1,4 +1,5 @@
-import { IntroCurtain } from './components/IntroCurtain';
+import { useState } from 'react';
+import { CinematicIntro } from './components/CinematicIntro';
 import { Navbar } from './components/Navbar';
 import { Footer } from './components/Footer';
 import { PageTransition } from './components/MotionPrimitives';
@@ -13,6 +14,15 @@ import { GamesPage } from './pages/GamesPage';
 
 export default function App() {
   const { route, navigate } = useHashRoute();
+  const [introReplayNonce, setIntroReplayNonce] = useState(0);
+
+  const handleReplayIntro = () => {
+    window.scrollTo({ top: 0, behavior: 'auto' });
+    if (route.base !== '/') {
+      navigate('/');
+    }
+    setIntroReplayNonce((prev) => prev + 1);
+  };
 
   const renderPage = () => {
     switch (route.base) {
@@ -35,15 +45,15 @@ export default function App() {
   };
 
   return (
-    <div className="min-h-screen flex flex-col bg-[#F4F1E8] text-[#242923]">
-      <IntroCurtain />
+    <div className="min-h-screen flex flex-col bg-[#F3F0E6] text-[#202520]">
+      <CinematicIntro forcePlayNonce={introReplayNonce} />
       <Navbar currentBase={route.base} onNavigate={navigate} />
 
       <main className="flex-1">
         <PageTransition routeKey={route.full}>{renderPage()}</PageTransition>
       </main>
 
-      <Footer onNavigate={navigate} />
+      <Footer onNavigate={navigate} onReplayIntro={handleReplayIntro} />
     </div>
   );
 }

@@ -13,57 +13,56 @@ export interface JournalArticle {
 
 export const JOURNAL_ARTICLES: JournalArticle[] = [
   {
-    id: 'nature-as-architecture',
-    slug: 'nature-as-architecture',
-    title: 'Nature as Structural Inspiration, Not Surface Decoration',
-    date: 'November 2026',
+    id: 'connecting-physics-and-games',
+    slug: 'connecting-physics-and-games',
+    title: 'What Physics & Game Systems Teach Each Other',
+    date: 'Starter Entry',
+    category: 'Science & Games',
+    readingTime: '4 min read',
+    excerpt:
+      'Notes on how studying forces, momentum, and constrained fields sharpens the way we design responsive movement and mechanics in interactive worlds.',
+    pullQuote:
+      'Whether modeling a charged particle in a magnetic field or a player crossing an arena, believable motion always begins with clear rules.',
+    paragraphs: [
+      'Studying electromagnetism and classical mechanics changes how you look at interactive software. Instead of treating movement on screen as arbitrary animation, you start thinking in terms of vectors, thresholds, fields, and conservation.',
+      'In game development—from Roblox Studio movement controllers to combat timing—players sense inconsistency immediately when acceleration, friction, or sightlines contradict physical intuition.',
+      'This starter article is editable in src/data/journal.ts so you can document your own notes across physics, game design, AI workflows, and creative experiments.',
+    ],
+    editableNote: 'Editable starter article — customize or replace in src/data/journal.ts.',
+  },
+  {
+    id: 'rhythm-in-edits-and-interfaces',
+    slug: 'rhythm-in-edits-and-interfaces',
+    title: 'From Velocity Edits to Interface Choreography',
+    date: 'Starter Entry',
+    category: 'Creative Design',
+    readingTime: '3 min read',
+    excerpt:
+      'Why the keyframe timing instincts learned in video editing and visual effects translate naturally into refined web transitions.',
+    pullQuote:
+      'Motion becomes memorable not when everything moves at once, but when stillness frames a single decisive acceleration.',
+    paragraphs: [
+      'Anyone who has spent hours dialing in velocity ramps in a video timeline knows that a transition feels right only when the build-up, peak frame, and settle share a single rhythmic intent.',
+      'Web interfaces benefit from the exact same discipline. Masked typography reveals, quiet scroll transitions, and restrained hover movements work best when they respect pause and contrast.',
+      'Edit this entry in src/data/journal.ts to share your own breakdowns on video editing, branding, or visual direction.',
+    ],
+    editableNote: 'Editable starter article — customize or replace in src/data/journal.ts.',
+  },
+  {
+    id: 'nature-inspired-minimalism',
+    slug: 'nature-inspired-minimalism',
+    title: 'Nature as Underlying Structure, Not Surface Ornament',
+    date: 'Starter Entry',
     category: 'Design Philosophy',
     readingTime: '4 min read',
     excerpt:
-      'Why borrowing proportion, light, and seasonal restraint from the natural world produces far stronger digital work than literal botanical motifs.',
+      'Designing dark evergreen and warm ivory digital spaces shaped by atmospheric light, proportion, and quiet restraint.',
     pullQuote:
-      'A forest does not announce its complexity with ornament; every branch solves a quiet problem of light, weight, and equilibrium.',
+      'The calmest digital spaces borrow the lighting and equilibrium of natural environments without imitating them literally.',
     paragraphs: [
-      'When digital designers attempt to evoke nature, the first instinct is often literal: leaf silhouettes, vine borders, or saturated green gradients. Those gestures rarely age well because they treat nature as wallpaper rather than structure.',
-      'A deeper approach looks at how natural environments handle contrast and pacing. Morning light through pine canopy creates deep, grounded shadow paired with warm, low-glare highlights. Translating that into warm ivory paper (#F4F1E8), deep evergreen surfaces (#102820), and restrained golden accents creates atmosphere without visual noise.',
-      'This starter essay is structured in src/data/journal.ts so you can freely replace it with your own reflections on design, engineering, and creative work.',
+      'Nature-inspired minimalism avoids decorative clutter. Instead of scattering icons or heavy gradients, it uses deep grounded shadows, warm paper tones, and controlled organic geometry.',
+      'By keeping the architecture modular and clean, the website remains calm today while staying ready to host interactive prototypes, technical articles, and original games in the future.',
     ],
-    editableNote: 'Starter article — edit or add entries in src/data/journal.ts.',
-  },
-  {
-    id: 'building-for-longevity',
-    slug: 'building-for-longevity',
-    title: 'Notes on Building Personal Websites That Grow With You',
-    date: 'October 2026',
-    category: 'Engineering',
-    readingTime: '5 min read',
-    excerpt:
-      'Designing a clean static architecture that supports essays today and interactive canvases or original games tomorrow.',
-    pullQuote:
-      'The best personal website is a quiet studio you never outgrow—modular enough to host an essay one month and a playable experiment the next.',
-    paragraphs: [
-      'Personal sites often swing between two extremes: rigid templates that cannot accommodate new creative directions, or over-engineered platforms that require constant maintenance just to stay online.',
-      'By separating content schemas from presentation components and keeping routing purely static-compatible, a personal brand site can live effortlessly on GitHub Pages while remaining ready for dynamic Canvas experiments or embedded games.',
-      'Keep your core layout calm, keep your data typed, and let each new project earn its place.',
-    ],
-    editableNote: 'Starter article — edit or add entries in src/data/journal.ts.',
-  },
-  {
-    id: 'calm-motion-systems',
-    slug: 'calm-motion-systems',
-    title: 'Designing Motion That Feels Physical Yet Unhurried',
-    date: 'September 2026',
-    category: 'Interaction',
-    readingTime: '3 min read',
-    excerpt:
-      'Practical principles for easing curves, scroll pacing, and respecting reduced-motion preferences across modern interfaces.',
-    pullQuote:
-      'Good motion should feel like settling into a quiet room—noticeable in its smoothness, invisible in its restraint.',
-    paragraphs: [
-      'Animation earns its place when it communicates spatial continuity: where a panel came from, which filter is active, or how deeply you have scrolled through a page. When motion competes with the content for attention, it becomes friction.',
-      'Sticking strictly to GPU-composited properties—opacity and transform—paired with crisp settling curves keeps interactions responsive on both high-refresh displays and modest mobile hardware.',
-      'Equally essential is honoring prefers-reduced-motion so every visitor experiences the site comfortably.',
-    ],
-    editableNote: 'Starter article — edit or add entries in src/data/journal.ts.',
+    editableNote: 'Editable starter article — customize or replace in src/data/journal.ts.',
   },
 ];

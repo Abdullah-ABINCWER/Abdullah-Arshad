@@ -80,22 +80,22 @@ export function ContactPage() {
       setCopiedDraft(true);
       window.setTimeout(() => setCopiedDraft(false), 2500);
     } catch {
-      // Fallback ignored if clipboard blocked
+      // Clipboard blocked
     }
   };
 
   return (
-    <div className="pt-28 pb-24 bg-[#F4F1E8] text-[#242923]">
+    <div className="pt-28 pb-24 bg-[#F3F0E6] text-[#202520]">
       <div className="max-w-6xl mx-auto px-6 sm:px-8">
-        <Reveal className="pb-12 border-b border-[#DEDCCF] max-w-3xl space-y-4">
-          <p className="text-xs font-medium text-[#486B56]">
+        <Reveal className="pb-12 border-b border-[#D9D6C9] max-w-3xl space-y-4">
+          <p className="font-mono text-xs text-[#1D4435]">
             Correspondence
           </p>
-          <h1 className="font-serif text-4xl sm:text-5xl font-medium tracking-tight text-[#102820]">
+          <h1 className="font-serif text-4xl sm:text-5xl font-medium tracking-tight text-[#142D25]">
             Get in Touch
           </h1>
-          <p className="text-base leading-relaxed text-[#3F463D]">
-            Whether you want to discuss a project, share a thought on technology and craft, or explore a collaboration, feel free to write directly or prepare a message below.
+          <p className="text-base leading-relaxed text-[#3D453C]">
+            Whether you want to talk about game systems, physics concepts, creative technology, or collaborating on an original build, reach out directly or prepare a message below.
           </p>
         </Reveal>
 
@@ -103,23 +103,23 @@ export function ContactPage() {
           {/* Direct Channels */}
           <Reveal className="lg:col-span-5 space-y-8">
             <div className="space-y-3">
-              <p className="text-xs font-medium text-[#486B56]">Direct Email</p>
+              <p className="text-xs font-medium text-[#1D4435]">Direct Email</p>
               <div className="flex flex-wrap items-center gap-3">
                 <a
                   href={`mailto:${BRAND.email}`}
-                  className="inline-flex items-center gap-2 text-base font-medium text-[#102820] hover:text-[#173D32] transition-colors"
+                  className="inline-flex items-center gap-2 text-base font-medium text-[#142D25] hover:text-[#1D4435] transition-colors"
                 >
-                  <Mail size={17} className="text-[#486B56]" />
+                  <Mail size={17} className="text-[#1D4435]" />
                   <span>{BRAND.email}</span>
                 </a>
                 <button
                   type="button"
                   onClick={handleCopyEmail}
-                  className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium text-[#242923] bg-[#EAE6DA] border border-[#DEDCCF] rounded-md hover:border-[#173D32] transition-colors whitespace-nowrap shrink-0"
+                  className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium text-[#202520] bg-[#E6E2D5] border border-[#D9D6C9] hover:border-[#142D25] transition-colors whitespace-nowrap shrink-0"
                 >
                   {copiedEmail ? (
                     <>
-                      <Check size={13} className="text-[#173D32]" />
+                      <Check size={13} className="text-[#1D4435]" />
                       <span>Copied</span>
                     </>
                   ) : (
@@ -130,24 +130,24 @@ export function ContactPage() {
                   )}
                 </button>
               </div>
-              <p className="text-xs text-[#525A4E]">
-                Editable email placeholder — update in src/data/siteContent.ts.
+              <p className="text-xs text-[#4E574D]">
+                Editable placeholder — update in src/data/siteContent.ts.
               </p>
             </div>
 
-            <div className="pt-6 border-t border-[#DEDCCF] space-y-3">
-              <p className="text-xs font-medium text-[#486B56]">Profiles</p>
-              <div className="divide-y divide-[#DEDCCF]">
+            <div className="pt-6 border-t border-[#D9D6C9] space-y-3">
+              <p className="text-xs font-medium text-[#1D4435]">Profiles</p>
+              <div className="divide-y divide-[#D9D6C9]">
                 {BRAND.socials.map((social) => (
                   <a
                     key={social.label}
                     href={social.href}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="py-3 flex items-center justify-between text-sm text-[#242923] hover:text-[#173D32] transition-colors"
+                    className="py-3 flex items-center justify-between text-sm text-[#202520] hover:text-[#1D4435] transition-colors"
                   >
                     <span className="font-medium">{social.label}</span>
-                    <span className="inline-flex items-center gap-1.5 text-xs text-[#525A4E]">
+                    <span className="inline-flex items-center gap-1.5 text-xs text-[#4E574D]">
                       <span>{social.handle}</span>
                       <ArrowUpRight size={14} />
                     </span>
@@ -157,14 +157,14 @@ export function ContactPage() {
             </div>
           </Reveal>
 
-          {/* Validated Static-Honest Contact Composer */}
-          <Reveal delay={0.08} className="lg:col-span-7 bg-[#EAE6DA] border border-[#DEDCCF] rounded-lg p-6 sm:p-9">
+          {/* Validated Contact Form */}
+          <Reveal delay={0.08} className="lg:col-span-7 bg-[#E6E2D5] border border-[#D9D6C9] p-6 sm:p-9">
             <form onSubmit={handleSubmit} noValidate className="space-y-5">
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
                 <div>
                   <label
                     htmlFor="contact-name"
-                    className="block text-xs font-medium text-[#242923] mb-2"
+                    className="block text-xs font-medium text-[#202520] mb-2"
                   >
                     Name
                   </label>
@@ -176,9 +176,9 @@ export function ContactPage() {
                       setName(e.target.value);
                       if (errors.name) setErrors((prev) => ({ ...prev, name: undefined }));
                     }}
-                    placeholder="Your full name"
+                    placeholder="Your name"
                     aria-invalid={Boolean(errors.name)}
-                    className="w-full px-3.5 py-2.5 text-sm bg-[#F4F1E8] text-[#242923] border border-[#CECBB9] rounded-md placeholder:text-[#788074] focus:border-[#173D32] focus:outline-none"
+                    className="w-full px-3.5 py-2.5 text-sm bg-[#F3F0E6] text-[#202520] border border-[#C6C2B2] placeholder:text-[#757D71] focus:border-[#142D25] focus:outline-none"
                   />
                   {errors.name && (
                     <p className="mt-1.5 text-xs text-[#8C2D19]" role="alert">
@@ -190,7 +190,7 @@ export function ContactPage() {
                 <div>
                   <label
                     htmlFor="contact-email"
-                    className="block text-xs font-medium text-[#242923] mb-2"
+                    className="block text-xs font-medium text-[#202520] mb-2"
                   >
                     Email
                   </label>
@@ -204,7 +204,7 @@ export function ContactPage() {
                     }}
                     placeholder="you@domain.com"
                     aria-invalid={Boolean(errors.email)}
-                    className="w-full px-3.5 py-2.5 text-sm bg-[#F4F1E8] text-[#242923] border border-[#CECBB9] rounded-md placeholder:text-[#788074] focus:border-[#173D32] focus:outline-none"
+                    className="w-full px-3.5 py-2.5 text-sm bg-[#F3F0E6] text-[#202520] border border-[#C6C2B2] placeholder:text-[#757D71] focus:border-[#142D25] focus:outline-none"
                   />
                   {errors.email && (
                     <p className="mt-1.5 text-xs text-[#8C2D19]" role="alert">
@@ -217,7 +217,7 @@ export function ContactPage() {
               <div>
                 <label
                   htmlFor="contact-topic"
-                  className="block text-xs font-medium text-[#242923] mb-2"
+                  className="block text-xs font-medium text-[#202520] mb-2"
                 >
                   Topic
                 </label>
@@ -225,19 +225,19 @@ export function ContactPage() {
                   id="contact-topic"
                   value={topic}
                   onChange={(e) => setTopic(e.target.value)}
-                  className="w-full px-3.5 py-2.5 text-sm bg-[#F4F1E8] text-[#242923] border border-[#CECBB9] rounded-md focus:border-[#173D32] focus:outline-none"
+                  className="w-full px-3.5 py-2.5 text-sm bg-[#F3F0E6] text-[#202520] border border-[#C6C2B2] focus:border-[#142D25] focus:outline-none"
                 >
                   <option value="Collaboration">Project Collaboration</option>
-                  <option value="Engineering Inquiry">Engineering & Architecture</option>
-                  <option value="Creative Experiment">Experiments & Interactive Work</option>
-                  <option value="General Note">General Correspondence</option>
+                  <option value="Game Development">Game Development & Systems</option>
+                  <option value="Science & Tech">Science, Physics & Technology</option>
+                  <option value="Creative Design">Graphic Design & Video Editing</option>
                 </select>
               </div>
 
               <div>
                 <label
                   htmlFor="contact-message"
-                  className="block text-xs font-medium text-[#242923] mb-2"
+                  className="block text-xs font-medium text-[#202520] mb-2"
                 >
                   Message
                 </label>
@@ -249,9 +249,9 @@ export function ContactPage() {
                     setMessage(e.target.value);
                     if (errors.message) setErrors((prev) => ({ ...prev, message: undefined }));
                   }}
-                  placeholder="Share a bit about what you are working on or would like to discuss."
+                  placeholder="Share what you are working on or would like to explore."
                   aria-invalid={Boolean(errors.message)}
-                  className="w-full px-3.5 py-2.5 text-sm bg-[#F4F1E8] text-[#242923] border border-[#CECBB9] rounded-md placeholder:text-[#788074] focus:border-[#173D32] focus:outline-none resize-y"
+                  className="w-full px-3.5 py-2.5 text-sm bg-[#F3F0E6] text-[#202520] border border-[#C6C2B2] placeholder:text-[#757D71] focus:border-[#142D25] focus:outline-none resize-y"
                 />
                 {errors.message && (
                   <p className="mt-1.5 text-xs text-[#8C2D19]" role="alert">
@@ -261,12 +261,12 @@ export function ContactPage() {
               </div>
 
               <div className="pt-2 flex flex-wrap items-center justify-between gap-4">
-                <p className="text-xs text-[#525A4E] max-w-xs">
-                  Static site notice: this form validates locally and prepares your email draft without a server backend.
+                <p className="text-xs text-[#4E574D] max-w-xs">
+                  Static hosting note: validates client-side and builds an email draft without pretending to submit to a server.
                 </p>
                 <button
                   type="submit"
-                  className="inline-flex items-center justify-center gap-2 px-6 py-2.5 text-sm font-medium bg-[#173D32] text-[#F4F1E8] rounded-md hover:bg-[#102820] transition-colors whitespace-nowrap shrink-0"
+                  className="inline-flex items-center justify-center gap-2 px-6 py-2.5 text-sm font-medium bg-[#142D25] text-[#F3F0E6] hover:bg-[#1D4435] transition-colors whitespace-nowrap shrink-0"
                 >
                   <span>Prepare Message</span>
                   <ArrowRight size={15} />
@@ -277,30 +277,30 @@ export function ContactPage() {
             {validatedDraft && (
               <div
                 role="status"
-                className="mt-6 pt-6 border-t border-[#DEDCCF] space-y-4"
+                className="mt-6 pt-6 border-t border-[#D9D6C9] space-y-4"
               >
-                <p className="text-sm font-medium text-[#173D32]">
-                  Your message is validated and ready to send via your email application:
+                <p className="text-sm font-medium text-[#1D4435]">
+                  Message validated — send directly via your email application or copy below:
                 </p>
-                <pre className="p-4 text-xs font-mono bg-[#F4F1E8] border border-[#DEDCCF] rounded-md overflow-x-auto text-[#242923] whitespace-pre-wrap">
+                <pre className="p-4 text-xs font-mono bg-[#F3F0E6] border border-[#D9D6C9] overflow-x-auto text-[#202520] whitespace-pre-wrap">
                   {validatedDraft}
                 </pre>
                 <div className="flex flex-wrap items-center gap-3">
                   <button
                     type="button"
                     onClick={handleOpenMailto}
-                    className="inline-flex items-center gap-2 px-5 py-2.5 text-xs font-medium bg-[#173D32] text-[#F4F1E8] rounded-md hover:bg-[#102820] transition-colors whitespace-nowrap shrink-0"
+                    className="inline-flex items-center gap-2 px-5 py-2.5 text-xs font-medium bg-[#142D25] text-[#F3F0E6] hover:bg-[#1D4435] transition-colors whitespace-nowrap shrink-0"
                   >
                     <Mail size={14} />
-                    <span>Open in Email App</span>
+                    <span>Open Email App</span>
                   </button>
                   <button
                     type="button"
                     onClick={handleCopyDraft}
-                    className="inline-flex items-center gap-2 px-4 py-2.5 text-xs font-medium text-[#242923] bg-[#F4F1E8] border border-[#CECBB9] rounded-md hover:border-[#173D32] transition-colors whitespace-nowrap shrink-0"
+                    className="inline-flex items-center gap-2 px-4 py-2.5 text-xs font-medium text-[#202520] bg-[#F3F0E6] border border-[#C6C2B2] hover:border-[#142D25] transition-colors whitespace-nowrap shrink-0"
                   >
                     {copiedDraft ? <Check size={14} /> : <Copy size={14} />}
-                    <span>{copiedDraft ? 'Draft Copied' : 'Copy Message'}</span>
+                    <span>{copiedDraft ? 'Draft Copied' : 'Copy Draft'}</span>
                   </button>
                 </div>
               </div>

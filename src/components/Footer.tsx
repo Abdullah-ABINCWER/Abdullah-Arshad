@@ -1,11 +1,12 @@
-import { ArrowUpRight } from 'lucide-react';
+import { ArrowUpRight, RotateCcw } from 'lucide-react';
 import { BRAND } from '../data/siteContent';
 
 interface FooterProps {
   onNavigate: (path: string) => void;
+  onReplayIntro: () => void;
 }
 
-export function Footer({ onNavigate }: FooterProps) {
+export function Footer({ onNavigate, onReplayIntro }: FooterProps) {
   const links = [
     { label: 'Home', path: '/' },
     { label: 'About', path: '/about' },
@@ -16,9 +17,9 @@ export function Footer({ onNavigate }: FooterProps) {
   ];
 
   return (
-    <footer className="bg-[#102820] text-[#DEDCCF] border-t border-[#1E3F33]">
+    <footer className="bg-[#142D25] text-[#D9D6C9] border-t border-[#23473B]">
       <div className="max-w-6xl mx-auto px-6 sm:px-8 py-14 sm:py-16">
-        <div className="grid grid-cols-1 md:grid-cols-12 gap-10 pb-12 border-b border-[#1E3F33]">
+        <div className="grid grid-cols-1 md:grid-cols-12 gap-10 pb-12 border-b border-[#23473B]">
           <div className="md:col-span-5 space-y-4">
             <a
               href="#/"
@@ -26,17 +27,25 @@ export function Footer({ onNavigate }: FooterProps) {
                 e.preventDefault();
                 onNavigate('/');
               }}
-              className="font-serif text-2xl font-medium text-[#F4F1E8] tracking-tight inline-block"
+              className="font-serif text-2xl font-medium text-[#F3F0E6] tracking-tight inline-block"
             >
               {BRAND.name}
             </a>
-            <p className="text-sm leading-relaxed text-[#A6B49B] max-w-sm">
-              Exploring the intersection of nature, technology, and deliberate digital craft. Built to expand cleanly from essays to interactive worlds.
+            <p className="text-sm leading-relaxed text-[#A8B6A0] max-w-sm">
+              A personal digital studio exploring game development, physics & electromagnetism, AI-assisted technology, and visual storytelling.
             </p>
+            <button
+              type="button"
+              onClick={onReplayIntro}
+              className="inline-flex items-center gap-1.5 text-xs text-[#C7A559] hover:text-[#F3F0E6] transition-colors pt-1"
+            >
+              <RotateCcw size={12} />
+              <span>Replay Opening Sequence</span>
+            </button>
           </div>
 
           <div className="md:col-span-4 space-y-3">
-            <p className="text-xs font-medium text-[#A6B49B]">Navigation</p>
+            <p className="text-xs font-medium text-[#A8B6A0]">Navigation</p>
             <div className="grid grid-cols-2 gap-y-2.5 gap-x-6 text-sm">
               {links.map((item) => (
                 <a
@@ -46,7 +55,7 @@ export function Footer({ onNavigate }: FooterProps) {
                     e.preventDefault();
                     onNavigate(item.path);
                   }}
-                  className="text-[#F4F1E8]/85 hover:text-[#C6A45D] transition-colors whitespace-nowrap"
+                  className="text-[#F3F0E6]/85 hover:text-[#C7A559] transition-colors whitespace-nowrap"
                 >
                   {item.label}
                 </a>
@@ -57,19 +66,19 @@ export function Footer({ onNavigate }: FooterProps) {
                   e.preventDefault();
                   onNavigate('/games');
                 }}
-                className="text-[#A6B49B] hover:text-[#C6A45D] transition-colors whitespace-nowrap"
+                className="text-[#A8B6A0] hover:text-[#C7A559] transition-colors whitespace-nowrap"
               >
-                Games (Archive)
+                Games (Roadmap)
               </a>
             </div>
           </div>
 
           <div className="md:col-span-3 space-y-3">
-            <p className="text-xs font-medium text-[#A6B49B]">Correspondence</p>
+            <p className="text-xs font-medium text-[#A8B6A0]">Correspondence</p>
             <div className="space-y-2 text-sm">
               <a
                 href={`mailto:${BRAND.email}`}
-                className="block text-[#F4F1E8] hover:text-[#C6A45D] transition-colors"
+                className="block text-[#F3F0E6] hover:text-[#C7A559] transition-colors"
               >
                 {BRAND.email}
               </a>
@@ -80,7 +89,7 @@ export function Footer({ onNavigate }: FooterProps) {
                     href={social.href}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="inline-flex items-center gap-1 text-[#A6B49B] hover:text-[#F4F1E8] transition-colors"
+                    className="inline-flex items-center gap-1 text-[#A8B6A0] hover:text-[#F3F0E6] transition-colors"
                   >
                     <span>{social.label}</span>
                     <ArrowUpRight size={13} />
@@ -91,8 +100,8 @@ export function Footer({ onNavigate }: FooterProps) {
           </div>
         </div>
 
-        <div className="pt-8 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 text-xs text-[#A6B49B]">
-          <p>© {new Date().getFullYear()} {BRAND.name}. Built for GitHub Pages.</p>
+        <div className="pt-8 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 text-xs text-[#A8B6A0]">
+          <p>© {new Date().getFullYear()} {BRAND.name}.</p>
           <p>{BRAND.tagline}</p>
         </div>
       </div>
