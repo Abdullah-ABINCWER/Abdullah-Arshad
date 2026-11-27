@@ -27,15 +27,15 @@ export const BRAND = {
 
 export const INTRO_SEQUENCE = {
   brandLabel: 'Abdullah Arshad',
-  headline: 'CURIOUS BY NATURE. BUILT TO CREATE.',
+  statement: 'IDEAS ARE ONLY THE BEGINNING.',
   supportingLine:
-    "Exploring ideas, building experiences and experimenting with what's possible.",
+    'Exploring technology, science, creativity and the process of building something original.',
   skipLabel: 'Skip Intro',
-  enterLabel: 'Enter Website',
+  enterLabel: 'Enter Space',
 };
 
 export const HOME_CONTENT = {
-  eyebrow: 'Personal Digital Ecosystem · Abdullah Arshad',
+  eyebrow: 'Personal Digital Studio · Abdullah Arshad',
   headlineLine1: 'CURIOUS BY NATURE.',
   headlineLine2: 'BUILT TO CREATE.',
   supportingDescription:
@@ -118,8 +118,8 @@ export const HOME_CONTENT = {
     },
     {
       number: '04',
-      title: 'DIGITAL CREATIVITY',
       id: 'digital-creativity',
+      title: 'DIGITAL CREATIVITY',
       subtitle: 'Motion, Typography & Visual Storytelling',
       summary:
         'Expressing ideas visually through video editing, velocity edits, visual effects, graphic design, digital branding, typography, and structured creative presentations.',
@@ -135,16 +135,10 @@ export const HOME_CONTENT = {
     },
   ],
 
-  creationsShowcase: {
-    heading: "IDEAS, EXPERIMENTS & THINGS I'M BUILDING",
-    supportingText:
-      'A collection of digital creations, experiments and interactive experiences exploring game development, technology and innovation.',
-  },
-
   currentExplorations: {
     heading: 'Current Explorations',
     intro:
-      'Editable study tracks representing subjects I am curious about and exploring—never exaggerated as finished credentials.',
+      'Editable study tracks representing subjects I am actively curious about and exploring—never exaggerated as finished credentials.',
     tracks: [
       {
         index: 'A',

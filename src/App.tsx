@@ -15,7 +15,6 @@ import { GamesPage } from './pages/GamesPage';
 export default function App() {
   const { route, navigate } = useHashRoute();
   const [introReplayNonce, setIntroReplayNonce] = useState(0);
-  const [introStage, setIntroStage] = useState<1 | 2 | 3 | 4 | 'done'>('done');
 
   const handleReplayIntro = () => {
     window.scrollTo({ top: 0, behavior: 'auto' });
@@ -41,17 +40,13 @@ export default function App() {
         return <GamesPage selectedSlug={route.param} onNavigate={navigate} />;
       case '/':
       default:
-        return <HomePage introStage={introStage} onNavigate={navigate} />;
+        return <HomePage onNavigate={navigate} />;
     }
   };
 
   return (
     <div className="min-h-screen flex flex-col bg-[#F3F0E6] text-[#202520]">
-      <CinematicIntro
-        sharedHeroCanvasActive={route.base === '/'}
-        forcePlayNonce={introReplayNonce}
-        onStageChange={setIntroStage}
-      />
+      <CinematicIntro forcePlayNonce={introReplayNonce} />
       <Navbar currentBase={route.base} onNavigate={navigate} />
 
       <main className="flex-1">
