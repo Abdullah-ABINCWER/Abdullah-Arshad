@@ -6,7 +6,7 @@ interface ResilientImageProps {
   className?: string;
   fallbackTitle?: string;
   fallbackSubtitle?: string;
-  variant?: 'ivory' | 'evergreen';
+  variant?: 'light' | 'dark';
 }
 
 export function ResilientImage({
@@ -15,7 +15,7 @@ export function ResilientImage({
   className = '',
   fallbackTitle,
   fallbackSubtitle,
-  variant = 'ivory',
+  variant = 'dark',
 }: ResilientImageProps) {
   const [hasError, setHasError] = useState(false);
 
@@ -24,22 +24,22 @@ export function ResilientImage({
   }, [src]);
 
   if (hasError || !src) {
-    const isDark = variant === 'evergreen';
+    const isDark = variant === 'dark';
     return (
       <div
         role="img"
         aria-label={alt}
         className={`flex flex-col items-center justify-center p-5 sm:p-6 text-center overflow-hidden ${
           isDark
-            ? 'bg-[#0A1D17] text-[#A6B59F]'
-            : 'bg-[#DCD8CB] text-[#4A5349]'
+            ? 'bg-[#0B1118] text-[#A8B1BB]'
+            : 'bg-[#E3E7EC] text-[#3B4652]'
         } ${className}`}
       >
         <div
           className={`w-10 h-10 border flex items-center justify-center mb-3 shrink-0 ${
             isDark
-              ? 'border-[#244B3D] text-[#D5B477]'
-              : 'border-[#B9B3A1] text-[#193C30]'
+              ? 'border-[#283542] text-[#72C9E8]'
+              : 'border-[#C4CCD4] text-[#477DFF]'
           }`}
         >
           <svg
@@ -48,7 +48,7 @@ export function ResilientImage({
             viewBox="0 0 24 24"
             fill="none"
             stroke="currentColor"
-            strokeWidth="1.25"
+            strokeWidth="1.4"
             aria-hidden="true"
           >
             <rect x="3" y="3" width="18" height="18" rx="1" />
@@ -57,8 +57,8 @@ export function ResilientImage({
           </svg>
         </div>
         <span
-          className={`font-serif text-base sm:text-lg font-medium leading-snug ${
-            isDark ? 'text-[#F3F0E7]' : 'text-[#102B23]'
+          className={`font-display text-base sm:text-lg font-semibold leading-snug ${
+            isDark ? 'text-[#F0F2F4]' : 'text-[#101923]'
           }`}
         >
           {fallbackTitle ?? alt}
@@ -66,7 +66,7 @@ export function ResilientImage({
         {fallbackSubtitle && (
           <span
             className={`mt-1.5 max-w-md font-mono text-[11px] leading-relaxed ${
-              isDark ? 'text-[#A6B59F]/90' : 'text-[#4A5349]'
+              isDark ? 'text-[#A8B1BB]' : 'text-[#4A5562]'
             }`}
           >
             {fallbackSubtitle}

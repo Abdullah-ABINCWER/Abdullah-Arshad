@@ -1,5 +1,6 @@
 import { MEDIA_ASSETS } from './mediaAssets';
-import gameWorldImg from '../assets/images/interest_game_world_1795787623002.jpg';
+import tacticalArenaImg from '../assets/images/v4_tactical_arena_1795799827390.jpg';
+import greyboxCourtImg from '../assets/images/interest_game_world_1795787623002.jpg';
 import { filterVaultEntries } from '../utils/platformLogic';
 
 export type VaultCategory =
@@ -8,7 +9,7 @@ export type VaultCategory =
   | 'Roblox Experiences'
   | 'Concepts & Prototypes';
 
-export type VaultStatus = 'Coming Soon' | 'In Development' | 'Concept Archive' | 'Architecture Ready';
+export type VaultStatus = 'Coming Soon' | 'In Development' | 'Archived Concept';
 
 export interface VaultGameEntry {
   slug: string;
@@ -41,25 +42,25 @@ export const VAULT_CATEGORIES: VaultCategory[] = [
 export const GAME_VAULT_CONTENT = {
   eyebrow: '04 · The Game Vault',
   title: 'THE GAME VAULT',
-  subtitle: 'Interactive experiences, original games and worlds waiting to be explored.',
+  subtitle: 'Discover. Launch. Experience.',
   architectureNotes: [
     {
       index: '01',
       title: 'Browser-Playable HTML5 Host',
       detail:
-        'Dedicated sandboxed iframe stage prepared to mount WebGL, Canvas, or HTML5 builds directly inside individual game pages.',
+        'Dedicated sandboxed iframe stage prepared to mount original HTML5, Canvas, or WebGL builds directly inside individual game pages.',
     },
     {
       index: '02',
-      title: 'Fullscreen & Responsive Controls',
+      title: 'Fullscreen & Control Stage',
       detail:
-        'Native Fullscreen API toggle with responsive viewport containment and clean keyboard/mouse control guides.',
+        'Full-viewport toggle with responsive containment and structured keyboard/mouse binding documentation.',
     },
     {
       index: '03',
-      title: 'Platform-Honest Launching',
+      title: 'Honest Platform Launch',
       detail:
-        'Browser games launch in-page once uploaded, while Roblox Studio creations launch cleanly via official Roblox platform links rather than faked browser embeds.',
+        'Browser builds mount live in-page once attached, while Roblox experiences connect transparently to the Roblox environment.',
     },
   ],
 };
@@ -68,36 +69,36 @@ export const VAULT_GAMES: VaultGameEntry[] = [
   {
     slug: 'vault-flagship-slot',
     index: '01',
-    title: 'Original Web Prototype — Flagship Slot',
+    title: 'Original Browser Game — Upcoming Release',
     category: 'Browser Playable',
     status: 'Coming Soon',
     featured: true,
     platformNote: 'HTML5 / WebGL Browser Container (Ready for Build Upload)',
     coverImage: MEDIA_ASSETS.gameHostingPlaceholder,
-    coverAlt: 'Featured Game Vault artwork placeholder at /images/image-3.png',
+    coverAlt: 'Featured Game Vault artwork slot awaiting /images/image-3.png',
     placeholderNote:
-      'Awaiting cover upload at /images/image-3.png — add image-3.png to public/images/ or update src/data/mediaAssets.ts',
+      'Awaiting cover upload at /images/image-3.png — drop image-3.png into public/images/ or update src/data/mediaAssets.ts',
     summary:
-      'Flagship showcase slot prepared for an original browser-playable game — complete with cover framing, HTML5 iframe mount, fullscreen toggle, and update notes.',
+      'Primary showcase slot prepared for an original browser-playable prototype — featuring cover framing, HTML5 stage wrapper, fullscreen toggle, and update tracking.',
     description:
-      'The Game Vault is architected so original HTML5, Three.js, or WebGL games can be uploaded cleanly and launched directly in the browser without redesigning the site. Once a build URL is attached to embedUrl in src/data/gameVault.ts, the stage below switches seamlessly into a live interactive game.',
+      'The Game Vault is structured so original HTML5, WebGL, or interactive web builds can mount seamlessly inside the browser stage. Once an embedUrl is attached in src/data/gameVault.ts, the stage below launches live without requiring any layout changes.',
     controls: [
-      { key: 'WASD / Arrows', action: 'Movement & directional control (configured per build)' },
-      { key: 'Space / Shift', action: 'Jump, dash, or primary mechanic' },
-      { key: 'F / Button', action: 'Toggle Fullscreen stage mode' },
+      { key: 'WASD / Arrows', action: 'Directional locomotion' },
+      { key: 'Space / Shift', action: 'Jump, dash, or primary ability' },
+      { key: 'F / Stage Button', action: 'Toggle Fullscreen Viewport' },
     ],
     screenshots: [
       {
-        label: 'Featured Cover Plate (/images/image-3.png)',
+        label: 'Featured Vault Cover (/images/image-3.png)',
         src: MEDIA_ASSETS.gameHostingPlaceholder,
-        note: 'Primary featured cover slot awaiting /images/image-3.png upload.',
+        note: 'Primary showcase slot ready for /images/image-3.png.',
       },
     ],
     updateLog: [
       {
-        version: 'Vault v1.0 Shell',
-        dateLabel: 'Current',
-        note: 'Prepared individual game route, HTML5 embed host container, fullscreen control bar, and category filters.',
+        version: 'Vault Shell v1.0',
+        dateLabel: 'Ready',
+        note: 'Individual detail view, HTML5 stage container, fullscreen controls, and category filter pipeline online.',
       },
     ],
   },
@@ -107,33 +108,33 @@ export const VAULT_GAMES: VaultGameEntry[] = [
     title: 'Tactical FPS — Game Systems',
     category: 'Roblox Experiences',
     status: 'In Development',
-    platformNote: 'Roblox Studio Experience · Requires Roblox Client',
+    platformNote: 'Roblox Studio Experience · Native Roblox Client',
     coverImage: MEDIA_ASSETS.robloxLogo,
     coverAlt: 'Roblox Studio emblem for Tactical FPS',
     summary:
-      'First-person tactical arena built around prepared Studio map geometry, assault rifle & handgun loadouts, fist-mode conditional double jump, dashes, and match HUD systems.',
+      'First-person tactical shooter architecture built around prepared Studio map spawns, assault rifle & handgun switching, fist-mode conditional double jump, dashes, and match UI.',
     description:
-      'Built inside Roblox Studio with Rojo and VS Code tooling. Because Roblox experiences run natively through the Roblox Client rather than embedded HTML5 iframes, this entry documents the live development loop, controls, and screenshots cleanly.',
+      'Developed inside Roblox Studio with Rojo and VS Code synchronization. Because Roblox experiences run natively inside the Roblox Client rather than embedded HTML5 iframes, this Vault entry documents the live controls, arena visuals, and systems progression.',
     controls: [
-      { key: 'W A S D', action: 'Directional locomotion & sprint' },
+      { key: 'W A S D', action: 'Movement & sprint flow' },
       { key: 'Double Space (Fists)', action: 'Conditional double jump while unarmed' },
-      { key: 'Q / Shift', action: 'Tactical dash maneuver' },
-      { key: '1 / 2 / 3', action: 'Assault rifle, sidearm, or fist equip' },
+      { key: 'Shift / Q', action: 'Tactical dash impulse' },
+      { key: '1 / 2 / 3', action: 'Assault rifle, handgun, or fist equip' },
     ],
     externalUrl: 'https://create.roblox.com/',
-    externalLabel: 'Roblox Studio Project Space',
+    externalLabel: 'Roblox Studio Workspace',
     screenshots: [
       {
-        label: 'Arena Concept Sightlines',
-        src: gameWorldImg,
-        note: 'Spatial greybox atmosphere reference while Studio screenshots are prepared.',
+        label: 'Tactical Arena Geometry Plate',
+        src: tacticalArenaImg,
+        note: 'Arena cover and sightline reference.',
       },
     ],
     updateLog: [
       {
-        version: 'Systems Exploration',
-        dateLabel: 'Active',
-        note: 'Map layout and spawn points prepared; iteratively testing weapon switching, fist double jump, and match loop UI.',
+        version: 'Active Exploration',
+        dateLabel: 'In Development',
+        note: 'Map layout and spawn placements prepared; exploring weapon switching, movement mobility, and match loop UI.',
       },
     ],
   },
@@ -142,30 +143,30 @@ export const VAULT_GAMES: VaultGameEntry[] = [
     index: '03',
     title: 'Steal A Fortune',
     category: 'Concepts & Prototypes',
-    status: 'Concept Archive',
-    platformNote: 'Roblox Progression Concept · Pre-Release Design',
-    coverImage: gameWorldImg,
-    coverAlt: 'Architectural progression zone concept for Steal A Fortune',
+    status: 'Archived Concept',
+    platformNote: 'Roblox Progression Design Archive',
+    coverImage: greyboxCourtImg,
+    coverAlt: 'Tiered courtyard layout reference for Steal A Fortune',
     summary:
-      'Earlier progression-economy concept spanning six urban zones from Broke Block to Elite Estate with NPC crate steals, chase evasion, and base upgrades.',
+      'Earlier progression game concept spanning six escalating districts from Broke Block to Elite Estate with NPC steals, chases, and timed base crates.',
     description:
-      'Preserved in The Game Vault as a documented design prototype illustrating zone scaling, crate rarity tiers, timed base openings, and NPC chase tension.',
+      'Preserved in The Game Vault as a documented design archive detailing zone progression, NPC chase mechanics, personal base timers, and speed upgrades.',
     controls: [
-      { key: 'Movement', action: 'Steal crates & evade pursuing NPCs back to home base' },
-      { key: 'Interact', action: 'Deposit crate into personal base timer slot' },
+      { key: 'Movement', action: 'Extract crates & evade pursuing NPCs' },
+      { key: 'Interact', action: 'Deposit crate into timed base slot' },
     ],
     screenshots: [
       {
-        label: 'Progression Zone Ladder Reference',
-        src: gameWorldImg,
-        note: 'Spatial reference illustrating tiered urban zone boundaries.',
+        label: 'District Progression Reference',
+        src: greyboxCourtImg,
+        note: 'Spatial atmosphere plate representing escalating district boundaries.',
       },
     ],
     updateLog: [
       {
-        version: 'Design Archive',
-        dateLabel: 'Earlier Concept',
-        note: 'Documented full six-area progression hierarchy: Broke Block -> Working Town -> Business City -> Millionaire Heights -> Billionaire Boulevard -> Elite Estate.',
+        version: 'Archived Design',
+        dateLabel: 'Earlier Project',
+        note: 'Six-area loop documented: Broke Block through Elite Estate.',
       },
     ],
   },

@@ -1,5 +1,5 @@
 import { FormEvent, useState } from 'react';
-import { ArrowUpRight, CheckCircle2, Mail } from 'lucide-react';
+import { ArrowUpRight, CheckCircle2, Copy } from 'lucide-react';
 import { BRAND } from '../data/siteContent';
 import { ContactFormFields, validateContactForm } from '../utils/platformLogic';
 
@@ -14,6 +14,7 @@ export function ContactPage() {
   const [fields, setFields] = useState<ContactFormFields>(INITIAL_FIELDS);
   const [errors, setErrors] = useState<Partial<Record<keyof ContactFormFields, string>>>({});
   const [submitted, setSubmitted] = useState(false);
+  const [copied, setCopied] = useState(false);
 
   const handleSubmit = (e: FormEvent) => {
     e.preventDefault();
@@ -24,70 +25,66 @@ export function ContactPage() {
     }
     setErrors({});
     setSubmitted(true);
+    setCopied(false);
   };
 
-  const mailtoHref = `mailto:${BRAND.email}?subject=${encodeURIComponent(
-    `[${fields.topic}] Inquiry from ${fields.name.trim() || 'Website Visitor'}`
-  )}&body=${encodeURIComponent(
-    `${fields.message.trim()}\n\nReply-To: ${fields.email.trim()}`
-  )}`;
+  const formattedNote = `Topic: ${fields.topic}\nFrom: ${fields.name.trim()} (${fields.email.trim()})\n\n${fields.message.trim()}`;
+
+  const handleCopyDraft = async () => {
+    try {
+      await navigator.clipboard.writeText(formattedNote);
+      setCopied(true);
+    } catch {
+      setCopied(false);
+    }
+  };
 
   return (
-    <div className="bg-[#F3F0E7] text-[#222822]">
-      {/* ==================================================================== */}
-      {/* HERO                                                                 */}
-      {/* ==================================================================== */}
-      <section className="bg-[#102B23] text-[#F3F0E7] pt-28 pb-16 sm:pb-20 border-b border-[#244B3D]">
+    <div className="bg-[#151B22] text-[#F0F2F4]">
+      <section className="bg-[#101923] pt-28 pb-16 sm:pb-20 border-b border-[#283542]">
         <div className="max-w-7xl mx-auto px-5 sm:px-8 space-y-4">
-          <p className="font-mono text-xs tracking-wider uppercase text-[#D5B477]">
-            07 · Contact
+          <p className="font-mono text-xs tracking-wider uppercase text-[#72C9E8]">
+            Notes & Collaboration
           </p>
-          <h1 className="font-serif text-4xl sm:text-6xl font-medium leading-[1.04] tracking-tight max-w-3xl">
-            Let’s connect on ideas, systems, or creative builds.
+          <h1 className="font-display text-4xl sm:text-6xl font-bold leading-[1.04] tracking-tight max-w-3xl">
+            Draft a note or reach linked platforms.
           </h1>
-          <p className="text-base sm:text-lg leading-relaxed text-[#DCD8CB] max-w-2xl">
-            Open to thoughtful conversations around Roblox development, physics exploration, creative collaboration, and future interactive projects.
+          <p className="text-base sm:text-lg leading-relaxed text-[#A8B1BB] max-w-2xl">
+            No fabricated personal contact addresses are displayed here. Use the local note composer below to structure a message cleanly or attach a direct contact channel in siteContent.ts later.
           </p>
         </div>
       </section>
 
-      {/* ==================================================================== */}
-      {/* ASYMMETRIC CONTACT WORKSPACE                                         */}
-      {/* ==================================================================== */}
       <section className="py-18 sm:py-24">
         <div className="max-w-7xl mx-auto px-5 sm:px-8 grid grid-cols-1 lg:grid-cols-12 gap-12 items-start">
-          {/* Left Column: Direct Email & Socials */}
-          <div className="lg:col-span-5 space-y-10">
-            <div className="space-y-3 border-b border-[#C9C4B4] pb-8">
-              <p className="font-mono text-xs uppercase tracking-wider text-[#193C30]">
-                Direct Email
+          <div className="lg:col-span-5 space-y-8">
+            <div className="space-y-3 border-b border-[#283542] pb-6">
+              <p className="font-mono text-xs uppercase tracking-wider text-[#72C9E8]">
+                Contact Slot Status
               </p>
-              <a
-                href={`mailto:${BRAND.email}`}
-                className="font-serif text-2xl sm:text-3xl font-medium text-[#102B23] hover:text-[#193C30] hover:underline break-all inline-block"
-              >
-                {BRAND.email}
-              </a>
-              <p className="text-xs text-[#4A5349]">
-                Editable address placeholder defined in src/data/siteContent.ts.
+              <p className="font-display text-2xl font-bold text-[#F0F2F4]">
+                Direct Email Unconfigured
+              </p>
+              <p className="text-sm text-[#A8B1BB] leading-relaxed">
+                This slot intentionally omits placeholder personal email addresses until Abdullah configures a preferred contact destination.
               </p>
             </div>
 
             <div className="space-y-4">
-              <p className="font-mono text-xs uppercase tracking-wider text-[#193C30]">
-                Profiles & Links
+              <p className="font-mono text-xs uppercase tracking-wider text-[#72C9E8]">
+                Platform Destinations
               </p>
-              <div className="divide-y divide-[#C9C4B4] border-y border-[#C9C4B4]">
+              <div className="divide-y divide-[#283542] border-y border-[#283542]">
                 {BRAND.socials.map((social) => (
                   <a
                     key={social.label}
                     href={social.href}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="py-4 flex items-center justify-between gap-4 text-sm text-[#102B23] hover:text-[#193C30] transition-colors"
+                    className="py-4 flex items-center justify-between gap-4 text-sm text-[#F0F2F4] hover:text-[#72C9E8] transition-colors"
                   >
-                    <span className="font-medium">{social.label}</span>
-                    <span className="inline-flex items-center gap-1.5 font-mono text-xs text-[#4A5349]">
+                    <span className="font-semibold">{social.label}</span>
+                    <span className="inline-flex items-center gap-1.5 font-mono text-xs text-[#A8B1BB]">
                       <span>{social.handle}</span>
                       <ArrowUpRight size={13} />
                     </span>
@@ -97,57 +94,56 @@ export function ContactPage() {
             </div>
           </div>
 
-          {/* Right Column: Validated Inquiry Form */}
-          <div className="lg:col-span-7 bg-[#DCD8CB] border border-[#B9B3A1] p-6 sm:p-10">
+          <div className="lg:col-span-7 bg-[#101923] border border-[#283542] p-6 sm:p-10">
             {submitted ? (
-              <div className="bg-[#F3F0E7] border border-[#C9C4B4] p-7 sm:p-9 space-y-5">
-                <div className="inline-flex items-center gap-2.5 text-[#193C30]">
+              <div className="bg-[#0B1118] border border-[#283542] p-7 sm:p-9 space-y-5">
+                <div className="inline-flex items-center gap-2.5 text-[#72C9E8]">
                   <CheckCircle2 size={20} />
                   <span className="font-mono text-xs uppercase tracking-wider">
-                    Draft Validated Locally
+                    Draft Structured Locally
                   </span>
                 </div>
-                <h2 className="font-serif text-3xl font-medium text-[#102B23]">
-                  Ready to send from your email client, {fields.name.trim()}.
+                <h2 className="font-display text-3xl font-bold text-[#F0F2F4]">
+                  Note formatted for {fields.name.trim()}.
                 </h2>
-                <p className="text-sm leading-relaxed text-[#4A5349]">
-                  This static platform validates inquiries directly in your browser without storing form entries on an external server. Click below to open your pre-filled draft addressed to{' '}
-                  <span className="font-mono text-[#102B23]">{BRAND.email}</span>.
-                </p>
+                <pre className="p-4 bg-[#151B22] border border-[#283542] text-xs font-mono text-[#A8B1BB] whitespace-pre-wrap">
+                  {formattedNote}
+                </pre>
                 <div className="flex flex-wrap items-center gap-4 pt-2">
-                  <a
-                    href={mailtoHref}
-                    className="inline-flex items-center gap-2 px-6 py-3 text-sm font-medium bg-[#102B23] text-[#F3F0E7] hover:bg-[#193C30] transition-colors whitespace-nowrap"
+                  <button
+                    type="button"
+                    onClick={handleCopyDraft}
+                    className="inline-flex items-center gap-2 px-6 py-3 text-sm font-semibold bg-[#477DFF] text-[#F0F2F4] hover:bg-[#72C9E8] hover:text-[#101923] transition-colors whitespace-nowrap"
                   >
-                    <Mail size={15} />
-                    <span>Open Email Draft</span>
-                  </a>
+                    <Copy size={15} />
+                    <span>{copied ? 'Copied to Clipboard' : 'Copy Formatted Note'}</span>
+                  </button>
                   <button
                     type="button"
                     onClick={() => {
                       setSubmitted(false);
                       setFields(INITIAL_FIELDS);
                     }}
-                    className="px-5 py-3 text-sm font-medium border border-[#B9B3A1] text-[#222822] hover:border-[#102B23] transition-colors whitespace-nowrap"
+                    className="px-5 py-3 text-sm font-semibold border border-[#283542] text-[#F0F2F4] hover:border-[#477DFF] transition-colors whitespace-nowrap"
                   >
-                    Compose Another Note
+                    Draft Another Note
                   </button>
                 </div>
               </div>
             ) : (
               <form onSubmit={handleSubmit} noValidate className="space-y-6">
-                <div className="space-y-1 border-b border-[#B9B3A1] pb-4">
-                  <p className="font-mono text-xs uppercase tracking-wider text-[#193C30]">
-                    Send a Note
+                <div className="space-y-1 border-b border-[#283542] pb-4">
+                  <p className="font-mono text-xs uppercase tracking-wider text-[#72C9E8]">
+                    Note Composer
                   </p>
-                  <h2 className="font-serif text-3xl font-medium text-[#102B23]">
-                    Direct Message Composer
+                  <h2 className="font-display text-3xl font-bold">
+                    Prepare Collaboration Note
                   </h2>
                 </div>
 
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
                   <label className="block space-y-1.5">
-                    <span className="text-xs font-medium text-[#222822]">Name</span>
+                    <span className="text-xs font-medium text-[#F0F2F4]">Name</span>
                     <input
                       type="text"
                       value={fields.name}
@@ -156,15 +152,15 @@ export function ContactPage() {
                         if (errors.name) setErrors((prev) => ({ ...prev, name: undefined }));
                       }}
                       placeholder="Your name"
-                      className="w-full px-3.5 py-2.5 text-sm bg-[#F3F0E7] border border-[#B9B3A1] text-[#222822] focus:border-[#102B23]"
+                      className="w-full px-3.5 py-2.5 text-sm bg-[#0B1118] border border-[#283542] text-[#F0F2F4] focus:border-[#477DFF]"
                     />
                     {errors.name && (
-                      <span className="block text-xs text-[#8B261D]">{errors.name}</span>
+                      <span className="block text-xs text-[#E5A94C]">{errors.name}</span>
                     )}
                   </label>
 
                   <label className="block space-y-1.5">
-                    <span className="text-xs font-medium text-[#222822]">Email</span>
+                    <span className="text-xs font-medium text-[#F0F2F4]">Reply Email</span>
                     <input
                       type="email"
                       value={fields.email}
@@ -172,31 +168,31 @@ export function ContactPage() {
                         setFields((prev) => ({ ...prev, email: e.target.value }));
                         if (errors.email) setErrors((prev) => ({ ...prev, email: undefined }));
                       }}
-                      placeholder="you@example.com"
-                      className="w-full px-3.5 py-2.5 text-sm bg-[#F3F0E7] border border-[#B9B3A1] text-[#222822] focus:border-[#102B23]"
+                      placeholder="you@domain.com"
+                      className="w-full px-3.5 py-2.5 text-sm bg-[#0B1118] border border-[#283542] text-[#F0F2F4] focus:border-[#477DFF]"
                     />
                     {errors.email && (
-                      <span className="block text-xs text-[#8B261D]">{errors.email}</span>
+                      <span className="block text-xs text-[#E5A94C]">{errors.email}</span>
                     )}
                   </label>
                 </div>
 
                 <label className="block space-y-1.5">
-                  <span className="text-xs font-medium text-[#222822]">Topic</span>
+                  <span className="text-xs font-medium text-[#F0F2F4]">Topic</span>
                   <select
                     value={fields.topic}
                     onChange={(e) => setFields((prev) => ({ ...prev, topic: e.target.value }))}
-                    className="w-full px-3.5 py-2.5 text-sm bg-[#F3F0E7] border border-[#B9B3A1] text-[#222822] focus:border-[#102B23]"
+                    className="w-full px-3.5 py-2.5 text-sm bg-[#0B1118] border border-[#283542] text-[#F0F2F4] focus:border-[#477DFF]"
                   >
                     <option value="General Inquiry">General Inquiry</option>
                     <option value="Roblox Development">Roblox Development</option>
-                    <option value="Science & Cyclotron Study">Science & Cyclotron Study</option>
-                    <option value="Creative Collaboration">Creative Collaboration</option>
+                    <option value="Innovation & Physics">Innovation & Physics</option>
+                    <option value="Creative Lab">Creative Lab</option>
                   </select>
                 </label>
 
                 <label className="block space-y-1.5">
-                  <span className="text-xs font-medium text-[#222822]">Message</span>
+                  <span className="text-xs font-medium text-[#F0F2F4]">Message</span>
                   <textarea
                     rows={5}
                     value={fields.message}
@@ -204,23 +200,23 @@ export function ContactPage() {
                       setFields((prev) => ({ ...prev, message: e.target.value }));
                       if (errors.message) setErrors((prev) => ({ ...prev, message: undefined }));
                     }}
-                    placeholder="Share a question, feedback, or collaboration idea..."
-                    className="w-full px-3.5 py-2.5 text-sm bg-[#F3F0E7] border border-[#B9B3A1] text-[#222822] focus:border-[#102B23] resize-y"
+                    placeholder="Share a note, feedback, or project idea..."
+                    className="w-full px-3.5 py-2.5 text-sm bg-[#0B1118] border border-[#283542] text-[#F0F2F4] focus:border-[#477DFF] resize-y"
                   />
                   {errors.message && (
-                    <span className="block text-xs text-[#8B261D]">{errors.message}</span>
+                    <span className="block text-xs text-[#E5A94C]">{errors.message}</span>
                   )}
                 </label>
 
                 <div className="flex flex-wrap items-center justify-between gap-4 pt-1">
-                  <span className="font-mono text-[11px] text-[#4A5349]">
-                    Validated client-side · Prepares clean email draft
+                  <span className="font-mono text-[11px] text-[#A8B1BB]">
+                    Client-side validation · Zero server storage
                   </span>
                   <button
                     type="submit"
-                    className="px-7 py-3 text-sm font-medium bg-[#102B23] text-[#F3F0E7] hover:bg-[#193C30] transition-colors whitespace-nowrap"
+                    className="px-7 py-3 text-sm font-semibold bg-[#477DFF] text-[#F0F2F4] hover:bg-[#72C9E8] hover:text-[#101923] transition-colors whitespace-nowrap"
                   >
-                    Prepare Message
+                    Format Note
                   </button>
                 </div>
               </form>

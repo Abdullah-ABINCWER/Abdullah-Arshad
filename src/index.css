@@ -1,24 +1,28 @@
 @import "tailwindcss";
 
 @theme {
-  --font-serif: "Cormorant Garamond", Georgia, Cambria, "Times New Roman", Times, serif;
+  --font-display: "Outfit", "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
   --font-sans: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
   --font-mono: "IBM Plex Mono", ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
 
-  --color-evergreen: #102B23;
-  --color-forest: #193C30;
-  --color-sage: #A6B59F;
-  --color-ivory: #F3F0E7;
-  --color-stone: #DCD8CB;
-  --color-charcoal: #222822;
-  --color-champagne: #D5B477;
+  --color-midnight: #101923;
+  --color-charcoal: #151B22;
+  --color-obsidian: #0B1118;
+  --color-slate-line: #283542;
+  --color-electric: #477DFF;
+  --color-cyan: #72C9E8;
+  --color-soft-white: #F0F2F4;
+  --color-muted-grey: #A8B1BB;
+  --color-silver: #C4CCD4;
+  --color-violet-accent: #7C6BFF;
+  --color-amber-accent: #E5A94C;
 }
 
 @layer base {
   html {
     font-family: var(--font-sans);
-    color: #222822;
-    background-color: #F3F0E7;
+    color: #F0F2F4;
+    background-color: #101923;
   }
 
   body {
@@ -30,7 +34,7 @@
   }
 
   *:focus-visible {
-    outline: 2px solid #D5B477;
+    outline: 2px solid #477DFF;
     outline-offset: 2px;
   }
 }

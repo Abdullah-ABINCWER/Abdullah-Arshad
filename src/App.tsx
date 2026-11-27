@@ -3,7 +3,7 @@ import { CinematicIntro } from './components/CinematicIntro';
 import { Navbar } from './components/Navbar';
 import { Footer } from './components/Footer';
 import { PageTransition } from './components/MotionPrimitives';
-import { IntroStage } from './components/ParticleEcosystemCanvas';
+import { IntroStage } from './components/DigitalFieldCanvas';
 import { useHashRoute } from './hooks/useHashRoute';
 import { HomePage } from './pages/HomePage';
 import { RobloxPage } from './pages/RobloxPage';
@@ -13,7 +13,7 @@ import { CreativeLabPage } from './pages/CreativeLabPage';
 import { AboutPage } from './pages/AboutPage';
 import { ContactPage } from './pages/ContactPage';
 
-const INTRO_STORAGE_KEY = 'abdullah_arshad_intro_completed';
+const INTRO_STORAGE_KEY = 'abdullah_arshad_intro_v4_completed';
 
 function getInitialIntroStage(): IntroStage {
   if (typeof window === 'undefined') return 'done';
@@ -35,7 +35,7 @@ export default function App() {
     try {
       window.sessionStorage.setItem(INTRO_STORAGE_KEY, '1');
     } catch {
-      // Ignore storage failures in private browsing
+      // Ignore storage errors in restricted environments
     }
     setIntroStage('done');
   }, []);
@@ -68,10 +68,10 @@ export default function App() {
     }
   };
 
-  const hideNavbarForIntro = introStage !== 'done' && introStage !== 4;
+  const hideNavbarForIntro = introStage !== 'done' && introStage !== 5;
 
   return (
-    <div className="min-h-screen flex flex-col bg-[#F3F0E7] text-[#222822]">
+    <div className="min-h-screen flex flex-col bg-[#101923] text-[#F0F2F4]">
       <CinematicIntro
         stage={introStage}
         isHomeRoute={route.base === '/'}

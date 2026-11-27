@@ -1,150 +1,145 @@
 import { MEDIA_ASSETS } from './mediaAssets';
 
 export const INNOVATION_CONTENT = {
-  eyebrow: '03 · Innovation & Scientific Exploration',
-  title: 'INNOVATION & SCIENTIFIC EXPLORATION',
-  subtitle:
-    'Understanding the principles behind the world, then exploring what can be built from them.',
+  eyebrow: '03 · Innovation & Science',
+  title: 'INNOVATION & SCIENCE',
+  subtitle: 'Exploring the mechanics behind extraordinary ideas.',
   heroImage: MEDIA_ASSETS.cyclotronPhoto,
   heroImageAlt:
     'Historical laboratory photograph of researchers standing beside an electromagnetic cyclotron apparatus',
   heroCaption:
-    'Reference study — Early electromagnetic cyclotron architecture illustrating the scale of magnetic poles and vacuum chamber geometry.',
+    'Reference archive — Early electromagnetic cyclotron illustrating magnetic pole geometry and chamber scale.',
 
   physicsSection: {
-    eyebrow: 'Section A · Physics & First Principles',
-    heading: 'Domains of Physical Inquiry',
+    eyebrow: 'Section A · Physics & Inquiry',
+    heading: 'Fundamental Principles Explored',
     intro:
-      'Studying how fundamental forces, fields, and mathematical relationships describe motion from subatomic paths to macroscopic engineering.',
+      'Tracing how fundamental laws of electromagnetism, motion, and energy scale from symbolic equations into engineering demonstrators.',
     topics: [
       {
         index: '01',
         title: 'Electromagnetism',
         formula: 'F = q(E + v × B)',
-        detail: 'How electric fields accelerate charge while orthogonal magnetic fields continuously curve trajectories.',
+        detail: 'How electric fields accelerate charge across gaps while perpendicular magnetic fields bend particle paths.',
       },
       {
         index: '02',
-        title: 'Magnetic Fields',
-        formula: '∇ · B = 0',
-        detail: 'Pole geometry, flux containment between opposing iron yokes, and field uniformity across a chamber.',
+        title: 'Cyclotrons',
+        formula: 'f = qB / (2πm)',
+        detail: 'Synchronizing alternating potential across two semicircular dees with steady classical cyclotron frequency.',
       },
       {
         index: '03',
-        title: 'Motion of Charged Particles',
-        formula: 'r = mv / (qB)',
-        detail: 'Why orbital radius expands proportionally as momentum increases while angular cadence stays steady classically.',
+        title: 'Magnetic Fields',
+        formula: '∇ · B = 0',
+        detail: 'Containment across opposing iron yokes, flux density, and gap uniformity.',
       },
       {
         index: '04',
-        title: 'Cyclotron Principles',
-        formula: 'f = qB / (2πm)',
-        detail: 'Synchronizing alternating electric potential across hollow D-shaped electrodes with magnetic deflection.',
+        title: 'Physics & Orbital Motion',
+        formula: 'r = mv / (qB)',
+        detail: 'Why spiral radius expands cleanly with speed while classical rotation period remains constant.',
       },
       {
         index: '05',
         title: 'Quantum Concepts',
         formula: 'E = hν · ΔxΔp ≥ ℏ/2',
-        detail: 'Exploring wave-particle duality, discrete energy states, and how classical intuition gives way at small scales.',
+        detail: 'Investigating discrete quantum states, wave-particle behavior, and limits of classical intuition.',
       },
       {
         index: '06',
-        title: 'Scientific Calculations',
+        title: 'Engineering & Calculations',
         formula: 'E_k = ½ mv²',
-        detail: 'Translating symbolic physics equations into concrete numerical orders of magnitude and unit checks.',
+        detail: 'Checking orders of magnitude, dimensional consistency, and apparatus constraints quantitatively.',
       },
       {
         index: '07',
-        title: 'Experimental Physics',
-        formula: 'Hypothesis → Model',
-        detail: 'Evaluating physical assumptions carefully against constraints, safety margins, and observable behavior.',
+        title: 'Scientific Experiments',
+        formula: 'Theory → Safe Model',
+        detail: 'Designing low-voltage demonstrators and numerical models carefully bounded by safety and physics.',
       },
     ],
   },
 
   cyclotronFeature: {
-    eyebrow: 'Section B · Featured Research',
+    eyebrow: 'Section B · Cyclotron Exhibition Study',
     heading: 'EXPLORING THE CYCLOTRON',
     description:
-      'An exploration of particle acceleration, magnetic fields and electromagnetic principles, combining theoretical research with a safe, low-voltage experimental demonstrator.',
+      'An ongoing investigation of cyclotron resonance, magnetic deflection, and electromagnetic engineering — pairing mathematical study with a safe, low-voltage educational demonstrator concept.',
     honestyNoticeTitle: 'Important Distinction: Low-Voltage Demonstrator vs. Real Particle Accelerator',
     honestyNoticeBody:
-      'A real scientific cyclotron uses high vacuum chambers, multi-kilovolt RF oscillators, and intense magnets to accelerate subatomic ions to megaelectronvolt energies. Any physical build explored here is strictly a safe, low-voltage educational demonstrator designed to illustrate electromagnetic switching and circular motion geometry visually — never claiming real particle acceleration.',
+      'True scientific cyclotrons rely on deep vacuum chambers, high-power RF oscillators, and intense magnetic yokes to accelerate subatomic ions to megaelectronvolt energies. Any physical apparatus studied here is strictly a safe, low-voltage educational demonstrator illustrating circular timing and electromagnetic switching visually — never claiming real ion acceleration.',
     researchAreas: [
       {
         number: '01',
         title: 'Cyclotron Theory',
         summary:
-          'Studying Ernest Lawrence’s resonance insight: instead of requiring one massive linear voltage drop, alternating polarity across two semicircular "dees" repeatedly adds energy on every half-turn.',
+          'Studying how repeated low-voltage kicks across a central gap accumulate kinetic energy step-by-step instead of requiring one extreme static potential.',
       },
       {
         number: '02',
-        title: 'Magnetic-Field Principles',
+        title: 'Magnetic Deflection',
         summary:
-          'Examining how perpendicular magnetic flux turns linear velocity into circular orbits via the Lorentz force without performing work directly on the particle.',
+          'Examining why a uniform magnetic field exerts force perpendicular to velocity, curving motion cleanly without changing instantaneous speed.',
       },
       {
         number: '03',
-        title: 'Electromagnetism',
+        title: 'Electromagnetic Timing',
         summary:
-          'Connecting coil current, core geometry, and timed electromagnetic pulses to understand phase synchronization between field switching and motion.',
+          'Connecting coil current, switching polarity, and synchronization phase between alternating electric fields and trajectory radius.',
       },
       {
         number: '04',
-        title: 'Experimental Demonstrator Design',
+        title: 'Low-Voltage Demonstrator Design',
         summary:
-          'Planning a low-voltage, classroom-safe tabletop electromagnetic demonstrator architecture focused on clear physical intuition, insulated wiring, and safe observation.',
+          'Scoping an insulated, tabletop educational demonstrator focused purely on visible electromagnetic timing principles and safe operation.',
       },
       {
         number: '05',
-        title: 'Calculations and Observations',
+        title: 'Mathematical Checks',
         summary:
-          'Checking cyclotron resonance frequency, classical radius scaling, and kinetic energy relationships mathematically — keeping notebook slots ready for real observed measurements.',
+          'Calculating classical proton cyclotron frequency, period, and extraction kinetic energy scaling as field strength B changes.',
       },
       {
         number: '06',
-        title: 'Cyclotron Simulation',
+        title: 'Live Trajectory Simulation',
         summary:
-          'Interactive trajectory simulator allowing real-time tuning of magnetic field strength (B) and dee-gap boost alongside live classical proton resonance calculations.',
+          'Adjust magnetic flux (B) and dee-gap drive interactively below to inspect spiral expansion and real-time classical readouts.',
       },
     ],
   },
 
   otherInterests: {
-    eyebrow: 'Section C · Engineering & Mathematical Curiosity',
-    heading: 'Broader Technical Explorations',
+    eyebrow: 'Section C · Broader Scientific Inquiry',
+    heading: 'Engineering & Mathematical Thinking',
     intro:
-      'Supporting habits of mind connecting physical theory, structural design, and visual models — kept grounded without invented lab results.',
+      'Connecting physics equations to structural constraints and interactive simulation tools.',
     pillars: [
       {
         index: 'A',
-        title: 'Scientific Curiosity',
-        detail:
-          'Investigating how energy, fields, and conservation laws govern phenomena from electromagnetism to wave mechanics.',
+        title: 'Electromagnetism & Fields',
+        detail: 'Understanding field superposition, flux geometry, and Maxwell relationships visually.',
       },
       {
         index: 'B',
-        title: 'Engineering Exploration',
-        detail:
-          'Breaking ambitious apparatus concepts down into structural geometry, material constraints, power limits, and safe test stages.',
+        title: 'Engineering Constraints',
+        detail: 'Translating big ideas into realistic dimensions, heat/power limits, and safe test builds.',
       },
       {
         index: 'C',
         title: 'Mathematical Problem-Solving',
-        detail:
-          'Using algebra, vectors, and dimensional analysis to verify whether an intuitive idea holds together quantitatively.',
+        detail: 'Validating hypotheses with vectors, calculus intuition, and unit sanity checks.',
       },
       {
         index: 'D',
-        title: 'Experimental Learning',
-        detail:
-          'Building interactive software simulations and schematic diagrams to visualize equations dynamically before physical fabrication.',
+        title: 'Interactive Simulation',
+        detail: 'Using software canvases to test how parameters alter behavior before touching hardware.',
       },
     ],
     editableObservationSlot: {
-      title: 'Editable Research & Diagram Plate',
+      title: 'Editable Demonstrator Schematic Plate',
       caption:
-        'Reserved slot in src/data/innovation.ts for future demonstrator schematics, CAD exports, or physical observation photos.',
+        'Reserved slot in src/data/innovation.ts for demonstrator wiring schematics or lab notebook captures.',
       src: '/images/cyclotron-schematic-slot.png',
     },
   },

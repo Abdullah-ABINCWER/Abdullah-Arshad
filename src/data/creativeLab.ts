@@ -1,6 +1,6 @@
-import graphicEditorialImg from '../assets/images/interest_graphic_editorial_1795787625405.jpg';
-import techTopographyImg from '../assets/images/project_topography_engine_1795764261571.jpg';
-import workMonographImg from '../assets/images/work_editorial_monograph_1795763312591.jpg';
+import vfxMotionImg from '../assets/images/v4_vfx_motion_1795799827220.jpg';
+import consoleVisualImg from '../assets/images/v4_studio_console_1795799848985.jpg';
+import tacticalArenaImg from '../assets/images/v4_tactical_arena_1795799827390.jpg';
 
 export interface VisualArtworkSlot {
   id: string;
@@ -15,94 +15,93 @@ export interface VisualArtworkSlot {
 }
 
 export const CREATIVE_LAB_CONTENT = {
-  eyebrow: '05 · The Creative Lab',
+  eyebrow: '05 · Creative Lab',
   title: 'THE CREATIVE LAB',
-  subtitle: 'Visual ideas, digital experiments and creative exploration.',
+  subtitle: 'Visual design, velocity motion, VFX and interactive digital experiments.',
   disciplines: [
     'Graphic design',
     'Video editing',
     'Velocity editing',
     'Visual effects',
-    'Digital branding',
     'Typography',
-    'Presentation design',
+    'Digital branding',
+    'Creative presentations',
     'Visual storytelling',
-    'Interactive experiments',
   ],
 
   visualDesign: {
-    eyebrow: '01 — VISUAL DESIGN',
-    heading: 'Typography, Layout & Digital Branding',
+    eyebrow: '01 — VISUAL DESIGN & BRANDING',
+    heading: 'Graphic Systems, Typography & Visual Storytelling',
     intro:
-      'Exploring visual hierarchy, editorial composition, color discipline, and presentation craft. Slots below pair real visual studies with editable frames ready for future graphic uploads — without invented client commissions.',
+      'Exploring visual hierarchy, geometric composition, digital branding, and visual storytelling. Each slot below pairs study plates with clean frames ready to swap as new graphic design or presentation projects ship.',
     items: [
       {
-        id: 'vd-typography',
+        id: 'vd-vfx-geometry',
         index: '01',
-        title: 'Editorial Typography & Grid Rhythm',
-        discipline: 'Typography · Layout Systems',
+        title: 'Refractive Motion & VFX Composition',
+        discipline: 'Visual Effects · Graphic Design',
         status: 'Ongoing Visual Study',
-        image: graphicEditorialImg,
-        imageAlt: 'Typographic poster proofs on warm ivory paper alongside an optical loupe',
+        image: vfxMotionImg,
+        imageAlt: 'Abstract refractive glass and electric blue geometric vector study',
         summary:
-          'Studying contrast between classic serif display headlines, disciplined body measure, and technical monospace annotations.',
-        editableNote: 'Replaceable artwork slot in src/data/creativeLab.ts',
+          'Layering sharp light trajectories, metallic grid structures, and high-contrast Midnight Navy surfaces for game branding and motion graphics.',
+        editableNote: 'Replaceable graphic slot in src/data/creativeLab.ts',
       },
       {
-        id: 'vd-identity',
+        id: 'vd-branding-system',
         index: '02',
-        title: 'Monograph & Presentation Craft',
-        discipline: 'Presentation Design · Visual Storytelling',
-        status: 'Ongoing Visual Study',
-        image: workMonographImg,
-        imageAlt: 'Minimalist bound editorial monograph on warm limestone surface',
+        title: 'Technical Identity & Presentation Decks',
+        discipline: 'Digital Branding · Creative Presentations',
+        status: 'System Exploration',
+        image: consoleVisualImg,
+        imageAlt: 'Dark minimalist developer console displaying wireframe polyhedron',
         summary:
-          'Structuring technical concepts and pitch ideas into calm, readable spreads where negative space guides attention.',
-        editableNote: 'Replaceable artwork slot in src/data/creativeLab.ts',
+          'Structuring typographic rhythm, tabular specification plates, and dark-mode presentation layouts where whitespace and accent blue direct attention.',
+        editableNote: 'Replaceable graphic slot in src/data/creativeLab.ts',
       },
       {
-        id: 'vd-material',
+        id: 'vd-environmental-story',
         index: '03',
-        title: 'Natural Palette & Topographic Branding',
-        discipline: 'Digital Branding · Surface Exploration',
-        status: 'System Language Study',
-        image: techTopographyImg,
-        imageAlt: 'Evergreen slate plate with brushed bronze contour engraving',
+        title: 'Spatial Framing & Visual Storytelling',
+        discipline: 'Typography · Scene Composition',
+        status: 'Ongoing Study',
+        image: tacticalArenaImg,
+        imageAlt: '3D tactical concrete arena framed with cyan grid lighting',
         summary:
-          'Combining deep evergreen, soft stone, warm ivory, and restrained champagne accents into cohesive digital brand systems.',
+          'Applying cinematic camera framing, directional rim lighting, and clean depth haze to game environments and promotional visuals.',
         editableNote: 'Replaceable artwork slot in src/data/creativeLab.ts',
       },
     ] as VisualArtworkSlot[],
   },
 
   videoMotion: {
-    eyebrow: '02 — VIDEO & MOTION',
-    heading: 'Velocity Editing, Pacing & Visual Effects',
+    eyebrow: '02 — VIDEO & VELOCITY EDITING',
+    heading: 'Velocity Ramps, Pacing & Visual Effects',
     intro:
-      'Studying how speed-ramp timing curves create momentum and impact in video editing, motion graphics, and UI transitions. Scrub the live timing curve below to compare linear travel against tuned velocity ramps.',
+      'Investigating how speed-ramp curves build kinetic impact across video edits, transitions, and UI choreography. Scrub the live curve below to compare linear travel against tuned velocity ramps.',
     notes: [
       {
         index: '01',
         title: 'Velocity Curve Control',
-        detail: 'Pinning keyframe beats so acceleration peaks cleanly on impact frames before settling into calm motion.',
+        detail: 'Pinning keyframe impact beats so rapid acceleration hits cleanly on frame changes before settling smoothly.',
       },
       {
         index: '02',
-        title: 'Composited Restraint in VFX',
-        detail: 'Using depth haze, subtle lighting shifts, and scale continuity instead of distracting screen-shake clutter.',
+        title: 'Layered VFX Restraint',
+        detail: 'Using depth glow, subtle refraction, and clean directional light streaks rather than noisy clutter.',
       },
       {
         index: '03',
-        title: 'Cross-Medium Timing',
-        detail: 'Translating the same ease-out-expo curves from timeline editors straight into web motion.',
+        title: 'Pacing Across Mediums',
+        detail: 'Carrying identical ease-out timing curves from timeline editors straight into interactive interfaces.',
       },
     ],
   },
 
   digitalExperiments: {
-    eyebrow: '03 — DIGITAL EXPERIMENTS',
-    heading: 'Interactive Canvases & Algorithmic Form',
+    eyebrow: '03 — INTERACTIVE EXPERIMENTS',
+    heading: 'Browser-Native Signal & Harmonic Studies',
     intro:
-      'Browser-native experiments combining math, organic geometry, and responsive pointer physics.',
+      'Live browser instruments combining wave interference, pointer deflection, and standing harmonic phase geometry.',
   },
 };

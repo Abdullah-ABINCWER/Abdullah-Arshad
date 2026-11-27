@@ -68,10 +68,10 @@ export function CyclotronSimulator() {
       const cy = h / 2;
       const maxRadius = Math.min(w, h) * 0.41;
 
-      ctx.fillStyle = '#102B23';
+      ctx.fillStyle = '#0B1118';
       ctx.fillRect(0, 0, w, h);
 
-      ctx.fillStyle = 'rgba(166, 181, 159, 0.22)';
+      ctx.fillStyle = 'rgba(168, 177, 187, 0.22)';
       const step = 34;
       for (let gx = step; gx < w; gx += step) {
         for (let gy = step; gy < h; gy += step) {
@@ -80,13 +80,13 @@ export function CyclotronSimulator() {
       }
 
       const gap = 14;
-      ctx.strokeStyle = 'rgba(166, 181, 159, 0.45)';
+      ctx.strokeStyle = 'rgba(114, 201, 232, 0.45)';
       ctx.lineWidth = 1.25;
 
       ctx.beginPath();
       ctx.arc(cx - gap / 2, cy, maxRadius, Math.PI * 0.5, Math.PI * 1.5);
       ctx.closePath();
-      ctx.fillStyle = 'rgba(25, 60, 48, 0.48)';
+      ctx.fillStyle = 'rgba(21, 27, 34, 0.72)';
       ctx.fill();
       ctx.stroke();
 
@@ -96,7 +96,7 @@ export function CyclotronSimulator() {
       ctx.fill();
       ctx.stroke();
 
-      ctx.strokeStyle = 'rgba(213, 180, 119, 0.42)';
+      ctx.strokeStyle = 'rgba(71, 125, 255, 0.65)';
       ctx.setLineDash([4, 4]);
       ctx.beginPath();
       ctx.moveTo(cx, cy - maxRadius);
@@ -132,14 +132,14 @@ export function CyclotronSimulator() {
           if (i === 0) ctx.moveTo(trail[i].x, trail[i].y);
           else ctx.lineTo(trail[i].x, trail[i].y);
         }
-        ctx.strokeStyle = 'rgba(213, 180, 119, 0.88)';
-        ctx.lineWidth = 1.6;
+        ctx.strokeStyle = 'rgba(114, 201, 232, 0.9)';
+        ctx.lineWidth = 1.75;
         ctx.stroke();
       }
 
       ctx.beginPath();
       ctx.arc(px, py, 4.5, 0, Math.PI * 2);
-      ctx.fillStyle = '#F3F0E7';
+      ctx.fillStyle = '#F0F2F4';
       ctx.fill();
 
       scheduleNext(performance.now() - start);
@@ -180,25 +180,25 @@ export function CyclotronSimulator() {
 
   return (
     <div className="space-y-4">
-      <div className="overflow-hidden border border-[#244B3D] bg-[#102B23]">
+      <div className="overflow-hidden border border-[#283542] bg-[#0B1118]">
         <canvas
           ref={canvasRef}
           aria-label="Interactive Cyclotron particle acceleration simulation"
           className="w-full h-64 sm:h-72 block"
         />
-        <div className="px-4 py-3 border-t border-[#244B3D] flex flex-wrap items-center justify-between gap-3 text-xs text-[#A6B59F]">
+        <div className="px-4 py-3 border-t border-[#283542] flex flex-wrap items-center justify-between gap-3 text-xs text-[#A8B1BB]">
           <span>Theoretical Lorentz Orbit Model · f = qB / 2πm</span>
-          <span className="font-mono tabular-nums text-[#F3F0E7]">
+          <span className="font-mono tabular-nums text-[#72C9E8]">
             f = {metrics.cyclotronFreqMHz.toFixed(2)} MHz · T = {metrics.orbitalPeriodNs.toFixed(1)} ns · E(0.28m) = {metrics.maxKineticEnergyMeV.toFixed(2)} MeV
           </span>
         </div>
       </div>
 
-      <div className="grid grid-cols-1 sm:grid-cols-12 gap-4 bg-[#DCD8CB] border border-[#C9C4B4] p-4 items-center">
+      <div className="grid grid-cols-1 sm:grid-cols-12 gap-4 bg-[#151B22] border border-[#283542] p-4 items-center text-[#F0F2F4]">
         <label className="sm:col-span-4 block space-y-1.5">
-          <span className="flex items-center justify-between text-xs font-medium text-[#222822]">
+          <span className="flex items-center justify-between text-xs font-medium">
             <span>Magnetic Field (B)</span>
-            <span className="font-mono tabular-nums text-[#4A5349]">{magneticField.toFixed(1)} T</span>
+            <span className="font-mono tabular-nums text-[#72C9E8]">{magneticField.toFixed(1)} T</span>
           </span>
           <input
             type="range"
@@ -207,14 +207,14 @@ export function CyclotronSimulator() {
             step={0.1}
             value={magneticField}
             onChange={(e) => setMagneticField(Number(e.target.value))}
-            className="w-full accent-[#193C30]"
+            className="w-full accent-[#477DFF]"
           />
         </label>
 
         <label className="sm:col-span-4 block space-y-1.5">
-          <span className="flex items-center justify-between text-xs font-medium text-[#222822]">
+          <span className="flex items-center justify-between text-xs font-medium">
             <span>Dee Gap Voltage</span>
-            <span className="font-mono tabular-nums text-[#4A5349]">{deeVoltage.toFixed(1)}x</span>
+            <span className="font-mono tabular-nums text-[#72C9E8]">{deeVoltage.toFixed(1)}x</span>
           </span>
           <input
             type="range"
@@ -223,7 +223,7 @@ export function CyclotronSimulator() {
             step={0.1}
             value={deeVoltage}
             onChange={(e) => setDeeVoltage(Number(e.target.value))}
-            className="w-full accent-[#193C30]"
+            className="w-full accent-[#477DFF]"
           />
         </label>
 
@@ -231,7 +231,7 @@ export function CyclotronSimulator() {
           <button
             type="button"
             onClick={() => setRunning((prev) => !prev)}
-            className="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-medium bg-[#102B23] text-[#F3F0E7] hover:bg-[#193C30] transition-colors whitespace-nowrap shrink-0"
+            className="inline-flex items-center gap-1.5 px-4 py-2 text-xs font-semibold bg-[#477DFF] text-[#F0F2F4] hover:bg-[#72C9E8] hover:text-[#101923] transition-colors whitespace-nowrap shrink-0"
           >
             {running ? <Pause size={13} /> : <Play size={13} />}
             <span>{running ? 'Pause' : 'Resume'}</span>
@@ -240,7 +240,7 @@ export function CyclotronSimulator() {
             type="button"
             onClick={() => setResetNonce((n) => n + 1)}
             aria-label="Reset particle orbit"
-            className="inline-flex items-center justify-center w-9 h-9 border border-[#B9B3A1] text-[#222822] hover:border-[#102B23] transition-colors"
+            className="inline-flex items-center justify-center w-9 h-9 border border-[#283542] text-[#F0F2F4] hover:border-[#477DFF] transition-colors"
           >
             <RotateCcw size={13} />
           </button>
@@ -280,22 +280,22 @@ export function VelocityCurveStudy() {
 
   return (
     <div className="space-y-4">
-      <div className="bg-[#102B23] border border-[#244B3D] p-5 sm:p-6 text-[#F3F0E7] space-y-5">
+      <div className="bg-[#101923] border border-[#283542] p-5 sm:p-6 text-[#F0F2F4] space-y-5">
         <div className="grid grid-cols-1 sm:grid-cols-12 gap-6 items-center">
           <svg
             viewBox="0 0 320 180"
-            className="sm:col-span-7 w-full h-44 bg-[#0A1D17] border border-[#244B3D]"
+            className="sm:col-span-7 w-full h-44 bg-[#0B1118] border border-[#283542]"
             role="img"
             aria-label="Velocity timing curve graph"
           >
-            <line x1="24" y1="156" x2="296" y2="156" stroke="rgba(166,181,159,0.22)" strokeWidth="1" />
-            <line x1="24" y1="32" x2="296" y2="32" stroke="rgba(166,181,159,0.14)" strokeDasharray="3 4" strokeWidth="1" />
-            <line x1="24" y1="156" x2="296" y2="32" stroke="rgba(166,181,159,0.2)" strokeDasharray="2 4" strokeWidth="1" />
+            <line x1="24" y1="156" x2="296" y2="156" stroke="rgba(168,177,187,0.22)" strokeWidth="1" />
+            <line x1="24" y1="32" x2="296" y2="32" stroke="rgba(168,177,187,0.14)" strokeDasharray="3 4" strokeWidth="1" />
+            <line x1="24" y1="156" x2="296" y2="32" stroke="rgba(168,177,187,0.2)" strokeDasharray="2 4" strokeWidth="1" />
 
             <polyline
               fill="none"
-              stroke="#D5B477"
-              strokeWidth="2"
+              stroke="#477DFF"
+              strokeWidth="2.2"
               points={curvePoints}
             />
 
@@ -303,35 +303,35 @@ export function VelocityCurveStudy() {
               cx={(24 + scrub * 272).toFixed(1)}
               cy={(156 - activeProgress * 124).toFixed(1)}
               r="4.5"
-              fill="#F3F0E7"
+              fill="#72C9E8"
             />
           </svg>
 
           <div className="sm:col-span-5 space-y-4">
             <div className="space-y-1">
-              <p className="font-mono text-xs text-[#D5B477] tabular-nums">
+              <p className="font-mono text-xs text-[#72C9E8] tabular-nums">
                 t = {scrub.toFixed(2)} · displacement = {(activeProgress * 100).toFixed(0)}%
               </p>
-              <p className="text-xs leading-relaxed text-[#DCD8CB]">
+              <p className="text-xs leading-relaxed text-[#A8B1BB]">
                 Compare uniform linear motion against velocity-edit speed ramps along a timeline track:
               </p>
             </div>
 
             <div className="space-y-3 pt-1">
               <div className="space-y-1">
-                <span className="font-mono text-[10px] text-[#A6B59F]">Linear</span>
-                <div className="h-2 bg-[#0A1D17] relative">
+                <span className="font-mono text-[10px] text-[#A8B1BB]">Linear</span>
+                <div className="h-2 bg-[#0B1118] relative">
                   <div
-                    className="w-3 h-2 bg-[#A6B59F] absolute top-0"
+                    className="w-3 h-2 bg-[#A8B1BB] absolute top-0"
                     style={{ left: `calc(${scrub * 100}% - 6px)` }}
                   />
                 </div>
               </div>
               <div className="space-y-1">
-                <span className="font-mono text-[10px] text-[#D5B477]">Velocity Ramp</span>
-                <div className="h-2 bg-[#0A1D17] relative">
+                <span className="font-mono text-[10px] text-[#72C9E8]">Velocity Ramp</span>
+                <div className="h-2 bg-[#0B1118] relative">
                   <div
-                    className="w-3 h-2 bg-[#D5B477] absolute top-0"
+                    className="w-3 h-2 bg-[#477DFF] absolute top-0"
                     style={{ left: `calc(${Math.min(1, Math.max(0, activeProgress)) * 100}% - 6px)` }}
                   />
                 </div>
@@ -341,11 +341,11 @@ export function VelocityCurveStudy() {
         </div>
       </div>
 
-      <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 bg-[#F3F0E7] border border-[#C9C4B4] p-4">
+      <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 bg-[#151B22] border border-[#283542] p-4 text-[#F0F2F4]">
         <label className="block space-y-1.5">
-          <span className="flex items-center justify-between text-xs font-medium text-[#222822]">
+          <span className="flex items-center justify-between text-xs font-medium">
             <span>Timeline Scrub</span>
-            <span className="font-mono tabular-nums">{(scrub * 100).toFixed(0)}%</span>
+            <span className="font-mono tabular-nums text-[#72C9E8]">{(scrub * 100).toFixed(0)}%</span>
           </span>
           <input
             type="range"
@@ -354,14 +354,14 @@ export function VelocityCurveStudy() {
             step={0.01}
             value={scrub}
             onChange={(e) => setScrub(Number(e.target.value))}
-            className="w-full accent-[#193C30]"
+            className="w-full accent-[#477DFF]"
           />
         </label>
 
         <label className="block space-y-1.5">
-          <span className="flex items-center justify-between text-xs font-medium text-[#222822]">
+          <span className="flex items-center justify-between text-xs font-medium">
             <span>Initial Snap</span>
-            <span className="font-mono tabular-nums">{peakTension.toFixed(2)}</span>
+            <span className="font-mono tabular-nums text-[#72C9E8]">{peakTension.toFixed(2)}</span>
           </span>
           <input
             type="range"
@@ -370,14 +370,14 @@ export function VelocityCurveStudy() {
             step={0.02}
             value={peakTension}
             onChange={(e) => setPeakTension(Number(e.target.value))}
-            className="w-full accent-[#193C30]"
+            className="w-full accent-[#477DFF]"
           />
         </label>
 
         <label className="block space-y-1.5">
-          <span className="flex items-center justify-between text-xs font-medium text-[#222822]">
+          <span className="flex items-center justify-between text-xs font-medium">
             <span>Settle Tail</span>
-            <span className="font-mono tabular-nums">{tailSettle.toFixed(2)}</span>
+            <span className="font-mono tabular-nums text-[#72C9E8]">{tailSettle.toFixed(2)}</span>
           </span>
           <input
             type="range"
@@ -386,7 +386,7 @@ export function VelocityCurveStudy() {
             step={0.02}
             value={tailSettle}
             onChange={(e) => setTailSettle(Number(e.target.value))}
-            className="w-full accent-[#193C30]"
+            className="w-full accent-[#477DFF]"
           />
         </label>
       </div>
@@ -395,9 +395,9 @@ export function VelocityCurveStudy() {
 }
 
 /* -------------------------------------------------------------------------- */
-/* EXP-03: Sunlight & Topographic Contour Flow Field                          */
+/* EXP-03: Vector Wave Interference Canvas                                    */
 /* -------------------------------------------------------------------------- */
-export function ContourFlowCanvas() {
+export function VectorWaveCanvas() {
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
   const pointerRef = useRef({ x: 0.5, y: 0.5, active: false });
   const prefersReduced = useReducedMotion();
@@ -449,28 +449,28 @@ export function ContourFlowCanvas() {
       const height = canvas.clientHeight;
       ctx.clearRect(0, 0, width, height);
 
-      ctx.fillStyle = '#102B23';
+      ctx.fillStyle = '#0B1118';
       ctx.fillRect(0, 0, width, height);
 
       const glowX = pointerRef.current.x * width;
       const glowY = pointerRef.current.y * height;
       const glow = ctx.createRadialGradient(glowX, glowY, 10, glowX, glowY, width * 0.44);
-      glow.addColorStop(0, 'rgba(213, 180, 119, 0.16)');
-      glow.addColorStop(0.6, 'rgba(25, 60, 48, 0.14)');
-      glow.addColorStop(1, 'rgba(16, 43, 35, 0)');
+      glow.addColorStop(0, 'rgba(71, 125, 255, 0.22)');
+      glow.addColorStop(0.55, 'rgba(114, 201, 232, 0.09)');
+      glow.addColorStop(1, 'rgba(11, 17, 24, 0)');
       ctx.fillStyle = glow;
       ctx.fillRect(0, 0, width, height);
 
       for (let i = 0; i < lineCount; i++) {
         const progress = i / Math.max(1, lineCount - 1);
         const baseY = height * (0.15 + progress * 0.72);
-        const isGolden = i === Math.floor(lineCount * 0.45);
+        const isPrimarySignal = i === Math.floor(lineCount * 0.45);
 
         ctx.beginPath();
-        ctx.lineWidth = isGolden ? 1.5 : 1;
-        ctx.strokeStyle = isGolden
-          ? 'rgba(213, 180, 119, 0.82)'
-          : `rgba(166, 181, 159, ${0.18 + progress * 0.34})`;
+        ctx.lineWidth = isPrimarySignal ? 1.6 : 1;
+        ctx.strokeStyle = isPrimarySignal
+          ? 'rgba(114, 201, 232, 0.88)'
+          : `rgba(71, 125, 255, ${0.22 + progress * 0.38})`;
 
         const steps = 60;
         for (let s = 0; s <= steps; s++) {
@@ -482,8 +482,8 @@ export function ContourFlowCanvas() {
           const pointerLift = Math.exp(-dist * 5.2) * (pointerRef.current.active ? 22 : 8);
 
           const wave =
-            Math.sin(nx * 4.2 + time * 0.7 + i * 0.45) * amplitude * 0.55 +
-            Math.cos(nx * 2.1 - time * 0.4 + i * 0.28) * amplitude * 0.45 -
+            Math.sin(nx * 4.4 + time * 0.75 + i * 0.45) * amplitude * 0.55 +
+            Math.cos(nx * 2.2 - time * 0.42 + i * 0.28) * amplitude * 0.45 -
             pointerLift;
 
           const y = baseY + wave;
@@ -534,7 +534,7 @@ export function ContourFlowCanvas() {
 
   return (
     <div className="space-y-4">
-      <div className="relative overflow-hidden border border-[#244B3D] bg-[#102B23]">
+      <div className="relative overflow-hidden border border-[#283542] bg-[#0B1118]">
         <canvas
           ref={canvasRef}
           onPointerMove={(e) => {
@@ -548,22 +548,22 @@ export function ContourFlowCanvas() {
           onPointerLeave={() => {
             pointerRef.current.active = false;
           }}
-          aria-label="Interactive topographic contour wave field"
+          aria-label="Interactive vector wave interference canvas"
           className="w-full h-64 sm:h-72 block cursor-crosshair"
         />
-        <div className="px-4 py-2.5 border-t border-[#244B3D] flex flex-wrap items-center justify-between gap-2 text-xs text-[#A6B59F]">
-          <span>Move cursor across canvas to bend elevation contours</span>
-          <span className="font-mono tabular-nums">
-            {lineCount} Isolines · {amplitude}px Relief
+        <div className="px-4 py-2.5 border-t border-[#283542] flex flex-wrap items-center justify-between gap-2 text-xs text-[#A8B1BB]">
+          <span>Move cursor across canvas to deflect vector field trajectories</span>
+          <span className="font-mono tabular-nums text-[#72C9E8]">
+            {lineCount} Vectors · {amplitude}px Modulation
           </span>
         </div>
       </div>
 
-      <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 bg-[#DCD8CB] border border-[#C9C4B4] p-4">
+      <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 bg-[#151B22] border border-[#283542] p-4 text-[#F0F2F4]">
         <label className="block space-y-1.5">
-          <span className="flex items-center justify-between text-xs font-medium text-[#222822]">
-            <span>Contour Density</span>
-            <span className="font-mono tabular-nums text-[#4A5349]">{lineCount}</span>
+          <span className="flex items-center justify-between text-xs font-medium">
+            <span>Vector Channels</span>
+            <span className="font-mono tabular-nums text-[#72C9E8]">{lineCount}</span>
           </span>
           <input
             type="range"
@@ -571,14 +571,14 @@ export function ContourFlowCanvas() {
             max={24}
             value={lineCount}
             onChange={(e) => setLineCount(Number(e.target.value))}
-            className="w-full accent-[#193C30]"
+            className="w-full accent-[#477DFF]"
           />
         </label>
 
         <label className="block space-y-1.5">
-          <span className="flex items-center justify-between text-xs font-medium text-[#222822]">
-            <span>Wave Relief</span>
-            <span className="font-mono tabular-nums text-[#4A5349]">{amplitude}px</span>
+          <span className="flex items-center justify-between text-xs font-medium">
+            <span>Signal Amplitude</span>
+            <span className="font-mono tabular-nums text-[#72C9E8]">{amplitude}px</span>
           </span>
           <input
             type="range"
@@ -586,7 +586,7 @@ export function ContourFlowCanvas() {
             max={50}
             value={amplitude}
             onChange={(e) => setAmplitude(Number(e.target.value))}
-            className="w-full accent-[#193C30]"
+            className="w-full accent-[#477DFF]"
           />
         </label>
       </div>
@@ -595,105 +595,114 @@ export function ContourFlowCanvas() {
 }
 
 /* -------------------------------------------------------------------------- */
-/* EXP-04: Golden-Angle Phyllotaxis Lattice                                   */
+/* EXP-04: Lissajous & Harmonic Phase Interference Matrix                     */
 /* -------------------------------------------------------------------------- */
-export function BotanicalLatticeStudy() {
-  const [angleDeg, setAngleDeg] = useState(137.5);
-  const [nodeCount, setNodeCount] = useState(140);
+export function HarmonicPhaseMatrix() {
+  const [freqRatioX, setFreqRatioX] = useState(3);
+  const [freqRatioY, setFreqRatioY] = useState(4);
+  const [phaseShiftDeg, setPhaseShiftDeg] = useState(45);
 
-  const nodes = useMemo(() => {
-    const angleRad = (angleDeg * Math.PI) / 180;
-    return Array.from({ length: nodeCount }, (_, idx) => {
-      const radius = 9.2 * Math.sqrt(idx + 1);
-      const theta = idx * angleRad;
-      const x = 160 + radius * Math.cos(theta);
-      const y = 160 + radius * Math.sin(theta);
-      const size = 1.6 + (idx / nodeCount) * 2.2;
-      const isHighlight = idx % 8 === 0;
-      return { x, y, size, isHighlight, idx };
-    });
-  }, [angleDeg, nodeCount]);
+  const pathData = useMemo(() => {
+    const delta = (phaseShiftDeg * Math.PI) / 180;
+    const pts: string[] = [];
+    const steps = 220;
+    for (let i = 0; i <= steps; i++) {
+      const t = (i / steps) * Math.PI * 2;
+      const x = 160 + 116 * Math.sin(freqRatioX * t + delta);
+      const y = 160 + 116 * Math.sin(freqRatioY * t);
+      pts.push(`${x.toFixed(1)},${y.toFixed(1)}`);
+    }
+    return pts.join(' ');
+  }, [freqRatioX, freqRatioY, phaseShiftDeg]);
 
   return (
-    <div className="flex flex-col sm:flex-row items-center gap-6 bg-[#102B23] border border-[#244B3D] p-6">
+    <div className="flex flex-col sm:flex-row items-center gap-6 bg-[#101923] border border-[#283542] p-6 text-[#F0F2F4]">
       <svg
         viewBox="0 0 320 320"
-        className="w-56 h-56 sm:w-64 sm:h-64 shrink-0"
+        className="w-56 h-56 sm:w-64 sm:h-64 shrink-0 bg-[#0B1118] border border-[#283542]"
         role="img"
-        aria-label="Phyllotaxis golden angle botanical spiral simulation"
+        aria-label="Interactive Lissajous harmonic phase pattern"
       >
-        <circle
-          cx="160"
-          cy="160"
-          r="142"
+        <line x1="160" y1="20" x2="160" y2="300" stroke="rgba(40,53,66,0.9)" strokeWidth="1" />
+        <line x1="20" y1="160" x2="300" y2="160" stroke="rgba(40,53,66,0.9)" strokeWidth="1" />
+        <rect x="44" y="44" width="232" height="232" fill="none" stroke="rgba(168,177,187,0.18)" strokeWidth="1" />
+        <polygon
+          points={pathData}
           fill="none"
-          stroke="rgba(166,181,159,0.22)"
-          strokeWidth="1"
+          stroke="#72C9E8"
+          strokeWidth="1.65"
         />
-        {nodes.map((node) => (
-          <circle
-            key={node.idx}
-            cx={node.x.toFixed(2)}
-            cy={node.y.toFixed(2)}
-            r={node.size.toFixed(2)}
-            fill={node.isHighlight ? '#D5B477' : '#A6B59F'}
-            fillOpacity={node.isHighlight ? 0.94 : 0.65}
-          />
-        ))}
       </svg>
 
-      <div className="flex-1 w-full space-y-5 text-[#F3F0E7]">
+      <div className="flex-1 w-full space-y-5">
         <div className="space-y-1">
-          <p className="font-mono text-xs text-[#D5B477] tabular-nums">
-            θ = {angleDeg.toFixed(1)}° · n = {nodeCount}
+          <p className="font-mono text-xs text-[#72C9E8] tabular-nums">
+            ωx:ωy = {freqRatioX}:{freqRatioY} · Δφ = {phaseShiftDeg}°
           </p>
-          <p className="text-sm leading-relaxed text-[#DCD8CB]">
-            Adjust the divergence angle around 137.5° to observe how irrational angular spacing maintains balanced organic packing.
+          <p className="text-sm leading-relaxed text-[#A8B1BB]">
+            Tune orthogonal frequency ratios and phase offset to observe standing harmonic interference geometry in real time.
           </p>
         </div>
 
         <label className="block space-y-1.5">
-          <span className="flex items-center justify-between text-xs text-[#A6B59F]">
-            <span>Divergence Angle</span>
-            <span className="font-mono tabular-nums">{angleDeg.toFixed(1)}°</span>
+          <span className="flex items-center justify-between text-xs text-[#A8B1BB]">
+            <span>X Harmonic (ωx)</span>
+            <span className="font-mono tabular-nums text-[#F0F2F4]">{freqRatioX}</span>
           </span>
           <input
             type="range"
-            min={130}
-            max={145}
-            step={0.1}
-            value={angleDeg}
-            onChange={(e) => setAngleDeg(Number(e.target.value))}
-            className="w-full accent-[#D5B477]"
+            min={1}
+            max={7}
+            step={1}
+            value={freqRatioX}
+            onChange={(e) => setFreqRatioX(Number(e.target.value))}
+            className="w-full accent-[#477DFF]"
           />
         </label>
 
         <label className="block space-y-1.5">
-          <span className="flex items-center justify-between text-xs text-[#A6B59F]">
-            <span>Seed Nodes</span>
-            <span className="font-mono tabular-nums">{nodeCount}</span>
+          <span className="flex items-center justify-between text-xs text-[#A8B1BB]">
+            <span>Y Harmonic (ωy)</span>
+            <span className="font-mono tabular-nums text-[#F0F2F4]">{freqRatioY}</span>
           </span>
           <input
             type="range"
-            min={40}
-            max={220}
+            min={1}
+            max={7}
+            step={1}
+            value={freqRatioY}
+            onChange={(e) => setFreqRatioY(Number(e.target.value))}
+            className="w-full accent-[#477DFF]"
+          />
+        </label>
+
+        <label className="block space-y-1.5">
+          <span className="flex items-center justify-between text-xs text-[#A8B1BB]">
+            <span>Phase Shift (Δφ)</span>
+            <span className="font-mono tabular-nums text-[#F0F2F4]">{phaseShiftDeg}°</span>
+          </span>
+          <input
+            type="range"
+            min={0}
+            max={180}
             step={5}
-            value={nodeCount}
-            onChange={(e) => setNodeCount(Number(e.target.value))}
-            className="w-full accent-[#D5B477]"
+            value={phaseShiftDeg}
+            onChange={(e) => setPhaseShiftDeg(Number(e.target.value))}
+            className="w-full accent-[#477DFF]"
           />
         </label>
 
         <button
           type="button"
           onClick={() => {
-            setAngleDeg(137.5);
-            setNodeCount(140);
+            setFreqRatioX(3);
+            setFreqRatioY(4);
+            setPhaseShiftDeg(45);
           }}
-          className="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-medium text-[#F3F0E7] border border-[#244B3D] hover:bg-[#193C30] transition-colors whitespace-nowrap shrink-0"
+          className="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-medium text-[#F0F2F4] border border-[#283542] hover:border-[#477DFF] transition-colors whitespace-nowrap shrink-0"
         >
           <RotateCcw size={13} />
-          <span>Reset to Golden Angle (137.5°)</span>
+          <span>Reset Harmonic 3:4</span>
         </button>
       </div>
     </div>

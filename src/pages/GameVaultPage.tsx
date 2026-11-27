@@ -44,15 +44,13 @@ export function GameVaultPage({ selectedSlug, onNavigate }: GameVaultPageProps) 
     const game = VAULT_GAMES.find((g) => g.slug === selectedSlug);
     if (!game) {
       return (
-        <div className="bg-[#F3F0E7] text-[#222822] pt-28 pb-24">
+        <div className="bg-[#101923] text-[#F0F2F4] pt-28 pb-24">
           <div className="max-w-5xl mx-auto px-5 sm:px-8 space-y-6">
-            <h1 className="font-serif text-4xl font-medium text-[#102B23]">
-              Game Entry Not Found
-            </h1>
+            <h1 className="font-display text-4xl font-bold">Game Entry Not Found</h1>
             <button
               type="button"
               onClick={() => onNavigate('/game-vault')}
-              className="inline-flex items-center gap-2 px-5 py-2.5 text-sm font-medium bg-[#102B23] text-[#F3F0E7]"
+              className="inline-flex items-center gap-2 px-5 py-2.5 text-sm font-semibold bg-[#477DFF] text-[#F0F2F4]"
             >
               <ArrowLeft size={15} />
               <span>Return to The Game Vault</span>
@@ -63,32 +61,32 @@ export function GameVaultPage({ selectedSlug, onNavigate }: GameVaultPageProps) 
     }
 
     return (
-      <div className="bg-[#F3F0E7] text-[#222822]">
-        <section className="bg-[#102B23] text-[#F3F0E7] pt-28 pb-14 border-b border-[#244B3D]">
+      <div className="bg-[#151B22] text-[#F0F2F4]">
+        <section className="bg-[#101923] pt-28 pb-14 border-b border-[#283542]">
           <div className="max-w-6xl mx-auto px-5 sm:px-8 space-y-6">
             <button
               type="button"
               onClick={() => onNavigate('/game-vault')}
-              className="inline-flex items-center gap-2 text-xs font-mono text-[#A6B59F] hover:text-[#D5B477] transition-colors"
+              className="inline-flex items-center gap-2 text-xs font-mono text-[#72C9E8] hover:text-[#F0F2F4] transition-colors"
             >
               <ArrowLeft size={14} />
               <span>Back to 04 · The Game Vault</span>
             </button>
 
             <div className="space-y-3">
-              <div className="flex flex-wrap items-center gap-3 font-mono text-xs text-[#D5B477]">
+              <div className="flex flex-wrap items-center gap-3 font-mono text-xs text-[#72C9E8]">
                 <span>{game.index}</span>
                 <span aria-hidden="true">·</span>
                 <span>{game.category}</span>
                 <span aria-hidden="true">·</span>
-                <span className="px-2.5 py-0.5 border border-[#D5B477]/55">
+                <span className="px-2.5 py-0.5 border border-[#477DFF] bg-[#477DFF]/15 text-[#72C9E8]">
                   {game.status}
                 </span>
               </div>
-              <h1 className="font-serif text-4xl sm:text-5xl font-medium tracking-tight">
+              <h1 className="font-display text-4xl sm:text-5xl font-bold tracking-tight">
                 {game.title}
               </h1>
-              <p className="text-sm sm:text-base text-[#DCD8CB] max-w-2xl leading-relaxed">
+              <p className="text-sm sm:text-base text-[#A8B1BB] max-w-2xl leading-relaxed">
                 {game.description}
               </p>
             </div>
@@ -96,16 +94,16 @@ export function GameVaultPage({ selectedSlug, onNavigate }: GameVaultPageProps) 
         </section>
 
         {/* Responsive HTML5 / Interactive Stage Container */}
-        <section className="bg-[#DCD8CB] py-12 sm:py-16 border-b border-[#B9B3A1]">
+        <section className="bg-[#0B1118] py-12 sm:py-16 border-b border-[#283542]">
           <div className="max-w-6xl mx-auto px-5 sm:px-8 space-y-4">
             <div
               ref={stageRef}
-              className={`border border-[#244B3D] bg-[#102B23] text-[#F3F0E7] ${
+              className={`border border-[#283542] bg-[#101923] text-[#F0F2F4] ${
                 expandedStage ? 'fixed inset-4 z-50 flex flex-col' : ''
               }`}
             >
-              <div className="px-4 py-3 border-b border-[#244B3D] flex flex-wrap items-center justify-between gap-3">
-                <span className="font-mono text-xs text-[#A6B59F]">
+              <div className="px-4 py-3 border-b border-[#283542] flex flex-wrap items-center justify-between gap-3">
+                <span className="font-mono text-xs text-[#A8B1BB]">
                   {game.platformNote}
                 </span>
                 <div className="flex items-center gap-3">
@@ -114,7 +112,7 @@ export function GameVaultPage({ selectedSlug, onNavigate }: GameVaultPageProps) 
                       href={game.externalUrl}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium bg-[#193C30] text-[#F3F0E7] hover:bg-[#D5B477] hover:text-[#102B23] transition-colors whitespace-nowrap"
+                      className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold bg-[#477DFF] text-[#F0F2F4] hover:bg-[#72C9E8] hover:text-[#101923] transition-colors whitespace-nowrap"
                     >
                       <span>{game.externalLabel ?? 'Open External Build'}</span>
                       <ArrowUpRight size={13} />
@@ -123,7 +121,7 @@ export function GameVaultPage({ selectedSlug, onNavigate }: GameVaultPageProps) 
                   <button
                     type="button"
                     onClick={toggleFullscreen}
-                    className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-mono border border-[#244B3D] text-[#D5B477] hover:border-[#D5B477] transition-colors whitespace-nowrap"
+                    className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-mono border border-[#283542] text-[#72C9E8] hover:border-[#477DFF] transition-colors whitespace-nowrap"
                   >
                     {expandedStage ? <Minimize2 size={13} /> : <Maximize2 size={13} />}
                     <span>{expandedStage ? 'Exit Expanded View' : 'Fullscreen Stage'}</span>
@@ -141,25 +139,25 @@ export function GameVaultPage({ selectedSlug, onNavigate }: GameVaultPageProps) 
                     className="w-full h-full border-0"
                   />
                 ) : (
-                  <div className="w-full h-full bg-[#0A1D17] flex flex-col items-center justify-center p-6 sm:p-10 text-center gap-5">
-                    <div className="w-full max-w-md min-h-[190px] aspect-[16/9] border border-[#244B3D] overflow-hidden">
+                  <div className="w-full h-full bg-[#0B1118] flex flex-col items-center justify-center p-6 sm:p-10 text-center gap-5">
+                    <div className="w-full max-w-md min-h-[190px] aspect-[16/9] border border-[#283542] overflow-hidden">
                       <ResilientImage
                         src={game.coverImage}
                         alt={game.coverAlt}
                         fallbackTitle={game.title}
                         fallbackSubtitle={game.placeholderNote}
-                        variant="evergreen"
+                        variant="dark"
                         className="w-full h-full object-cover"
                       />
                     </div>
                     <div className="space-y-1.5 max-w-lg">
-                      <p className="font-mono text-xs uppercase tracking-wider text-[#D5B477]">
+                      <p className="font-mono text-xs uppercase tracking-wider text-[#72C9E8]">
                         {game.status}
                       </p>
-                      <p className="text-sm text-[#DCD8CB] leading-relaxed">
+                      <p className="text-sm text-[#A8B1BB] leading-relaxed">
                         {game.category === 'Roblox Experiences'
-                          ? 'Roblox builds run natively inside the Roblox Client rather than embedded HTML5 iframes. Use the Studio link above or follow development progress below.'
-                          : 'HTML5 / WebGL embed container is ready. Adding an embedUrl to src/data/gameVault.ts will mount the playable canvas directly in this stage.'}
+                          ? 'Roblox builds run natively inside the Roblox Client rather than embedded HTML5 iframes. Use the Studio link above or review system progress below.'
+                          : 'HTML5 / WebGL embed container is ready. Adding an embedUrl to src/data/gameVault.ts will mount the playable build directly inside this stage.'}
                       </p>
                     </div>
                   </div>
@@ -173,38 +171,38 @@ export function GameVaultPage({ selectedSlug, onNavigate }: GameVaultPageProps) 
         <section className="py-16 sm:py-20">
           <div className="max-w-6xl mx-auto px-5 sm:px-8 grid grid-cols-1 lg:grid-cols-12 gap-12">
             <div className="lg:col-span-6 space-y-6">
-              <div className="space-y-2 border-b border-[#C9C4B4] pb-4">
-                <p className="font-mono text-xs uppercase tracking-wider text-[#193C30]">
+              <div className="space-y-2 border-b border-[#283542] pb-4">
+                <p className="font-mono text-xs uppercase tracking-wider text-[#72C9E8]">
                   Controls & Input Reference
                 </p>
-                <h2 className="font-serif text-3xl font-medium text-[#102B23]">
-                  Planned Interaction Scheme
+                <h2 className="font-display text-3xl font-bold">
+                  Interaction Scheme
                 </h2>
               </div>
 
-              <div className="divide-y divide-[#C9C4B4] border-b border-[#C9C4B4]">
+              <div className="divide-y divide-[#283542] border-b border-[#283542]">
                 {game.controls.map((ctrl) => (
                   <div key={ctrl.key} className="py-3.5 flex items-baseline justify-between gap-6">
-                    <span className="font-mono text-xs px-2 py-1 border border-[#B9B3A1] bg-[#DCD8CB]/60 text-[#102B23] shrink-0">
+                    <span className="font-mono text-xs px-2.5 py-1 border border-[#283542] bg-[#101923] text-[#72C9E8] shrink-0">
                       {ctrl.key}
                     </span>
-                    <span className="text-sm text-[#4A5349] text-right">{ctrl.action}</span>
+                    <span className="text-sm text-[#A8B1BB] text-right">{ctrl.action}</span>
                   </div>
                 ))}
               </div>
 
               <div className="pt-4 space-y-4">
-                <p className="font-mono text-xs uppercase tracking-wider text-[#193C30]">
+                <p className="font-mono text-xs uppercase tracking-wider text-[#72C9E8]">
                   Update Log
                 </p>
-                <div className="divide-y divide-[#C9C4B4] border-y border-[#C9C4B4]">
+                <div className="divide-y divide-[#283542] border-y border-[#283542]">
                   {game.updateLog.map((log, idx) => (
                     <div key={idx} className="py-4 space-y-1">
-                      <div className="flex items-center justify-between font-mono text-xs text-[#193C30]">
+                      <div className="flex items-center justify-between font-mono text-xs text-[#477DFF]">
                         <span>{log.version}</span>
-                        <span className="text-[#4A5349]">{log.dateLabel}</span>
+                        <span className="text-[#A8B1BB]">{log.dateLabel}</span>
                       </div>
-                      <p className="text-sm leading-relaxed text-[#4A5349]">{log.note}</p>
+                      <p className="text-sm leading-relaxed text-[#A8B1BB]">{log.note}</p>
                     </div>
                   ))}
                 </div>
@@ -212,7 +210,7 @@ export function GameVaultPage({ selectedSlug, onNavigate }: GameVaultPageProps) 
             </div>
 
             <div className="lg:col-span-6 space-y-4">
-              <p className="font-mono text-xs uppercase tracking-wider text-[#193C30]">
+              <p className="font-mono text-xs uppercase tracking-wider text-[#72C9E8]">
                 Screenshots & Media Plates
               </p>
               {game.screenshots.map((shot, idx) => (
@@ -227,7 +225,7 @@ export function GameVaultPage({ selectedSlug, onNavigate }: GameVaultPageProps) 
                       alt: shot.label,
                     })
                   }
-                  className="w-full text-left block border border-[#C9C4B4] bg-[#DCD8CB] overflow-hidden group"
+                  className="w-full text-left block border border-[#283542] bg-[#0B1118] overflow-hidden group"
                 >
                   <div className="aspect-[16/10] w-full overflow-hidden">
                     <ResilientImage
@@ -235,15 +233,16 @@ export function GameVaultPage({ selectedSlug, onNavigate }: GameVaultPageProps) 
                       alt={shot.label}
                       fallbackTitle={shot.label}
                       fallbackSubtitle={shot.note}
+                      variant="dark"
                       className="w-full h-full object-cover group-hover:scale-[1.02] transition-transform duration-500"
                     />
                   </div>
-                  <div className="p-4 bg-[#F3F0E7] border-t border-[#C9C4B4] flex items-center justify-between gap-4">
+                  <div className="p-4 bg-[#101923] border-t border-[#283542] flex items-center justify-between gap-4">
                     <div>
-                      <p className="font-medium text-sm text-[#102B23]">{shot.label}</p>
-                      <p className="text-xs text-[#4A5349] mt-0.5">{shot.note}</p>
+                      <p className="font-semibold text-sm text-[#F0F2F4]">{shot.label}</p>
+                      <p className="text-xs text-[#A8B1BB] mt-0.5">{shot.note}</p>
                     </div>
-                    <ZoomIn size={15} className="text-[#193C30] shrink-0" />
+                    <ZoomIn size={15} className="text-[#72C9E8] shrink-0" />
                   </div>
                 </button>
               ))}
@@ -260,19 +259,19 @@ export function GameVaultPage({ selectedSlug, onNavigate }: GameVaultPageProps) 
   const visibleGames = filterVaultGames(VAULT_GAMES, selectedCategory);
 
   return (
-    <div className="bg-[#F3F0E7] text-[#222822]">
+    <div className="bg-[#151B22] text-[#F0F2F4]">
       {/* ==================================================================== */}
       {/* HERO                                                                 */}
       {/* ==================================================================== */}
-      <section className="bg-[#102B23] text-[#F3F0E7] pt-28 pb-18 sm:pb-22 border-b border-[#244B3D]">
+      <section className="bg-[#101923] pt-28 pb-18 sm:pb-22 border-b border-[#283542]">
         <div className="max-w-7xl mx-auto px-5 sm:px-8 space-y-5">
-          <p className="font-mono text-xs tracking-wider uppercase text-[#D5B477]">
+          <p className="font-mono text-xs tracking-wider uppercase text-[#72C9E8]">
             {GAME_VAULT_CONTENT.eyebrow}
           </p>
-          <h1 className="font-serif text-4xl sm:text-6xl font-medium leading-[1.04] tracking-tight max-w-4xl">
+          <h1 className="font-display text-4xl sm:text-6xl font-bold leading-[1.04] tracking-tight max-w-4xl">
             {GAME_VAULT_CONTENT.title}
           </h1>
-          <p className="text-base sm:text-xl leading-relaxed text-[#DCD8CB] max-w-2xl">
+          <p className="text-base sm:text-xl leading-relaxed text-[#A8B1BB] max-w-2xl">
             {GAME_VAULT_CONTENT.subtitle}
           </p>
         </div>
@@ -282,16 +281,16 @@ export function GameVaultPage({ selectedSlug, onNavigate }: GameVaultPageProps) 
       {/* FEATURED GAME SHOWCASE AREA (/images/image-3.png READY)              */}
       {/* ==================================================================== */}
       {featuredGame && (
-        <section className="bg-[#193C30] text-[#F3F0E7] py-16 sm:py-20 border-b border-[#244B3D]">
+        <section className="bg-[#0B1118] py-16 sm:py-20 border-b border-[#283542]">
           <div className="max-w-7xl mx-auto px-5 sm:px-8 grid grid-cols-1 lg:grid-cols-12 gap-10 items-center">
             <div className="lg:col-span-6">
-              <div className="aspect-[16/10] border border-[#244B3D] bg-[#0A1D17] overflow-hidden">
+              <div className="aspect-[16/10] border border-[#283542] bg-[#101923] overflow-hidden">
                 <ResilientImage
                   src={featuredGame.coverImage}
                   alt={featuredGame.coverAlt}
                   fallbackTitle="Featured Slot — /images/image-3.png"
                   fallbackSubtitle={featuredGame.placeholderNote}
-                  variant="evergreen"
+                  variant="dark"
                   className="w-full h-full object-cover"
                 />
               </div>
@@ -299,26 +298,26 @@ export function GameVaultPage({ selectedSlug, onNavigate }: GameVaultPageProps) 
 
             <div className="lg:col-span-6 space-y-5">
               <div className="flex flex-wrap items-center gap-3 font-mono text-xs">
-                <span className="text-[#D5B477]">Featured Vault Slot</span>
+                <span className="text-[#72C9E8]">Featured Vault Slot</span>
                 <span aria-hidden="true">·</span>
-                <span className="px-2.5 py-0.5 border border-[#D5B477]/50 text-[#D5B477]">
+                <span className="px-2.5 py-0.5 border border-[#477DFF] bg-[#477DFF]/15 text-[#72C9E8]">
                   {featuredGame.status}
                 </span>
               </div>
-              <h2 className="font-serif text-3xl sm:text-4xl font-medium tracking-tight">
+              <h2 className="font-display text-3xl sm:text-4xl font-bold tracking-tight">
                 {featuredGame.title}
               </h2>
-              <p className="text-sm sm:text-base leading-relaxed text-[#DCD8CB]">
+              <p className="text-sm sm:text-base leading-relaxed text-[#A8B1BB]">
                 {featuredGame.summary}
               </p>
-              <p className="font-mono text-xs text-[#A6B59F]">
+              <p className="font-mono text-xs text-[#72C9E8]">
                 {featuredGame.platformNote}
               </p>
               <div className="pt-2">
                 <button
                   type="button"
                   onClick={() => onNavigate(`/game-vault/${featuredGame.slug}`)}
-                  className="inline-flex items-center gap-2 px-6 py-3 text-sm font-medium bg-[#F3F0E7] text-[#102B23] hover:bg-[#D5B477] transition-colors whitespace-nowrap"
+                  className="inline-flex items-center gap-2 px-6 py-3 text-sm font-semibold bg-[#477DFF] text-[#F0F2F4] hover:bg-[#72C9E8] hover:text-[#101923] transition-colors whitespace-nowrap"
                 >
                   <span>Inspect Game Page & Stage Shell</span>
                   <ArrowRight size={15} />
@@ -332,14 +331,14 @@ export function GameVaultPage({ selectedSlug, onNavigate }: GameVaultPageProps) 
       {/* ==================================================================== */}
       {/* COVER GALLERY & CATEGORY FILTERING                                   */}
       {/* ==================================================================== */}
-      <section className="py-18 sm:py-24 border-b border-[#C9C4B4]">
+      <section className="py-18 sm:py-22 border-b border-[#283542]">
         <div className="max-w-7xl mx-auto px-5 sm:px-8 space-y-10">
-          <div className="flex flex-col md:flex-row md:items-end justify-between gap-6 border-b border-[#C9C4B4] pb-6">
+          <div className="flex flex-col md:flex-row md:items-end justify-between gap-6 border-b border-[#283542] pb-6">
             <div className="space-y-1.5">
-              <p className="font-mono text-xs uppercase tracking-wider text-[#193C30]">
-                Game Catalog
+              <p className="font-mono text-xs uppercase tracking-wider text-[#72C9E8]">
+                Vault Catalog
               </p>
-              <h2 className="font-serif text-3xl sm:text-4xl font-medium text-[#102B23]">
+              <h2 className="font-display text-3xl sm:text-4xl font-bold">
                 Experiences, Concepts & Coming Soon
               </h2>
             </div>
@@ -352,10 +351,10 @@ export function GameVaultPage({ selectedSlug, onNavigate }: GameVaultPageProps) 
                     key={category}
                     type="button"
                     onClick={() => setSelectedCategory(category)}
-                    className={`px-3.5 py-2 text-xs font-medium border transition-colors whitespace-nowrap shrink-0 ${
+                    className={`px-3.5 py-2 text-xs font-semibold border transition-colors whitespace-nowrap shrink-0 ${
                       active
-                        ? 'bg-[#102B23] text-[#F3F0E7] border-[#102B23]'
-                        : 'bg-[#F3F0E7] text-[#4A5349] border-[#C9C4B4] hover:border-[#102B23] hover:text-[#102B23]'
+                        ? 'bg-[#477DFF] text-[#F0F2F4] border-[#477DFF]'
+                        : 'bg-[#101923] text-[#A8B1BB] border-[#283542] hover:border-[#72C9E8] hover:text-[#F0F2F4]'
                     }`}
                   >
                     {category}
@@ -365,7 +364,7 @@ export function GameVaultPage({ selectedSlug, onNavigate }: GameVaultPageProps) 
             </div>
           </div>
 
-          <div className="divide-y divide-[#C9C4B4] border-b border-[#C9C4B4]">
+          <div className="divide-y divide-[#283542] border-b border-[#283542]">
             {visibleGames.map((game) => (
               <Reveal key={game.slug}>
                 <article className="py-9 grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
@@ -373,8 +372,8 @@ export function GameVaultPage({ selectedSlug, onNavigate }: GameVaultPageProps) 
                     <div
                       className={`aspect-[16/10] border overflow-hidden ${
                         game.coverImage.includes('roblox-logo')
-                          ? 'bg-[#DCD8CB] border-[#C9C4B4] flex items-center justify-center p-5'
-                          : 'bg-[#102B23] border-[#244B3D]'
+                          ? 'bg-[#101923] border-[#283542] flex items-center justify-center p-5'
+                          : 'bg-[#0B1118] border-[#283542]'
                       }`}
                     >
                       {game.coverImage.includes('roblox-logo') ? (
@@ -383,6 +382,7 @@ export function GameVaultPage({ selectedSlug, onNavigate }: GameVaultPageProps) 
                             src={game.coverImage}
                             alt={game.coverAlt}
                             fallbackTitle={game.title}
+                            variant="dark"
                             className="w-full h-full object-contain scale-[1.01]"
                           />
                         </div>
@@ -392,7 +392,7 @@ export function GameVaultPage({ selectedSlug, onNavigate }: GameVaultPageProps) 
                           alt={game.coverAlt}
                           fallbackTitle={game.title}
                           fallbackSubtitle={game.placeholderNote}
-                          variant="evergreen"
+                          variant="dark"
                           className="w-full h-full object-cover"
                         />
                       )}
@@ -400,21 +400,21 @@ export function GameVaultPage({ selectedSlug, onNavigate }: GameVaultPageProps) 
                   </div>
 
                   <div className="lg:col-span-8 space-y-3">
-                    <div className="flex flex-wrap items-center gap-3 font-mono text-xs text-[#4A5349]">
-                      <span className="text-[#193C30]">{game.index}</span>
+                    <div className="flex flex-wrap items-center gap-3 font-mono text-xs text-[#A8B1BB]">
+                      <span className="text-[#477DFF]">{game.index}</span>
                       <span aria-hidden="true">·</span>
                       <span>{game.category}</span>
                       <span aria-hidden="true">·</span>
-                      <span className="px-2 py-0.5 border border-[#193C30]/35 text-[#102B23]">
+                      <span className="px-2 py-0.5 border border-[#283542] bg-[#101923] text-[#72C9E8]">
                         {game.status}
                       </span>
                     </div>
 
-                    <h3 className="font-serif text-3xl font-medium text-[#102B23]">
+                    <h3 className="font-display text-3xl font-bold text-[#F0F2F4]">
                       {game.title}
                     </h3>
 
-                    <p className="text-sm sm:text-base leading-relaxed text-[#4A5349] max-w-2xl">
+                    <p className="text-sm sm:text-base leading-relaxed text-[#A8B1BB] max-w-2xl">
                       {game.summary}
                     </p>
 
@@ -422,7 +422,7 @@ export function GameVaultPage({ selectedSlug, onNavigate }: GameVaultPageProps) 
                       <button
                         type="button"
                         onClick={() => onNavigate(`/game-vault/${game.slug}`)}
-                        className="inline-flex items-center gap-2 text-sm font-medium text-[#102B23] hover:text-[#193C30] hover:underline"
+                        className="inline-flex items-center gap-2 text-sm font-semibold text-[#477DFF] hover:text-[#72C9E8]"
                       >
                         <span>Open Game Detail & Launch Shell</span>
                         <ArrowRight size={15} />
@@ -439,25 +439,25 @@ export function GameVaultPage({ selectedSlug, onNavigate }: GameVaultPageProps) 
       {/* ==================================================================== */}
       {/* HOSTING & COMING SOON ARCHITECTURE                                   */}
       {/* ==================================================================== */}
-      <section className="bg-[#DCD8CB] py-16 sm:py-20">
+      <section className="bg-[#101923] py-16 sm:py-20">
         <div className="max-w-7xl mx-auto px-5 sm:px-8 space-y-10">
           <div className="space-y-2 max-w-2xl">
-            <p className="font-mono text-xs uppercase tracking-wider text-[#193C30]">
+            <p className="font-mono text-xs uppercase tracking-wider text-[#72C9E8]">
               Future Hosting Architecture
             </p>
-            <h2 className="font-serif text-3xl sm:text-4xl font-medium text-[#102B23]">
-              Built for Browser Playables & Platform Releases
+            <h2 className="font-display text-3xl sm:text-4xl font-bold">
+              Prepared for Browser Builds & Releases
             </h2>
           </div>
 
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-px bg-[#B9B3A1] border border-[#B9B3A1]">
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-px bg-[#283542] border border-[#283542]">
             {GAME_VAULT_CONTENT.architectureNotes.map((note) => (
-              <div key={note.index} className="bg-[#F3F0E7] p-7 space-y-2.5">
-                <p className="font-mono text-xs text-[#193C30]">{note.index}</p>
-                <h3 className="font-serif text-2xl font-medium text-[#102B23]">
+              <div key={note.index} className="bg-[#151B22] p-7 space-y-2.5">
+                <p className="font-mono text-xs text-[#477DFF]">{note.index}</p>
+                <h3 className="font-display text-xl font-bold text-[#F0F2F4]">
                   {note.title}
                 </h3>
-                <p className="text-sm leading-relaxed text-[#4A5349]">{note.detail}</p>
+                <p className="text-sm leading-relaxed text-[#A8B1BB]">{note.detail}</p>
               </div>
             ))}
           </div>
