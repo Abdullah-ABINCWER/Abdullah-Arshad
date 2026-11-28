@@ -393,13 +393,13 @@ export function HomePage({ onNavigate, introStage = 'done' }: HomePageProps) {
                         alt={areaGames.imageAlt}
                         fallbackTitle={areaGames.title}
                         variant="dark"
-                        className="w-full h-full object-cover transition-transform duration-700 ease-out group-hover:scale-[1.03]"
+                        className="w-full h-full object-contain object-center px-6 pt-6 pb-12 sm:px-10 sm:pt-8 sm:pb-14 transition-transform duration-700 ease-out group-hover:scale-[1.03]"
                       />
                     </div>
                   </ImageClipReveal>
                   <div
                     aria-hidden="true"
-                    className="absolute inset-0 bg-gradient-to-t from-[#0B1118]/80 via-transparent to-transparent pointer-events-none"
+                    className="absolute bottom-0 left-0 right-0 h-14 bg-gradient-to-t from-[#0B1118] to-transparent pointer-events-none"
                   />
                   <div className="absolute bottom-4 left-5 right-5 flex items-center justify-between font-mono text-xs text-[#F0F2F4]">
                     <span className="text-[#72C9E8]">Studio Environment · Tactical FPS</span>
@@ -436,7 +436,11 @@ export function HomePage({ onNavigate, introStage = 'done' }: HomePageProps) {
                           alt={area.imageAlt}
                           fallbackTitle={area.title}
                           variant="dark"
-                          className="w-full h-full object-cover transition-transform duration-700 ease-out group-hover:scale-[1.03]"
+                          className={
+                            area.id === 'technology-experimentation'
+                              ? 'w-full h-full object-contain object-center p-8 sm:p-10 lg:p-12 transition-transform duration-700 ease-out group-hover:scale-[1.03]'
+                              : 'w-full h-full object-cover transition-transform duration-700 ease-out group-hover:scale-[1.03]'
+                          }
                         />
                       </div>
                     </ImageClipReveal>

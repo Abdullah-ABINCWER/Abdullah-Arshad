@@ -1,11 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
 import { useReducedMotion } from 'motion/react';
-import {
-  DigitalTone,
-  generateDigitalField,
-  OrbitalTrail,
-  stepDigitalField,
-} from '../utils/digitalField';
 import { detectSoftwareRenderer } from '../utils/canvasRuntime';
 
 export type IntroStage = 1 | 2 | 3 | 4 | 5 | 'done';
@@ -17,50 +11,19 @@ interface DigitalFieldCanvasProps {
   className?: string;
 }
 
-const TONE_RGB: Record<DigitalTone, string> = {
-  electric: '71, 125, 255',
-  cyan: '114, 201, 232',
-  white: '240, 242, 244',
-  slate: '40, 53, 66',
-  silver: '196, 204, 212',
-  violet: '124, 107, 255',
-};
-
-function createNodeSprite(rgb: string, soft: boolean): HTMLCanvasElement {
-  const size = soft ? 18 : 12;
-  const sprite = document.createElement('canvas');
-  sprite.width = size;
-  sprite.height = size;
-  const sctx = sprite.getContext('2d');
-  if (!sctx) return sprite;
-
-  const half = size / 2;
-  const grad = sctx.createRadialGradient(half, half, 0, half, half, half);
-  if (soft) {
-    grad.addColorStop(0, `rgba(${rgb}, 0.85)`);
-    grad.addColorStop(0.4, `rgba(${rgb}, 0.34)`);
-    grad.addColorStop(0.76, `rgba(${rgb}, 0.08)`);
-    grad.addColorStop(1, `rgba(${rgb}, 0)`);
-  } else {
-    grad.addColorStop(0, `rgba(${rgb}, 1)`);
-    grad.addColorStop(0.32, `rgba(${rgb}, 0.86)`);
-    grad.addColorStop(0.7, `rgba(${rgb}, 0.22)`);
-    grad.addColorStop(1, `rgba(${rgb}, 0)`);
-  }
-  sctx.fillStyle = grad;
-  sctx.fillRect(0, 0, size, size);
-  return sprite;
+function easeOutQuart(t: number): number {
+  const c = Math.max(0, Math.min(1, t));
+  return 1 - Math.pow(1 - c, 4);
 }
 
-function cubicBezierPoint(
-  t: number,
-  p0: number,
-  p1: number,
-  p2: number,
-  p3: number
-): number {
-  const u = 1 - t;
-  return u * u * u * p0 + 3 * u * u * t * p1 + 3 * u * t * t * p2 + t * t * t * p3;
+function easeOutCubic(t: number): number {
+  const c = Math.max(0, Math.min(1, t));
+  return 1 - Math.pow(1 - c, 3);
+}
+
+function smoothStep(edge0: number, edge1: number, x: number): number {
+  const t = Math.max(0, Math.min(1, (x - edge0) / (edge1 - edge0)));
+  return t * t * (3 - 2 * t);
 }
 
 export function DigitalFieldCanvas({
@@ -82,12 +45,12 @@ export function DigitalFieldCanvas({
   sectionRef.current = activeSection;
 
   const pointerRef = useRef<{
-    clientX: number;
-    clientY: number;
+    normX: number;
+    normY: number;
     active: boolean;
   }>({
-    clientX: 0,
-    clientY: 0,
+    normX: 0,
+    normY: 0,
     active: false,
   });
 
@@ -106,52 +69,32 @@ export function DigitalFieldCanvas({
       window.innerWidth < 768 || window.matchMedia?.('(pointer: coarse)').matches;
 
     let isMobile = isMobileViewport();
-    let scene = generateDigitalField({ isMobile, seed: 20261127 });
-
-    let latticeNodes = scene.particles.filter(
-      (_p, idx) => _p.layer === 'lattice' && idx % 3 === 0
-    );
-
-    const sprites: Record<DigitalTone, HTMLCanvasElement> = {
-      electric: createNodeSprite(TONE_RGB.electric, false),
-      cyan: createNodeSprite(TONE_RGB.cyan, false),
-      white: createNodeSprite(TONE_RGB.white, false),
-      slate: createNodeSprite(TONE_RGB.slate, true),
-      silver: createNodeSprite(TONE_RGB.silver, false),
-      violet: createNodeSprite(TONE_RGB.violet, true),
-    };
-
-    const bgCanvas = document.createElement('canvas');
-    const bgCtx = bgCanvas.getContext('2d', { alpha: false });
-    let lastBgKey = '';
-
     let width = 0;
     let height = 0;
     let dpr = 1;
+
+    // Offscreen static foundation cache for crisp, low-overhead rendering
+    const baseCanvas = document.createElement('canvas');
+    const baseCtx = baseCanvas.getContext('2d', { alpha: false });
+    let lastBaseKey = '';
 
     const resize = () => {
       const rect = container.getBoundingClientRect();
       width = Math.max(1, rect.width);
       height = Math.max(1, rect.height);
-      const nextMobile = isMobileViewport();
-      if (nextMobile !== isMobile) {
-        isMobile = nextMobile;
-        scene = generateDigitalField({ isMobile, seed: 20261127 });
-        latticeNodes = scene.particles.filter(
-          (p, idx) => p.layer === 'lattice' && idx % 3 === 0
-        );
-      }
-      dpr = Math.min(window.devicePixelRatio || 1, isMobile ? 1.15 : 1.35);
+      isMobile = isMobileViewport();
+      dpr = Math.min(window.devicePixelRatio || 1, isMobile ? 1.25 : 1.5);
+
       canvas.width = Math.floor(width * dpr);
       canvas.height = Math.floor(height * dpr);
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
 
-      bgCanvas.width = Math.max(1, canvas.width);
-      bgCanvas.height = Math.max(1, canvas.height);
-      if (bgCtx) {
-        bgCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      baseCanvas.width = Math.max(1, canvas.width);
+      baseCanvas.height = Math.max(1, canvas.height);
+      if (baseCtx) {
+        baseCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
       }
-      lastBgKey = '';
+      lastBaseKey = '';
     };
 
     resize();
@@ -172,7 +115,7 @@ export function DigitalFieldCanvas({
           if (isInView && isTabVisible) {
             rafId = window.requestAnimationFrame(tick);
           }
-        }, Math.max(85, Math.min(130, Math.round(renderMs * 4))));
+        }, Math.max(70, Math.min(120, Math.round(renderMs * 4))));
       } else {
         rafId = window.requestAnimationFrame(tick);
       }
@@ -225,8 +168,8 @@ export function DigitalFieldCanvas({
         e.clientY >= rect.top &&
         e.clientY <= rect.bottom
       ) {
-        pointerRef.current.clientX = e.clientX - rect.left;
-        pointerRef.current.clientY = e.clientY - rect.top;
+        pointerRef.current.normX = ((e.clientX - rect.left) / Math.max(1, rect.width) - 0.5) * 2;
+        pointerRef.current.normY = ((e.clientY - rect.top) / Math.max(1, rect.height) - 0.5) * 2;
         pointerRef.current.active = true;
       } else {
         pointerRef.current.active = false;
@@ -250,339 +193,401 @@ export function DigitalFieldCanvas({
     onScroll();
     window.addEventListener('scroll', onScroll, { passive: true });
 
-    const initialMode = modeRef.current;
-    let currentCenterXFrac = initialMode === 'intro' ? 0.5 : width >= 1024 ? 0.68 : 0.5;
-    let currentFieldReveal = stageRef.current === 1 ? 0.25 : 1;
-    let currentTrailReveal = stageRef.current === 1 || stageRef.current === 2 ? 0.15 : 1;
-    let smoothParallaxX = 0;
-    let smoothParallaxY = 0;
+    // Choreographed entrance state:
+    // Holds cleanly in dark rest while CinematicIntro stages 1..4 play,
+    // then transitions over ~2.3s into settled architectural alignment.
+    let entranceClock =
+      stageRef.current === 'done' || stageRef.current === 5 ? (prefersReduced ? 1 : 0.08) : 0;
+    let ambientTime = 0;
+    let smoothPx = 0;
+    let smoothPy = 0;
     let smoothScroll = 0;
-    let smoothSectionShift = 0;
-    let simTime = 0;
     let lastTs = performance.now();
 
-    const updateBgCache = (
-      centerX: number,
-      centerY: number,
-      fieldScale: number,
-      reveal: number
-    ) => {
-      if (!bgCtx) return;
-      const key = `${Math.round(width)}:${Math.round(height)}:${Math.round(centerX)}:${Math.round(centerY)}:${Math.round(reveal * 20)}`;
-      if (key === lastBgKey) return;
-      lastBgKey = key;
+    const drawFoundation = () => {
+      if (!baseCtx) return;
+      const key = `${Math.round(width)}:${Math.round(height)}:${isMobile ? 1 : 0}`;
+      if (key === lastBaseKey) return;
+      lastBaseKey = key;
 
-      const bgGrad = bgCtx.createRadialGradient(
-        centerX,
-        centerY,
-        fieldScale * 0.04,
-        centerX,
-        centerY,
-        Math.max(width, height) * 0.92
-      );
-      bgGrad.addColorStop(0, '#162436');
-      bgGrad.addColorStop(0.45, '#101923');
-      bgGrad.addColorStop(1, '#0B1118');
-      bgCtx.fillStyle = bgGrad;
-      bgCtx.fillRect(0, 0, width, height);
+      // Deep midnight-navy & charcoal foundation — darkest on left for headline readability
+      const baseGrad = baseCtx.createLinearGradient(0, 0, width, height);
+      baseGrad.addColorStop(0, '#0A1017');
+      baseGrad.addColorStop(0.48, '#0E1620');
+      baseGrad.addColorStop(1, '#121B26');
+      baseCtx.fillStyle = baseGrad;
+      baseCtx.fillRect(0, 0, width, height);
 
-      const coreGlow = bgCtx.createRadialGradient(
-        centerX,
-        centerY,
-        4,
-        centerX,
-        centerY,
-        fieldScale * 0.48
+      // Subtle architectural overhead shadow vignette keeping center-left calm
+      const leftShadow = baseCtx.createRadialGradient(
+        width * 0.25,
+        height * 0.48,
+        20,
+        width * 0.25,
+        height * 0.48,
+        Math.max(width, height) * 0.72
       );
-      coreGlow.addColorStop(0, `rgba(71, 125, 255, ${(0.2 * reveal).toFixed(3)})`);
-      coreGlow.addColorStop(0.5, `rgba(114, 201, 232, ${(0.075 * reveal).toFixed(3)})`);
-      coreGlow.addColorStop(1, 'rgba(16, 25, 35, 0)');
-      bgCtx.fillStyle = coreGlow;
-      bgCtx.fillRect(0, 0, width, height);
+      leftShadow.addColorStop(0, 'rgba(9, 14, 20, 0.56)');
+      leftShadow.addColorStop(0.6, 'rgba(11, 17, 24, 0.22)');
+      leftShadow.addColorStop(1, 'rgba(11, 17, 24, 0)');
+      baseCtx.fillStyle = leftShadow;
+      baseCtx.fillRect(0, 0, width, height);
     };
 
-    const drawTrailAndPulse = (
-      trail: OrbitalTrail,
-      idx: number,
-      originX: number,
-      originY: number,
-      span: number,
-      time: number,
-      reveal: number,
-      distortionOffset: number
-    ) => {
-      if (reveal <= 0.02) return;
-      const pts = trail.points;
-      const waveA = Math.sin(time * 0.55 + trail.phaseOffset + distortionOffset) * 0.015 * span;
-      const waveB = Math.cos(time * 0.44 + trail.phaseOffset * 1.3 - distortionOffset) * 0.014 * span;
-
-      const p0x = originX + pts[0][0] * span;
-      const p0y = originY + pts[0][1] * span;
-      const p1x = originX + pts[1][0] * span;
-      const p1y = originY + pts[1][1] * span + waveA;
-      const p2x = originX + pts[2][0] * span;
-      const p2y = originY + pts[2][1] * span + waveB;
-      const p3x = originX + pts[3][0] * span;
-      const p3y = originY + pts[3][1] * span + waveA * 0.6;
-
-      const baseAlpha =
-        trail.kind === 'primary' ? 0.36 : trail.kind === 'harmonic' ? 0.24 : 0.16;
-      const shimmer = 0.85 + 0.15 * Math.sin(time * 0.9 + trail.phaseOffset);
-      const alpha = Math.min(0.5, baseAlpha * shimmer * reveal);
-
-      const rgb = TONE_RGB[trail.tone];
+    const drawCrosshair = (cx: number, cy: number, size: number, alpha: number) => {
+      if (alpha <= 0.005) return;
+      ctx.strokeStyle = `rgba(196, 204, 212, ${alpha.toFixed(3)})`;
+      ctx.lineWidth = 1;
       ctx.beginPath();
-      ctx.moveTo(p0x, p0y);
-      ctx.bezierCurveTo(p1x, p1y, p2x, p2y, p3x, p3y);
-      ctx.strokeStyle = `rgba(${rgb}, ${alpha.toFixed(3)})`;
-      ctx.lineWidth = trail.weight;
+      ctx.moveTo(cx - size, cy);
+      ctx.lineTo(cx + size, cy);
+      ctx.moveTo(cx, cy - size);
+      ctx.lineTo(cx, cy + size);
       ctx.stroke();
-
-      if (!prefersReduced && (trail.kind === 'primary' || trail.kind === 'harmonic')) {
-        const u = (time * (0.14 + idx * 0.02) + trail.phaseOffset) % 1;
-        const px = cubicBezierPoint(u, p0x, p1x, p2x, p3x);
-        const py = cubicBezierPoint(u, p0y, p1y, p2y, p3y);
-        const pulseAlpha = Math.sin(u * Math.PI) * 0.85 * reveal;
-        if (pulseAlpha > 0.04) {
-          ctx.drawImage(sprites.cyan, px - 5, py - 5, 10, 10);
-        }
-      }
     };
 
     const drawFrame = (dt: number) => {
-      simTime += dt;
+      const clampedDt = Math.min(0.05, Math.max(0.001, dt));
+      const heroReady =
+        stageRef.current === 'done' || stageRef.current === 5 || modeRef.current === 'hero';
 
-      const activeMode = modeRef.current;
-      const activeStage = stageRef.current;
-      const targetSectionShift = Math.min(4, Math.max(0, sectionRef.current)) * 0.25;
-
-      const targetCenterXFrac =
-        activeMode === 'intro' ? 0.5 : width >= 1024 ? 0.68 : 0.5;
-      const targetFieldReveal =
-        activeStage === 1 ? 0.35 : activeStage === 2 ? 0.65 : 1.0;
-      const targetTrailReveal =
-        activeStage === 1 ? 0.18 : activeStage === 2 ? 0.48 : 1.0;
-
-      const lerpFactor = prefersReduced ? 1 : Math.min(1, dt * 3.4);
-      currentCenterXFrac += (targetCenterXFrac - currentCenterXFrac) * lerpFactor;
-      currentFieldReveal += (targetFieldReveal - currentFieldReveal) * Math.min(1, dt * 2.5);
-      currentTrailReveal += (targetTrailReveal - currentTrailReveal) * Math.min(1, dt * 2.2);
-      smoothSectionShift += (targetSectionShift - smoothSectionShift) * Math.min(1, dt * 3);
-
-      const rawPx = pointerRef.current.active
-        ? (pointerRef.current.clientX / width - 0.5) * 2
-        : 0;
-      const rawPy = pointerRef.current.active
-        ? (pointerRef.current.clientY / height - 0.5) * 2
-        : 0;
-      smoothParallaxX += (rawPx - smoothParallaxX) * Math.min(1, dt * 4);
-      smoothParallaxY += (rawPy - smoothParallaxY) * Math.min(1, dt * 4);
-      smoothScroll += (scrollRef.value - smoothScroll) * Math.min(1, dt * 5);
-
-      const centerX =
-        width * currentCenterXFrac +
-        smoothParallaxX * 16 -
-        smoothScroll * 20 -
-        smoothSectionShift * 18;
-      const centerY =
-        height * (activeMode === 'intro' ? 0.5 : 0.52) +
-        smoothParallaxY * 12 +
-        smoothScroll * 36;
-      const fieldScale = Math.min(width * 1.08, height * 1.16) * (1 - smoothScroll * 0.05);
-      const trailSpan = Math.min(width * 1.12, height * 1.45);
-
-      const pointerNormX = pointerRef.current.active
-        ? (pointerRef.current.clientX - centerX) / fieldScale
-        : null;
-      const pointerNormY = pointerRef.current.active
-        ? (pointerRef.current.clientY - centerY) / fieldScale
-        : null;
-
-      if (!prefersReduced) {
-        stepDigitalField(scene.particles, {
-          time: simTime,
-          dt,
-          pointerX: pointerNormX,
-          pointerY: pointerNormY,
-          pointerActive: pointerRef.current.active,
-          refractionPhase: smoothSectionShift * 1.4 + smoothScroll * 0.9,
-        });
+      if (prefersReduced) {
+        entranceClock = 1;
+      } else if (heroReady) {
+        entranceClock = Math.min(1, entranceClock + clampedDt / 2.35);
+      } else {
+        entranceClock = Math.max(0, entranceClock - clampedDt * 2);
       }
 
-      updateBgCache(centerX, centerY, fieldScale, currentFieldReveal);
-      if (bgCtx) {
+      ambientTime += clampedDt;
+
+      // Heavily damped weighted architectural parallax
+      const targetPx = pointerRef.current.active && !isMobile ? pointerRef.current.normX : 0;
+      const targetPy = pointerRef.current.active && !isMobile ? pointerRef.current.normY : 0;
+      const pointerDamp = 1 - Math.exp(-3.2 * clampedDt);
+      smoothPx += (targetPx - smoothPx) * pointerDamp;
+      smoothPy += (targetPy - smoothPy) * pointerDamp;
+      smoothScroll += (scrollRef.value - smoothScroll) * (1 - Math.exp(-5.0 * clampedDt));
+
+      // Staged architectural reveal curves
+      const datumReveal = prefersReduced ? 1 : easeOutCubic(smoothStep(0.0, 0.48, entranceClock));
+      const planesReveal = prefersReduced ? 1 : easeOutQuart(smoothStep(0.1, 0.82, entranceClock));
+      const lightReveal = prefersReduced ? 1 : easeOutCubic(smoothStep(0.28, 1.0, entranceClock));
+
+      // Gentle resting light pass (16s ultra-slow cycle, settles smoothly)
+      const lightWave = prefersReduced ? 0.5 : (Math.sin(ambientTime * ((Math.PI * 2) / 16)) + 1) * 0.5;
+      const scrollFade = Math.max(0.2, 1 - smoothScroll * 0.72);
+      const sectionDim = Math.max(0.35, 1 - Math.min(3, sectionRef.current) * 0.14);
+      const masterIntensity = scrollFade * sectionDim;
+
+      // 1. Paint deep midnight/charcoal base
+      drawFoundation();
+      if (baseCtx) {
         ctx.save();
         ctx.setTransform(1, 0, 0, 1, 0, 0);
-        ctx.drawImage(bgCanvas, 0, 0);
+        ctx.drawImage(baseCanvas, 0, 0);
         ctx.restore();
       } else {
-        ctx.fillStyle = '#101923';
+        ctx.fillStyle = '#0D141D';
         ctx.fillRect(0, 0, width, height);
       }
 
-      // Desktop cursor atmospheric optical illumination
-      if (pointerRef.current.active && !isMobile) {
-        const px = pointerRef.current.clientX;
-        const py = pointerRef.current.clientY;
-        const cursorGlow = ctx.createRadialGradient(px, py, 2, px, py, 195);
-        cursorGlow.addColorStop(0, 'rgba(114, 201, 232, 0.13)');
-        cursorGlow.addColorStop(0.45, 'rgba(71, 125, 255, 0.055)');
-        cursorGlow.addColorStop(1, 'rgba(16, 25, 35, 0)');
-        ctx.fillStyle = cursorGlow;
-        ctx.fillRect(px - 200, py - 200, 400, 400);
+      // Geometry anchors tailored for Desktop vs Mobile readability
+      // Desktop horizon sits cleanly below the Headquarters Index block (~0.80 * H)
+      const horizonY = Math.round(height * (isMobile ? 0.82 : 0.80)) + smoothScroll * 16;
+      const rightStartX = isMobile ? width * 0.775 : width * 0.545;
+      const slitWidth = isMobile ? 14 : 26;
+      const apertureX =
+        Math.round(isMobile ? width * 0.895 : width * 0.788) +
+        smoothPx * -7 -
+        (1 - planesReveal) * 12;
+      const frontMonolithX =
+        apertureX + slitWidth + Math.round(smoothPx * -4 + (1 - planesReveal) * 10);
+      const mobileAtten = isMobile ? 0.72 : 1;
+      const intensity = masterIntensity * mobileAtten;
+
+      // 2. Ground Architectural Plinth Below Horizon Datum
+      if (planesReveal > 0.01) {
+        const floorGrad = ctx.createLinearGradient(0, horizonY, 0, height);
+        floorGrad.addColorStop(0, `rgba(9, 14, 21, ${(0.88 * planesReveal).toFixed(3)})`);
+        floorGrad.addColorStop(0.55, `rgba(8, 12, 18, ${(0.95 * planesReveal).toFixed(3)})`);
+        floorGrad.addColorStop(1, `rgba(7, 10, 15, ${(0.99 * planesReveal).toFixed(3)})`);
+        ctx.fillStyle = floorGrad;
+        ctx.fillRect(0, horizonY, width, height - horizonY);
       }
 
-      // 1. Architectural Calibration Crosshairs & Concentric Light Refraction Rings
-      ctx.save();
-      ctx.lineWidth = 0.85;
-      const anchorStroke = (0.28 * currentTrailReveal).toFixed(3);
-      for (let i = 0; i < scene.anchors.length; i++) {
-        const anchor = scene.anchors[i];
-        const ax = centerX + anchor.x * fieldScale;
-        const ay = centerY + anchor.y * fieldScale;
-        const arm = anchor.axisSize * fieldScale * 0.45;
-        ctx.strokeStyle = anchor.highlight
-          ? `rgba(114, 201, 232, ${anchorStroke})`
-          : `rgba(40, 53, 66, ${(0.55 * currentTrailReveal).toFixed(3)})`;
-        ctx.beginPath();
-        ctx.moveTo(ax - arm, ay);
-        ctx.lineTo(ax + arm, ay);
-        ctx.moveTo(ax, ay - arm);
-        ctx.lineTo(ax, ay + arm);
-        ctx.stroke();
-      }
+      // 3. Controlled Ambient Bounce Light & Floor Specular Reflection
+      if (lightReveal > 0.01) {
+        const slitTop = Math.round(height * (isMobile ? 0.14 : 0.11));
+        const slitBottom = horizonY;
+        const slitCenterY = (slitTop + slitBottom) * 0.48 + smoothPy * 14;
+        const pulseStrength = 0.86 + lightWave * 0.14;
+        const glowAlpha = lightReveal * pulseStrength * intensity;
 
-      // Refractive optical ellipse shells around the core
-      const radii = [0.16, 0.255, 0.355];
-      for (let rIdx = 0; rIdx < radii.length; rIdx++) {
-        const rad = radii[rIdx] * fieldScale;
-        const tiltShift = prefersReduced
-          ? 0
-          : Math.sin(simTime * 0.16 + rIdx) * 0.035 +
-            smoothParallaxX * 0.025 +
-            smoothSectionShift * 0.08;
-        ctx.beginPath();
-        ctx.ellipse(
-          centerX,
-          centerY,
-          rad * 1.15,
-          rad * 0.72,
-          (rIdx === 1 ? 0.22 : -0.24) + tiltShift,
-          0,
-          Math.PI * 2
+        // Soft diffused architectural bounce wash spilling leftward onto stepped walls
+        const washSpan = isMobile ? width * 0.24 : width * 0.25;
+        const washGrad = ctx.createRadialGradient(
+          apertureX,
+          slitCenterY,
+          4,
+          apertureX - washSpan * 0.15,
+          slitCenterY,
+          washSpan
         );
-        ctx.strokeStyle =
-          rIdx === 1
-            ? `rgba(71, 125, 255, ${(0.22 * currentTrailReveal).toFixed(3)})`
-            : `rgba(40, 53, 66, ${(0.58 * currentTrailReveal).toFixed(3)})`;
-        ctx.stroke();
+        washGrad.addColorStop(0, `rgba(114, 201, 232, ${(0.115 * glowAlpha).toFixed(3)})`);
+        washGrad.addColorStop(0.36, `rgba(71, 125, 255, ${(0.055 * glowAlpha).toFixed(3)})`);
+        washGrad.addColorStop(0.75, `rgba(28, 48, 76, ${(0.025 * glowAlpha).toFixed(3)})`);
+        washGrad.addColorStop(1, 'rgba(11, 17, 24, 0)');
+        ctx.fillStyle = washGrad;
+        ctx.fillRect(
+          Math.max(width * 0.42, apertureX - washSpan),
+          0,
+          washSpan * 1.65,
+          horizonY
+        );
 
-        // Thin specular refraction arc segment along outer shell
-        if (!isMobile && rIdx !== 0) {
-          const arcStart =
-            (prefersReduced ? 0.3 : simTime * 0.11 + rIdx * 1.6) + smoothScroll * 1.2;
-          ctx.beginPath();
-          ctx.ellipse(
-            centerX,
-            centerY,
-            rad * 1.15,
-            rad * 0.72,
-            (rIdx === 1 ? 0.22 : -0.24) + tiltShift,
-            arcStart,
-            arcStart + 0.65
-          );
-          ctx.strokeStyle = `rgba(114, 201, 232, ${(0.34 * currentTrailReveal).toFixed(3)})`;
-          ctx.lineWidth = 1.15;
-          ctx.stroke();
-          ctx.lineWidth = 0.85;
-        }
-      }
-      ctx.restore();
+        // Subtle vertical specular reflection cast on the dark floor plane beneath the aperture
+        const floorRefWidth = isMobile ? 26 : 56;
+        const floorReflect = ctx.createLinearGradient(0, horizonY, 0, height);
+        floorReflect.addColorStop(0, `rgba(114, 201, 232, ${(0.105 * glowAlpha).toFixed(3)})`);
+        floorReflect.addColorStop(0.45, `rgba(71, 125, 255, ${(0.038 * glowAlpha).toFixed(3)})`);
+        floorReflect.addColorStop(1, 'rgba(11, 17, 24, 0)');
 
-      // 2. Fine Geometric Spatial Constellation Connections (Desktop)
-      if (!isMobile && !isSoftwareRenderer && currentTrailReveal > 0.1) {
+        const horizFade = ctx.createLinearGradient(
+          apertureX - floorRefWidth,
+          horizonY,
+          apertureX + floorRefWidth,
+          horizonY
+        );
+        horizFade.addColorStop(0, 'rgba(11, 17, 24, 0)');
+        horizFade.addColorStop(0.5, `rgba(114, 201, 232, ${(0.08 * glowAlpha).toFixed(3)})`);
+        horizFade.addColorStop(1, 'rgba(11, 17, 24, 0)');
+
         ctx.save();
-        ctx.lineWidth = 0.75;
-        const maxDist = 0.085;
-        const maxDistSq = maxDist * maxDist;
-        for (let i = 0; i < latticeNodes.length; i++) {
-          const a = latticeNodes[i];
-          const ax = centerX + a.x * fieldScale;
-          const ay = centerY + a.y * fieldScale;
-          for (let j = i + 1; j < latticeNodes.length; j++) {
-            const b = latticeNodes[j];
-            const dx = a.x - b.x;
-            const dy = a.y - b.y;
-            const dSq = dx * dx + dy * dy;
-            if (dSq < maxDistSq) {
-              const strength = 1 - Math.sqrt(dSq) / maxDist;
-              const lineAlpha = strength * 0.16 * currentTrailReveal;
-              ctx.strokeStyle = `rgba(114, 201, 232, ${lineAlpha.toFixed(3)})`;
-              ctx.beginPath();
-              ctx.moveTo(ax, ay);
-              ctx.lineTo(centerX + b.x * fieldScale, centerY + b.y * fieldScale);
-              ctx.stroke();
-            }
-          }
-        }
+        ctx.fillStyle = floorReflect;
+        ctx.fillRect(
+          apertureX - floorRefWidth * 0.35,
+          horizonY,
+          floorRefWidth * 0.85,
+          height - horizonY
+        );
+        ctx.fillStyle = horizFade;
+        ctx.fillRect(
+          apertureX - floorRefWidth,
+          horizonY,
+          floorRefWidth * 2,
+          Math.min(54, height - horizonY)
+        );
         ctx.restore();
       }
 
-      // 3. Flowing Digital Light Trails + Traveling Signal Pulses
-      ctx.save();
-      ctx.lineCap = 'round';
-      const distortionOffset = smoothScroll * 1.4 + smoothSectionShift * 1.1;
-      for (let i = 0; i < scene.trails.length; i++) {
-        drawTrailAndPulse(
-          scene.trails[i],
-          i,
-          centerX,
-          centerY,
-          trailSpan,
-          simTime,
-          currentTrailReveal,
-          distortionOffset
-        );
+      // 4. Recessed Back Architectural Monolith Plane (Plane C)
+      if (planesReveal > 0.01) {
+        const cX = Math.round(rightStartX + smoothPx * -3.5 - (1 - planesReveal) * 10);
+        const cTop = Math.round(height * (isMobile ? 0.175 : 0.15));
+        const cWidth = Math.max(28, apertureX - cX + 14);
+
+        const cGrad = ctx.createLinearGradient(cX, cTop, cX + cWidth, horizonY);
+        cGrad.addColorStop(0, `rgba(22, 31, 43, ${(0.76 * planesReveal).toFixed(3)})`);
+        cGrad.addColorStop(0.65, `rgba(16, 24, 34, ${(0.88 * planesReveal).toFixed(3)})`);
+        cGrad.addColorStop(1, `rgba(12, 18, 27, ${(0.95 * planesReveal).toFixed(3)})`);
+
+        ctx.fillStyle = cGrad;
+        ctx.fillRect(cX, cTop, cWidth, horizonY - cTop);
+
+        // Crisp 1px top & left architectural bevel catchlight
+        const bevelAlpha = (isMobile ? 0.1 : 0.145) * planesReveal * masterIntensity;
+        ctx.strokeStyle = `rgba(196, 204, 212, ${bevelAlpha.toFixed(3)})`;
+        ctx.lineWidth = 1;
+        ctx.beginPath();
+        ctx.moveTo(cX + 0.5, horizonY);
+        ctx.lineTo(cX + 0.5, cTop + 0.5);
+        ctx.lineTo(cX + cWidth, cTop + 0.5);
+        ctx.stroke();
+
+        // Subtle shadow cast leftward onto Plane C
+        const dropGrad = ctx.createLinearGradient(cX - 24, cTop, cX, cTop);
+        dropGrad.addColorStop(0, 'rgba(6, 10, 15, 0)');
+        dropGrad.addColorStop(1, `rgba(6, 10, 15, ${(0.45 * planesReveal).toFixed(3)})`);
+        ctx.fillStyle = dropGrad;
+        ctx.fillRect(cX - 24, cTop, 24, horizonY - cTop);
       }
-      ctx.restore();
 
-      // 4. Multi-Depth Spatial Particle Nodes
-      const scaleFactor = Math.max(0.75, Math.min(1.3, fieldScale / 740));
-      ctx.save();
-      for (let i = 0; i < scene.particles.length; i++) {
-        const p = scene.particles[i];
-        const emerge = Math.max(
-          0,
-          Math.min(1, (currentFieldReveal - p.revealOrder * 0.55) / 0.45)
+      // 5. Mid Architectural Monolith Plane (Plane B) — Stepping inward toward Light Aperture
+      if (planesReveal > 0.01) {
+        const bX = Math.round(
+          rightStartX + (isMobile ? width * 0.055 : width * 0.092) + smoothPx * -5.5
         );
-        if (emerge <= 0.01) continue;
+        const bTop = Math.round(height * (isMobile ? 0.11 : 0.085));
+        const bRight = apertureX;
+        const bWidth = Math.max(18, bRight - bX);
 
-        const px = centerX + p.x * fieldScale;
-        const py = centerY + p.y * fieldScale;
-        if (px < -24 || px > width + 24 || py < -24 || py > height + 24) continue;
+        const bGrad = ctx.createLinearGradient(bX, bTop, bRight, horizonY);
+        bGrad.addColorStop(0, `rgba(15, 22, 32, ${(0.94 * planesReveal).toFixed(3)})`);
+        bGrad.addColorStop(0.72, `rgba(20, 30, 42, ${(0.94 * planesReveal).toFixed(3)})`);
+        bGrad.addColorStop(1, `rgba(27, 41, 58, ${(0.92 * planesReveal).toFixed(3)})`);
 
-        const pulse = 0.8 + 0.2 * Math.sin(simTime * 1.5 + p.phase);
-        let alpha = p.alpha * pulse * emerge;
+        ctx.fillStyle = bGrad;
+        ctx.fillRect(bX, bTop, bWidth, horizonY - bTop);
 
-        if (pointerRef.current.active && pointerNormX !== null && pointerNormY !== null) {
-          const pd = Math.hypot(p.x - pointerNormX, p.y - pointerNormY);
-          if (pd < 0.18) {
-            alpha = Math.min(0.96, alpha + (1 - pd / 0.18) * 0.3);
-          }
+        // Subtle architectural horizontal joint seam across Plane B (sculpted panel relief)
+        const seamY = Math.round(bTop + (horizonY - bTop) * 0.52);
+        ctx.strokeStyle = `rgba(196, 204, 212, ${(0.045 * planesReveal * intensity).toFixed(3)})`;
+        ctx.lineWidth = 1;
+        ctx.beginPath();
+        ctx.moveTo(bX, seamY + 0.5);
+        ctx.lineTo(bRight, seamY + 0.5);
+        ctx.stroke();
+
+        // Soft cast shadow left of Plane B
+        const bShadow = ctx.createLinearGradient(bX - 18, bTop, bX, bTop);
+        bShadow.addColorStop(0, 'rgba(6, 10, 15, 0)');
+        bShadow.addColorStop(1, `rgba(5, 8, 12, ${(0.55 * planesReveal).toFixed(3)})`);
+        ctx.fillStyle = bShadow;
+        ctx.fillRect(bX - 18, bTop, 18, horizonY - bTop);
+
+        // Grazing cyan-silver catchlight along the right edge adjacent to the aperture
+        const rightCatch = ctx.createLinearGradient(bRight, bTop, bRight, horizonY);
+        const highlightIntensity = (0.21 + lightWave * 0.14) * lightReveal * intensity;
+        rightCatch.addColorStop(0, 'rgba(114, 201, 232, 0.03)');
+        rightCatch.addColorStop(
+          0.42 + smoothPy * 0.08,
+          `rgba(114, 201, 232, ${highlightIntensity.toFixed(3)})`
+        );
+        rightCatch.addColorStop(0.86, `rgba(71, 125, 255, ${(highlightIntensity * 0.45).toFixed(3)})`);
+        rightCatch.addColorStop(1, 'rgba(114, 201, 232, 0.01)');
+        ctx.strokeStyle = rightCatch;
+        ctx.lineWidth = 1.25;
+        ctx.beginPath();
+        ctx.moveTo(bRight - 0.5, bTop + 10);
+        ctx.lineTo(bRight - 0.5, horizonY);
+        ctx.stroke();
+
+        // Crisp top & left bevel on Plane B
+        ctx.strokeStyle = `rgba(196, 204, 212, ${(0.115 * planesReveal * intensity).toFixed(3)})`;
+        ctx.lineWidth = 1;
+        ctx.beginPath();
+        ctx.moveTo(bX + 0.5, horizonY);
+        ctx.lineTo(bX + 0.5, bTop + 0.5);
+        ctx.lineTo(bRight, bTop + 0.5);
+        ctx.stroke();
+      }
+
+      // 6. Narrow Controlled Architectural Light Aperture (Recessed Vertical Slit)
+      if (lightReveal > 0.01) {
+        const slitTop = Math.round(height * (isMobile ? 0.11 : 0.095));
+        const cavityWidth = Math.max(8, frontMonolithX - apertureX);
+
+        // Horizontal spill gradient inside narrow recess + vertical soft fade at top/bottom
+        const cavityHoriz = ctx.createLinearGradient(apertureX, 0, frontMonolithX, 0);
+        const cavityPeak = (0.34 + lightWave * 0.1) * lightReveal * intensity;
+        cavityHoriz.addColorStop(0, `rgba(114, 201, 232, ${(cavityPeak * 0.82).toFixed(3)})`);
+        cavityHoriz.addColorStop(0.45, `rgba(71, 125, 255, ${(cavityPeak * 0.36).toFixed(3)})`);
+        cavityHoriz.addColorStop(1, 'rgba(11, 17, 24, 0.92)');
+
+        ctx.fillStyle = cavityHoriz;
+        ctx.fillRect(apertureX, slitTop, cavityWidth, horizonY - slitTop);
+
+        // Vertical atmospheric attenuation so aperture integrates smoothly into ceiling & plinth
+        const cavityVertMask = ctx.createLinearGradient(0, slitTop, 0, horizonY);
+        cavityVertMask.addColorStop(0, 'rgba(13, 20, 29, 0.85)');
+        cavityVertMask.addColorStop(0.18, 'rgba(13, 20, 29, 0)');
+        cavityVertMask.addColorStop(0.84, 'rgba(13, 20, 29, 0)');
+        cavityVertMask.addColorStop(1, 'rgba(10, 16, 23, 0.55)');
+        ctx.fillStyle = cavityVertMask;
+        ctx.fillRect(apertureX, slitTop, cavityWidth, horizonY - slitTop);
+
+        // Moving subtle vertical light filament inside the aperture (16s ultra-slow pass)
+        const sweepCenterY =
+          slitTop + (horizonY - slitTop) * (0.24 + lightWave * 0.46 + smoothPy * 0.06);
+        const filamentGrad = ctx.createLinearGradient(0, slitTop, 0, horizonY);
+        filamentGrad.addColorStop(0, 'rgba(114, 201, 232, 0)');
+        filamentGrad.addColorStop(
+          Math.max(0.08, Math.min(0.92, (sweepCenterY - slitTop) / Math.max(1, horizonY - slitTop))),
+          `rgba(205, 238, 250, ${(0.52 * lightReveal * intensity).toFixed(3)})`
+        );
+        filamentGrad.addColorStop(1, 'rgba(71, 125, 255, 0)');
+
+        ctx.strokeStyle = filamentGrad;
+        ctx.lineWidth = 1.5;
+        ctx.beginPath();
+        ctx.moveTo(apertureX + 1.5, slitTop + 12);
+        ctx.lineTo(apertureX + 1.5, horizonY - 4);
+        ctx.stroke();
+      }
+
+      // 7. Foreground Architectural Monolith (Plane A — Right Margin Anchor with Sculpted Tonal Mass)
+      if (planesReveal > 0.01) {
+        const aTop = Math.round(height * 0.035);
+        const aGrad = ctx.createLinearGradient(frontMonolithX, aTop, width, height);
+        aGrad.addColorStop(0, `rgba(17, 25, 36, ${(0.98 * planesReveal).toFixed(3)})`);
+        aGrad.addColorStop(0.55, `rgba(14, 21, 30, ${(0.98 * planesReveal).toFixed(3)})`);
+        aGrad.addColorStop(1, `rgba(10, 15, 22, ${(0.99 * planesReveal).toFixed(3)})`);
+
+        ctx.fillStyle = aGrad;
+        ctx.fillRect(frontMonolithX, aTop, width - frontMonolithX + 20, height - aTop + 20);
+
+        // Architectural horizontal reveal seam across Plane A aligned to Plane B/horizon proportion
+        const aSeamY = Math.round(aTop + (horizonY - aTop) * 0.38);
+        ctx.strokeStyle = `rgba(196, 204, 212, ${(0.04 * planesReveal * intensity).toFixed(3)})`;
+        ctx.lineWidth = 1;
+        ctx.beginPath();
+        ctx.moveTo(frontMonolithX, aSeamY + 0.5);
+        ctx.lineTo(width, aSeamY + 0.5);
+        ctx.stroke();
+
+        // Crisp bevel reflection along Plane A left edge facing the light aperture
+        const edgeGrad = ctx.createLinearGradient(0, aTop, 0, horizonY);
+        const edgePeak = (0.24 + lightWave * 0.1) * lightReveal * intensity;
+        edgeGrad.addColorStop(0, 'rgba(196, 204, 212, 0.06)');
+        edgeGrad.addColorStop(0.48 + smoothPy * 0.07, `rgba(114, 201, 232, ${edgePeak.toFixed(3)})`);
+        edgeGrad.addColorStop(1, 'rgba(40, 53, 66, 0.35)');
+        ctx.strokeStyle = edgeGrad;
+        ctx.lineWidth = 1.2;
+        ctx.beginPath();
+        ctx.moveTo(frontMonolithX + 0.5, height);
+        ctx.lineTo(frontMonolithX + 0.5, aTop + 0.5);
+        ctx.lineTo(width, aTop + 0.5);
+        ctx.stroke();
+      }
+
+      // 8. Intentional Architectural Drafting Datum Lines & Registration Ticks
+      if (datumReveal > 0.01) {
+        const lineAlpha = (isMobile ? 0.07 : 0.095) * datumReveal * masterIntensity;
+        const secondaryAlpha = (isMobile ? 0.04 : 0.05) * datumReveal * masterIntensity;
+
+        // Horizontal horizon architectural datum sweeping cleanly beneath hero content
+        const hSpan = width * datumReveal;
+        const horizGrad = ctx.createLinearGradient(0, horizonY, width, horizonY);
+        horizGrad.addColorStop(0, 'rgba(40, 53, 66, 0)');
+        horizGrad.addColorStop(0.22, `rgba(168, 177, 187, ${secondaryAlpha.toFixed(3)})`);
+        horizGrad.addColorStop(0.78, `rgba(114, 201, 232, ${(lineAlpha * 1.45).toFixed(3)})`);
+        horizGrad.addColorStop(1, `rgba(40, 53, 66, ${secondaryAlpha.toFixed(3)})`);
+
+        ctx.strokeStyle = horizGrad;
+        ctx.lineWidth = 1;
+        ctx.beginPath();
+        ctx.moveTo(width - hSpan, horizonY + 0.5);
+        ctx.lineTo(width, horizonY + 0.5);
+        ctx.stroke();
+
+        // Subtle secondary architectural vertical datum axis on desktop
+        if (!isMobile) {
+          const axisX = Math.round(width * 0.598 + smoothPx * -2.5);
+          const vSpan = height * datumReveal;
+          ctx.strokeStyle = `rgba(168, 177, 187, ${secondaryAlpha.toFixed(3)})`;
+          ctx.beginPath();
+          ctx.moveTo(axisX + 0.5, 0);
+          ctx.lineTo(axisX + 0.5, vSpan);
+          ctx.stroke();
+
+          // Architectural corner registration ticks at key datum intersections
+          drawCrosshair(axisX + 0.5, horizonY + 0.5, 5, lineAlpha * 1.9);
+          drawCrosshair(apertureX, horizonY + 0.5, 5, lineAlpha * 2.1);
+        } else {
+          drawCrosshair(apertureX, horizonY + 0.5, 4, lineAlpha * 1.8);
         }
-
-        const radius = p.baseRadius * scaleFactor * (p.layer === 'deep' ? 2.6 : 2.15);
-        const size = Math.max(2, Math.round(radius * 2));
-        ctx.globalAlpha = alpha;
-        ctx.drawImage(
-          sprites[p.tone],
-          Math.round(px - radius),
-          Math.round(py - radius),
-          size,
-          size
-        );
       }
-      ctx.restore();
     };
 
     const tick = (now: number) => {
@@ -624,14 +629,14 @@ export function DigitalFieldCanvas({
       data-testid="digital-field-canvas"
       data-mode={mode}
       data-stage={String(introStage)}
-      className={`pointer-events-none select-none overflow-hidden bg-[#101923] ${className}`}
+      className={`pointer-events-none select-none overflow-hidden bg-[#0D141D] ${className}`}
     >
       {canvasFailed ? (
         <div
           className="w-full h-full"
           style={{
             background:
-              'radial-gradient(circle at 65% 48%, rgba(71, 125, 255, 0.18) 0%, rgba(21, 27, 34, 0.55) 42%, rgba(11, 17, 24, 0.98) 80%)',
+              'linear-gradient(125deg, #0A1017 0%, #101923 55%, #162333 100%)',
           }}
         />
       ) : (

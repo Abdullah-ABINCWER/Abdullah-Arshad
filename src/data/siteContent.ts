@@ -1,5 +1,4 @@
 import consoleVisualImg from '../assets/images/v4_studio_console_1795799848985.jpg';
-import tacticalArenaImg from '../assets/images/v4_tactical_arena_1795799827390.jpg';
 import vfxMotionImg from '../assets/images/v4_vfx_motion_1795799827220.jpg';
 import vaultStageImg from '../assets/images/vault_stage_preview_1795804597989.jpg';
 import { MEDIA_ASSETS } from './mediaAssets';
@@ -93,8 +92,8 @@ export const HOME_CONTENT = {
           'NPC Behavior & Progression Loops',
           'AI-Assisted Systems Prototyping',
         ],
-        image: tacticalArenaImg,
-        imageAlt: '3D tactical greybox arena environment with electric blue spatial grid lines',
+        image: MEDIA_ASSETS.robloxSectionLogo,
+        imageAlt: 'Roblox emblem on electric blue background',
       },
       {
         number: '02',
@@ -129,8 +128,8 @@ export const HOME_CONTENT = {
           'Fullscreen Interactive Stage Shell',
           'Iterative AI-Assisted Debugging',
         ],
-        image: consoleVisualImg,
-        imageAlt: 'Minimalist dark developer hardware station displaying 3D wireframe geometry',
+        image: MEDIA_ASSETS.vscodeLogo,
+        imageAlt: 'Visual Studio Code emblem',
       },
       {
         number: '04',
