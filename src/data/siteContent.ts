@@ -1,6 +1,7 @@
 import consoleVisualImg from '../assets/images/v4_studio_console_1795799848985.jpg';
 import tacticalArenaImg from '../assets/images/v4_tactical_arena_1795799827390.jpg';
 import vfxMotionImg from '../assets/images/v4_vfx_motion_1795799827220.jpg';
+import vaultStageImg from '../assets/images/vault_stage_preview_1795804597989.jpg';
 import { MEDIA_ASSETS } from './mediaAssets';
 
 export const BRAND = {
@@ -44,7 +45,7 @@ export const HOME_CONTENT = {
   supportingDescription:
     'Game development, technology, innovation and creative experimentation — a space for ideas that become real experiences.',
   primaryCta: 'EXPLORE MY WORK',
-  secondaryCta: 'DISCOVER MY WORLD',
+  secondaryCta: 'ENTER THE GAME VAULT',
 
   introduction: {
     eyebrow: '01 · Core Direction',
@@ -191,8 +192,8 @@ export const HOME_CONTENT = {
         status: 'Architecture Ready · Coming Soon',
         summary:
           'Dedicated browser game showcase built to launch future HTML5/WebGL prototypes cleanly with controls documentation and fullscreen viewport mode.',
-        image: MEDIA_ASSETS.gameHostingPlaceholder,
-        imageAlt: 'Featured Game Vault slot awaiting /images/image-3.png',
+        image: vaultStageImg,
+        imageAlt: 'Architectural dark stone game stage courtyard illuminated with subtle blue and cyan rim lines',
         imageKind: 'vault' as const,
         route: '/game-vault',
         cta: 'Open The Game Vault',
@@ -261,7 +262,7 @@ export const HOME_CONTENT = {
 
 export const ABOUT_CONTENT = {
   eyebrow: '06 · About Abdullah Arshad',
-  headline: 'THE MIND BEHIND THE BUILDS.',
+  headline: 'BEHIND THE IDEAS.',
   quote:
     'I enjoy looking past the surface of technology and games — figuring out how systems work, testing what happens when rules change, and building ideas into interactive form.',
   studioVisual: consoleVisualImg,

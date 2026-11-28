@@ -45,7 +45,7 @@ export const CREATIVE_LAB_CONTENT = {
         imageAlt: 'Abstract refractive glass and electric blue geometric vector study',
         summary:
           'Layering sharp light trajectories, metallic grid structures, and high-contrast Midnight Navy surfaces for game branding and motion graphics.',
-        editableNote: 'Replaceable graphic slot in src/data/creativeLab.ts',
+        editableNote: 'Focus — Layered geometric refraction, glow restraint & Midnight Navy surfaces.',
       },
       {
         id: 'vd-branding-system',
@@ -57,7 +57,7 @@ export const CREATIVE_LAB_CONTENT = {
         imageAlt: 'Dark minimalist developer console displaying wireframe polyhedron',
         summary:
           'Structuring typographic rhythm, tabular specification plates, and dark-mode presentation layouts where whitespace and accent blue direct attention.',
-        editableNote: 'Replaceable graphic slot in src/data/creativeLab.ts',
+        editableNote: 'Focus — Grid proportion, hairline rhythm & dark-surface typography.',
       },
       {
         id: 'vd-environmental-story',
@@ -69,7 +69,7 @@ export const CREATIVE_LAB_CONTENT = {
         imageAlt: '3D tactical concrete arena framed with cyan grid lighting',
         summary:
           'Applying cinematic camera framing, directional rim lighting, and clean depth haze to game environments and promotional visuals.',
-        editableNote: 'Replaceable artwork slot in src/data/creativeLab.ts',
+        editableNote: 'Focus — Environmental camera staging, depth cues & clean spatial readability.',
       },
     ] as VisualArtworkSlot[],
   },

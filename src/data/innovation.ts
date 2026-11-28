@@ -2,8 +2,9 @@ import { MEDIA_ASSETS } from './mediaAssets';
 
 export const INNOVATION_CONTENT = {
   eyebrow: '03 · Innovation & Science',
-  title: 'INNOVATION & SCIENCE',
-  subtitle: 'Exploring the mechanics behind extraordinary ideas.',
+  title: 'CURIOSITY INTO ENGINEERING.',
+  subtitle:
+    'Exploring electromagnetism, cyclotron resonance, quantum principles, and safe low-voltage educational demonstrator design.',
   heroImage: MEDIA_ASSETS.cyclotronPhoto,
   heroImageAlt:
     'Historical laboratory photograph of researchers standing beside an electromagnetic cyclotron apparatus',
@@ -137,10 +138,10 @@ export const INNOVATION_CONTENT = {
       },
     ],
     editableObservationSlot: {
-      title: 'Editable Demonstrator Schematic Plate',
+      title: 'Low-Voltage Coil Timing Schematic',
       caption:
-        'Reserved slot in src/data/innovation.ts for demonstrator wiring schematics or lab notebook captures.',
-      src: '/images/cyclotron-schematic-slot.png',
+        'Educational demonstrator concept — illustrating alternating coil polarity and safe low-voltage switching principles.',
+      src: '',
     },
   },
 };

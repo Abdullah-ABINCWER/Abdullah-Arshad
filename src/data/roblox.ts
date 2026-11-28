@@ -17,8 +17,9 @@ export interface RobloxGalleryItem {
 
 export const ROBLOX_CONTENT = {
   eyebrow: '02 · Roblox Development',
-  title: 'ROBLOX DEVELOPMENT',
-  subtitle: 'Building worlds. Engineering gameplay. Creating experiences.',
+  title: 'WORLDS ARE BUILT. EXPERIENCES ARE ENGINEERED.',
+  subtitle:
+    'Designing tactical gameplay mechanics, movement systems, spatial arenas, and modular Lua / Luau architectures inside Roblox Studio.',
   logo: MEDIA_ASSETS.robloxLogo,
   logoAlt: 'Roblox Studio emblem',
 
@@ -76,7 +77,7 @@ export const ROBLOX_CONTENT = {
           { name: 'Assault rifle', detail: 'Primary automatic weapon module calibrated for mid-range sightlines and recoil recovery.' },
           { name: 'Handgun', detail: 'Fast-draw sidearm backup with clean close-range handling and swap responsiveness.' },
           { name: 'First-person combat', detail: 'Viewmodel alignment, fire feedback, hit registration logic, and camera responsiveness.' },
-          { name: 'Fist-based melee', detail: 'Unarmed close-quarters option integrated directly with agile movement states.' },
+          { name: 'Fist melee', detail: 'Unarmed close-quarters option integrated directly with agile movement states.' },
           { name: 'Grenade utility', detail: 'Thrown tactical utility built around bounce timing, area pressure, and cover clearing.' },
         ],
       },
@@ -84,8 +85,8 @@ export const ROBLOX_CONTENT = {
         id: 'movement',
         label: 'Movement & Mobility',
         items: [
-          { name: 'Sprinting', detail: 'Responsive sprint cadence balanced against weapon raise and engagement timing.' },
-          { name: 'Dash mechanics', detail: 'Short directional impulse to cross angles or disengage safely behind arena cover.' },
+          { name: 'Sprint', detail: 'Responsive sprint cadence balanced against weapon raise and engagement timing.' },
+          { name: 'Dash', detail: 'Short directional impulse to cross angles or disengage safely behind arena cover.' },
           { name: 'Conditional double jump', detail: 'Fist-equipped vertical double jump rewarding tactical weapon stowing for traversal.' },
         ],
       },
@@ -93,7 +94,7 @@ export const ROBLOX_CONTENT = {
         id: 'match',
         label: 'Match Loop & Structure',
         items: [
-          { name: 'Deployment system', detail: 'Structured entry pipeline moving players cleanly onto prepared Studio map spawns.' },
+          { name: 'Deployment', detail: 'Structured entry pipeline moving players cleanly onto prepared Studio map spawns.' },
           { name: 'Match timer', detail: 'Round countdown structure pacing tactical engagements and round resets.' },
           { name: 'Score system', detail: 'Session scoring loop tracking eliminations and round momentum.' },
           { name: 'Map boundaries', detail: 'Spatial boundary containment aligned cleanly with outer arena architecture.' },
@@ -103,16 +104,16 @@ export const ROBLOX_CONTENT = {
     screenshotSlots: [
       {
         id: 'fps-slot-1',
-        label: 'Slot 01 · Arena Layout & Spatial Sightlines',
-        caption: 'Tactical arena level geometry — ready to swap with direct Roblox Studio capture.',
+        label: 'Plate 01 · Arena Layout & Spatial Sightlines',
+        caption: 'Tactical arena level geometry & cover blockout for first-person sightlines.',
         src: tacticalArenaImg,
         isConceptPlate: true,
       },
       {
         id: 'fps-slot-2',
-        label: 'Slot 02 · First-Person Loadout & Match HUD',
-        caption: 'Reserved slot for in-engine Tactical FPS combat & UI capture.',
-        src: '/images/roblox-fps-hud-slot.png',
+        label: 'Plate 02 · Workspace & Match Telemetry Architecture',
+        caption: 'Modular Studio system layout coordinating spawns, round clock & HUD state.',
+        src: greyboxCourtImg,
         isConceptPlate: false,
       },
     ],
@@ -182,7 +183,7 @@ export const ROBLOX_CONTENT = {
       status: 'In Development',
       image: tacticalArenaImg,
       imageAlt: '3D tactical greybox arena environment with spatial cover blocks',
-      placeholderSlot: 'Editable capture slot in src/data/roblox.ts',
+      placeholderSlot: 'Tactical arena geometry & sightline planning study',
       summary:
         'Prepared Studio map geometry and spawn setup paired with 12 planned combat, mobility, and match-loop systems under active prototyping.',
       notes: [
@@ -199,7 +200,7 @@ export const ROBLOX_CONTENT = {
       status: 'Archived Concept',
       image: greyboxCourtImg,
       imageAlt: 'Architectural multi-tier courtyard layout reference for Steal A Fortune',
-      placeholderSlot: 'Concept layout plate — swap with Studio screenshots anytime',
+      placeholderSlot: 'Archived progression layout study across six urban zones',
       summary:
         'Six-district urban stealth-and-chase design spanning Broke Block through Elite Estate with timed base unlocks and speed progression.',
       notes: [
@@ -215,7 +216,7 @@ export const ROBLOX_CONTENT = {
       status: 'Active Pipeline',
       image: MEDIA_ASSETS.robloxLogo,
       imageAlt: 'Roblox Studio emblem',
-      placeholderSlot: 'Editable workflow plate',
+      placeholderSlot: 'Modular Roblox Studio + Rojo + VS Code development structure',
       summary:
         'Modular workspace organization connecting VS Code scripts and Rojo sync into Roblox Studio runtime testing.',
       notes: [

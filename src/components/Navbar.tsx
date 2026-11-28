@@ -1,7 +1,14 @@
 import { useEffect, useState } from 'react';
-import { AnimatePresence, motion, useReducedMotion } from 'motion/react';
-import { Menu, X } from 'lucide-react';
+import {
+  AnimatePresence,
+  motion,
+  useReducedMotion,
+  useScroll,
+  useSpring,
+} from 'motion/react';
+import { ArrowUpRight, Menu, X } from 'lucide-react';
 import { BRAND, PRIMARY_NAV } from '../data/siteContent';
+import { MOTION_TOKENS } from './MotionPrimitives';
 
 interface NavbarProps {
   currentBase: string;
@@ -9,14 +16,25 @@ interface NavbarProps {
   hiddenDuringIntro?: boolean;
 }
 
-export function Navbar({ currentBase, onNavigate, hiddenDuringIntro = false }: NavbarProps) {
+export function Navbar({
+  currentBase,
+  onNavigate,
+  hiddenDuringIntro = false,
+}: NavbarProps) {
   const [scrolled, setScrolled] = useState(false);
   const [mobileOpen, setMobileOpen] = useState(false);
   const prefersReduced = useReducedMotion();
 
+  const { scrollYProgress } = useScroll();
+  const scaleProgress = useSpring(scrollYProgress, {
+    stiffness: 240,
+    damping: 32,
+    restDelta: 0.001,
+  });
+
   useEffect(() => {
     const onScroll = () => {
-      setScrolled(window.scrollY > 32);
+      setScrolled(window.scrollY > 28);
     };
     onScroll();
     window.addEventListener('scroll', onScroll, { passive: true });
@@ -45,41 +63,41 @@ export function Navbar({ currentBase, onNavigate, hiddenDuringIntro = false }: N
     <>
       <header
         aria-hidden={hiddenDuringIntro}
-        className={`fixed top-0 inset-x-0 z-40 transition-colors duration-300 ${
+        className={`fixed top-0 inset-x-0 z-40 transition-all duration-300 ${
           hiddenDuringIntro
             ? 'opacity-0 pointer-events-none -translate-y-2'
             : 'opacity-100 translate-y-0'
         } ${
           scrolled
-            ? 'bg-[#0B1118] text-[#F0F2F4] border-b border-[#283542]'
-            : 'bg-[#101923]/95 text-[#F0F2F4] border-b border-[#283542]/75'
+            ? 'bg-[#0B1118]/92 backdrop-blur-xl border-b border-[#283542] shadow-[0_12px_36px_rgba(0,0,0,0.4)]'
+            : 'bg-[#101923]/55 backdrop-blur-md border-b border-[#283542]/40'
         }`}
       >
-        <div className="max-w-7xl mx-auto px-5 sm:px-8 h-16 flex items-center justify-between gap-6">
-          {/* Brand Wordmark */}
+        <div className="max-w-7xl mx-auto px-5 sm:px-8 h-16 flex items-center justify-between gap-8">
+          {/* Zone 1: Integrated Brand Wordmark */}
           <a
             href="#/"
             onClick={(e) => {
               e.preventDefault();
               handleNav('/');
             }}
-            className="inline-flex items-center gap-3 whitespace-nowrap shrink-0 transition-opacity hover:opacity-85"
+            className="group inline-flex items-center gap-3 whitespace-nowrap shrink-0"
           >
             <span
               aria-hidden="true"
-              className="inline-flex items-center justify-center w-8 h-8 border border-[#477DFF]/70 bg-[#151B22] text-[11px] font-mono tracking-widest text-[#72C9E8]"
+              className="inline-flex items-center justify-center w-8 h-8 border border-[#283542] bg-[#151B22]/90 text-[11px] font-mono tracking-widest text-[#72C9E8] transition-colors duration-200 group-hover:border-[#477DFF] group-hover:text-[#F0F2F4]"
             >
               {BRAND.monogram}
             </span>
-            <span className="font-display text-base sm:text-lg font-semibold tracking-tight uppercase">
+            <span className="font-display text-sm sm:text-base font-semibold tracking-[0.07em] uppercase text-[#F0F2F4] transition-colors duration-200 group-hover:text-[#72C9E8]">
               {BRAND.name}
             </span>
           </a>
 
-          {/* Primary Single-Row Navigation — 6 Destinations, No Contact Button */}
+          {/* Zone 2: Six Cohesive Destinations with Kinetic Labels & Active Rail */}
           <nav
             aria-label="Primary"
-            className="hidden lg:flex items-center gap-6 xl:gap-8 text-[12px] font-medium tracking-[0.08em] uppercase"
+            className="hidden lg:flex items-center gap-6 xl:gap-8 text-[12px] font-medium tracking-[0.11em] uppercase"
           >
             {PRIMARY_NAV.map((item) => {
               const isActive = currentBase === item.path;
@@ -92,53 +110,85 @@ export function Navbar({ currentBase, onNavigate, hiddenDuringIntro = false }: N
                     handleNav(item.path);
                   }}
                   aria-current={isActive ? 'page' : undefined}
-                  className={`relative py-2 inline-flex items-baseline gap-1.5 whitespace-nowrap shrink-0 transition-colors ${
+                  className={`group relative py-2.5 inline-flex items-baseline gap-1.5 whitespace-nowrap shrink-0 transition-colors duration-200 ${
                     isActive
                       ? 'text-[#F0F2F4]'
                       : 'text-[#A8B1BB] hover:text-[#F0F2F4]'
                   }`}
                 >
                   <span
-                    className={`font-mono text-[10px] tabular-nums ${
-                      isActive ? 'text-[#72C9E8]' : 'text-[#A8B1BB]/60'
+                    className={`font-mono text-[10px] tabular-nums transition-colors duration-200 ${
+                      isActive
+                        ? 'text-[#72C9E8]'
+                        : 'text-[#A8B1BB]/55 group-hover:text-[#477DFF]'
                     }`}
                   >
                     {item.index}
                   </span>
-                  <span>{item.label}</span>
-                  <span
-                    aria-hidden="true"
-                    className={`absolute left-0 right-0 bottom-0 h-[2px] bg-[#477DFF] transition-transform duration-200 origin-left ${
-                      isActive ? 'scale-x-100' : 'scale-x-0'
-                    }`}
-                  />
+                  <span className="relative inline-block overflow-hidden">
+                    <span className="inline-block transition-transform duration-300 ease-out group-hover:-translate-y-full">
+                      {item.label}
+                    </span>
+                    <span
+                      aria-hidden="true"
+                      className="absolute inset-0 inline-block translate-y-full text-[#72C9E8] transition-transform duration-300 ease-out group-hover:translate-y-0"
+                    >
+                      {item.label}
+                    </span>
+                  </span>
+
+                  {/* Active Shared Animated Indicator */}
+                  {isActive && (
+                    <motion.span
+                      layoutId="nav-active-indicator"
+                      transition={{
+                        type: 'spring',
+                        stiffness: 420,
+                        damping: 36,
+                      }}
+                      aria-hidden="true"
+                      className="absolute left-0 right-0 bottom-0 h-[2px] bg-[#477DFF]"
+                    />
+                  )}
                 </a>
               );
             })}
           </nav>
 
-          {/* Mobile Drawer Trigger */}
+          {/* Zone 3: Mobile Menu Button (No Contact CTA in Navbar) */}
           <button
             type="button"
             onClick={() => setMobileOpen(true)}
             aria-label="Open navigation menu"
             aria-expanded={mobileOpen}
-            className="lg:hidden inline-flex items-center justify-center w-11 h-11 border border-[#283542] bg-[#151B22] text-[#F0F2F4] hover:border-[#477DFF] transition-colors shrink-0"
+            className="lg:hidden inline-flex items-center justify-center gap-2 px-3.5 h-11 border border-[#283542] bg-[#151B22]/90 text-[#F0F2F4] hover:border-[#477DFF] transition-colors shrink-0"
           >
-            <Menu size={19} />
+            <span className="font-mono text-[11px] uppercase tracking-wider text-[#A8B1BB]">
+              Menu
+            </span>
+            <Menu size={18} />
           </button>
         </div>
+
+        {/* Scroll-Aware Hairline Reading Progress */}
+        {!prefersReduced && (
+          <motion.div
+            aria-hidden="true"
+            style={{ scaleX: scaleProgress }}
+            className="h-[1px] bg-gradient-to-r from-[#477DFF] via-[#72C9E8] to-[#477DFF]/60 origin-left"
+          />
+        )}
       </header>
 
-      {/* Mobile Fullscreen Overlay */}
+      {/* Mobile Fullscreen Navigation Overlay */}
       <AnimatePresence>
         {mobileOpen && (
           <motion.div
-            initial={prefersReduced ? { opacity: 1 } : { opacity: 0, y: -10 }}
-            animate={{ opacity: 1, y: 0 }}
-            exit={prefersReduced ? { opacity: 0 } : { opacity: 0, y: -10 }}
-            transition={{ duration: 0.28, ease: [0.16, 1, 0.3, 1] }}
-            className="fixed inset-0 z-50 bg-[#101923] text-[#F0F2F4] flex flex-col justify-between p-6 sm:p-8 lg:hidden overflow-y-auto"
+            initial={prefersReduced ? { opacity: 1 } : { opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            transition={{ duration: 0.28, ease: MOTION_TOKENS.ease }}
+            className="fixed inset-0 z-50 bg-[#0B1118]/98 backdrop-blur-xl text-[#F0F2F4] flex flex-col justify-between p-6 sm:p-8 lg:hidden overflow-y-auto"
             role="dialog"
             aria-modal="true"
             aria-label="Mobile navigation"
@@ -148,7 +198,7 @@ export function Navbar({ currentBase, onNavigate, hiddenDuringIntro = false }: N
                 <span className="inline-flex items-center justify-center w-8 h-8 border border-[#477DFF]/70 bg-[#151B22] text-[11px] font-mono text-[#72C9E8]">
                   {BRAND.monogram}
                 </span>
-                <span className="font-display text-lg font-semibold tracking-tight uppercase">
+                <span className="font-display text-base font-semibold tracking-[0.06em] uppercase">
                   {BRAND.name}
                 </span>
               </div>
@@ -166,27 +216,41 @@ export function Navbar({ currentBase, onNavigate, hiddenDuringIntro = false }: N
               {PRIMARY_NAV.map((item, idx) => {
                 const isActive = currentBase === item.path;
                 return (
-                  <motion.a
-                    key={item.path}
-                    href={`#${item.path}`}
-                    initial={prefersReduced ? false : { opacity: 0, x: -10 }}
-                    animate={{ opacity: 1, x: 0 }}
-                    transition={{ duration: 0.24, delay: idx * 0.03 }}
-                    onClick={(e) => {
-                      e.preventDefault();
-                      handleNav(item.path);
-                    }}
-                    className={`py-4 flex items-baseline justify-between border-b border-[#283542] transition-colors ${
-                      isActive ? 'text-[#72C9E8]' : 'text-[#F0F2F4] hover:text-[#477DFF]'
-                    }`}
-                  >
-                    <span className="font-display text-2xl sm:text-3xl font-semibold tracking-tight uppercase">
-                      {item.label}
-                    </span>
-                    <span className="font-mono text-xs text-[#A8B1BB] tabular-nums">
-                      {item.index}
-                    </span>
-                  </motion.a>
+                  <div key={item.path} className="overflow-hidden border-b border-[#283542]">
+                    <motion.a
+                      href={`#${item.path}`}
+                      initial={prefersReduced ? false : { y: '100%', opacity: 0 }}
+                      animate={{ y: '0%', opacity: 1 }}
+                      exit={prefersReduced ? undefined : { y: '40%', opacity: 0 }}
+                      transition={{
+                        duration: 0.36,
+                        delay: idx * 0.04,
+                        ease: MOTION_TOKENS.ease,
+                      }}
+                      onClick={(e) => {
+                        e.preventDefault();
+                        handleNav(item.path);
+                      }}
+                      className={`py-4 flex items-center justify-between transition-colors ${
+                        isActive
+                          ? 'text-[#72C9E8]'
+                          : 'text-[#F0F2F4] hover:text-[#477DFF]'
+                      }`}
+                    >
+                      <div className="flex items-baseline gap-4">
+                        <span className="font-mono text-xs text-[#477DFF] tabular-nums">
+                          {item.index}
+                        </span>
+                        <span className="font-display text-2xl sm:text-3xl font-semibold tracking-tight uppercase">
+                          {item.label}
+                        </span>
+                      </div>
+                      <ArrowUpRight
+                        size={18}
+                        className={isActive ? 'text-[#72C9E8]' : 'text-[#A8B1BB]/50'}
+                      />
+                    </motion.a>
+                  </div>
                 );
               })}
             </nav>

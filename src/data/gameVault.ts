@@ -1,6 +1,7 @@
 import { MEDIA_ASSETS } from './mediaAssets';
 import tacticalArenaImg from '../assets/images/v4_tactical_arena_1795799827390.jpg';
 import greyboxCourtImg from '../assets/images/interest_game_world_1795787623002.jpg';
+import vaultStageImg from '../assets/images/vault_stage_preview_1795804597989.jpg';
 import { filterVaultEntries } from '../utils/platformLogic';
 
 export type VaultCategory =
@@ -41,8 +42,9 @@ export const VAULT_CATEGORIES: VaultCategory[] = [
 
 export const GAME_VAULT_CONTENT = {
   eyebrow: '04 · The Game Vault',
-  title: 'THE GAME VAULT',
-  subtitle: 'Discover. Launch. Experience.',
+  title: 'YOUR NEXT EXPERIENCE STARTS HERE.',
+  subtitle:
+    'An independent game discovery and hosting platform structured for upcoming HTML5/WebGL prototypes, Roblox worlds, and design archives.',
   architectureNotes: [
     {
       index: '01',
@@ -73,15 +75,14 @@ export const VAULT_GAMES: VaultGameEntry[] = [
     category: 'Browser Playable',
     status: 'Coming Soon',
     featured: true,
-    platformNote: 'HTML5 / WebGL Browser Container (Ready for Build Upload)',
-    coverImage: MEDIA_ASSETS.gameHostingPlaceholder,
-    coverAlt: 'Featured Game Vault artwork slot awaiting /images/image-3.png',
-    placeholderNote:
-      'Awaiting cover upload at /images/image-3.png — drop image-3.png into public/images/ or update src/data/mediaAssets.ts',
+    platformNote: 'HTML5 / WebGL Browser Stage — Coming Soon',
+    coverImage: vaultStageImg,
+    coverAlt: 'Architectural 3D dark slate courtyard stage prepared for an upcoming browser game release',
+    placeholderNote: 'Coming Soon — HTML5 / WebGL playable prototype stage prepared for launch.',
     summary:
       'Primary showcase slot prepared for an original browser-playable prototype — featuring cover framing, HTML5 stage wrapper, fullscreen toggle, and update tracking.',
     description:
-      'The Game Vault is structured so original HTML5, WebGL, or interactive web builds can mount seamlessly inside the browser stage. Once an embedUrl is attached in src/data/gameVault.ts, the stage below launches live without requiring any layout changes.',
+      'The Game Vault is structured so original HTML5, WebGL, or interactive web builds launch cleanly inside the dedicated browser stage alongside keyboard controls, build logs, and fullscreen expansion.',
     controls: [
       { key: 'WASD / Arrows', action: 'Directional locomotion' },
       { key: 'Space / Shift', action: 'Jump, dash, or primary ability' },
@@ -89,14 +90,14 @@ export const VAULT_GAMES: VaultGameEntry[] = [
     ],
     screenshots: [
       {
-        label: 'Featured Vault Cover (/images/image-3.png)',
-        src: MEDIA_ASSETS.gameHostingPlaceholder,
-        note: 'Primary showcase slot ready for /images/image-3.png.',
+        label: 'Stage Concept Architecture',
+        src: vaultStageImg,
+        note: 'Atmospheric geometric level concept prepared for the upcoming browser release.',
       },
     ],
     updateLog: [
       {
-        version: 'Vault Shell v1.0',
+        version: 'Stage Architecture',
         dateLabel: 'Ready',
         note: 'Individual detail view, HTML5 stage container, fullscreen controls, and category filter pipeline online.',
       },

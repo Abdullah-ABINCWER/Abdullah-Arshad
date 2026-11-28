@@ -13,6 +13,7 @@ export type IntroStage = 1 | 2 | 3 | 4 | 5 | 'done';
 interface DigitalFieldCanvasProps {
   mode: 'intro' | 'hero';
   introStage?: IntroStage;
+  activeSection?: number;
   className?: string;
 }
 
@@ -51,9 +52,21 @@ function createNodeSprite(rgb: string, soft: boolean): HTMLCanvasElement {
   return sprite;
 }
 
+function cubicBezierPoint(
+  t: number,
+  p0: number,
+  p1: number,
+  p2: number,
+  p3: number
+): number {
+  const u = 1 - t;
+  return u * u * u * p0 + 3 * u * u * t * p1 + 3 * u * t * t * p2 + t * t * t * p3;
+}
+
 export function DigitalFieldCanvas({
   mode,
   introStage = 'done',
+  activeSection = 0,
   className = '',
 }: DigitalFieldCanvasProps) {
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
@@ -63,8 +76,10 @@ export function DigitalFieldCanvas({
 
   const modeRef = useRef(mode);
   const stageRef = useRef(introStage);
+  const sectionRef = useRef(activeSection);
   modeRef.current = mode;
   stageRef.current = introStage;
+  sectionRef.current = activeSection;
 
   const pointerRef = useRef<{
     clientX: number;
@@ -93,6 +108,10 @@ export function DigitalFieldCanvas({
     let isMobile = isMobileViewport();
     let scene = generateDigitalField({ isMobile, seed: 20261127 });
 
+    let latticeNodes = scene.particles.filter(
+      (_p, idx) => _p.layer === 'lattice' && idx % 3 === 0
+    );
+
     const sprites: Record<DigitalTone, HTMLCanvasElement> = {
       electric: createNodeSprite(TONE_RGB.electric, false),
       cyan: createNodeSprite(TONE_RGB.cyan, false),
@@ -118,8 +137,11 @@ export function DigitalFieldCanvas({
       if (nextMobile !== isMobile) {
         isMobile = nextMobile;
         scene = generateDigitalField({ isMobile, seed: 20261127 });
+        latticeNodes = scene.particles.filter(
+          (p, idx) => p.layer === 'lattice' && idx % 3 === 0
+        );
       }
-      dpr = Math.min(window.devicePixelRatio || 1, isMobile ? 1.15 : 1.25);
+      dpr = Math.min(window.devicePixelRatio || 1, isMobile ? 1.15 : 1.35);
       canvas.width = Math.floor(width * dpr);
       canvas.height = Math.floor(height * dpr);
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
@@ -137,7 +159,8 @@ export function DigitalFieldCanvas({
 
     const isSoftwareRenderer = detectSoftwareRenderer();
     let isInView = true;
-    let isTabVisible = typeof document !== 'undefined' ? document.visibilityState !== 'hidden' : true;
+    let isTabVisible =
+      typeof document !== 'undefined' ? document.visibilityState !== 'hidden' : true;
     let rafId = 0;
     let paceTimerId = 0;
 
@@ -149,7 +172,7 @@ export function DigitalFieldCanvas({
           if (isInView && isTabVisible) {
             rafId = window.requestAnimationFrame(tick);
           }
-        }, Math.max(95, Math.min(140, Math.round(renderMs * 4))));
+        }, Math.max(85, Math.min(130, Math.round(renderMs * 4))));
       } else {
         rafId = window.requestAnimationFrame(tick);
       }
@@ -161,7 +184,13 @@ export function DigitalFieldCanvas({
             (entries) => {
               const entry = entries[0];
               isInView = entry ? entry.isIntersecting : true;
-              if (isInView && isTabVisible && !prefersReduced && rafId === 0 && paceTimerId === 0) {
+              if (
+                isInView &&
+                isTabVisible &&
+                !prefersReduced &&
+                rafId === 0 &&
+                paceTimerId === 0
+              ) {
                 lastTs = performance.now();
                 rafId = window.requestAnimationFrame(tick);
               }
@@ -174,7 +203,13 @@ export function DigitalFieldCanvas({
 
     const onVisibilityChange = () => {
       isTabVisible = document.visibilityState !== 'hidden';
-      if (isTabVisible && isInView && !prefersReduced && rafId === 0 && paceTimerId === 0) {
+      if (
+        isTabVisible &&
+        isInView &&
+        !prefersReduced &&
+        rafId === 0 &&
+        paceTimerId === 0
+      ) {
         lastTs = performance.now();
         rafId = window.requestAnimationFrame(tick);
       }
@@ -205,10 +240,24 @@ export function DigitalFieldCanvas({
     window.addEventListener('pointermove', onPointerMove, { passive: true });
     window.addEventListener('pointerleave', onPointerLeave);
 
+    const scrollRef = { value: 0 };
+    const onScroll = () => {
+      scrollRef.value = Math.min(
+        1,
+        Math.max(0, window.scrollY / Math.max(400, window.innerHeight))
+      );
+    };
+    onScroll();
+    window.addEventListener('scroll', onScroll, { passive: true });
+
     const initialMode = modeRef.current;
     let currentCenterXFrac = initialMode === 'intro' ? 0.5 : width >= 1024 ? 0.68 : 0.5;
     let currentFieldReveal = stageRef.current === 1 ? 0.25 : 1;
     let currentTrailReveal = stageRef.current === 1 || stageRef.current === 2 ? 0.15 : 1;
+    let smoothParallaxX = 0;
+    let smoothParallaxY = 0;
+    let smoothScroll = 0;
+    let smoothSectionShift = 0;
     let simTime = 0;
     let lastTs = performance.now();
 
@@ -219,7 +268,7 @@ export function DigitalFieldCanvas({
       reveal: number
     ) => {
       if (!bgCtx) return;
-      const key = `${Math.round(width)}:${Math.round(height)}:${Math.round(centerX)}:${Math.round(reveal * 25)}`;
+      const key = `${Math.round(width)}:${Math.round(height)}:${Math.round(centerX)}:${Math.round(centerY)}:${Math.round(reveal * 20)}`;
       if (key === lastBgKey) return;
       lastBgKey = key;
 
@@ -229,9 +278,9 @@ export function DigitalFieldCanvas({
         fieldScale * 0.04,
         centerX,
         centerY,
-        Math.max(width, height) * 0.85
+        Math.max(width, height) * 0.92
       );
-      bgGrad.addColorStop(0, '#162434');
+      bgGrad.addColorStop(0, '#162436');
       bgGrad.addColorStop(0.45, '#101923');
       bgGrad.addColorStop(1, '#0B1118');
       bgCtx.fillStyle = bgGrad;
@@ -243,27 +292,29 @@ export function DigitalFieldCanvas({
         4,
         centerX,
         centerY,
-        fieldScale * 0.42
+        fieldScale * 0.48
       );
-      coreGlow.addColorStop(0, `rgba(71, 125, 255, ${(0.16 * reveal).toFixed(3)})`);
-      coreGlow.addColorStop(0.55, `rgba(114, 201, 232, ${(0.06 * reveal).toFixed(3)})`);
+      coreGlow.addColorStop(0, `rgba(71, 125, 255, ${(0.2 * reveal).toFixed(3)})`);
+      coreGlow.addColorStop(0.5, `rgba(114, 201, 232, ${(0.075 * reveal).toFixed(3)})`);
       coreGlow.addColorStop(1, 'rgba(16, 25, 35, 0)');
       bgCtx.fillStyle = coreGlow;
       bgCtx.fillRect(0, 0, width, height);
     };
 
-    const drawTrail = (
+    const drawTrailAndPulse = (
       trail: OrbitalTrail,
+      idx: number,
       originX: number,
       originY: number,
       span: number,
       time: number,
-      reveal: number
+      reveal: number,
+      distortionOffset: number
     ) => {
       if (reveal <= 0.02) return;
       const pts = trail.points;
-      const waveA = Math.sin(time * 0.55 + trail.phaseOffset) * 0.012 * span;
-      const waveB = Math.cos(time * 0.44 + trail.phaseOffset * 1.3) * 0.012 * span;
+      const waveA = Math.sin(time * 0.55 + trail.phaseOffset + distortionOffset) * 0.015 * span;
+      const waveB = Math.cos(time * 0.44 + trail.phaseOffset * 1.3 - distortionOffset) * 0.014 * span;
 
       const p0x = originX + pts[0][0] * span;
       const p0y = originY + pts[0][1] * span;
@@ -275,9 +326,9 @@ export function DigitalFieldCanvas({
       const p3y = originY + pts[3][1] * span + waveA * 0.6;
 
       const baseAlpha =
-        trail.kind === 'primary' ? 0.34 : trail.kind === 'harmonic' ? 0.24 : 0.16;
+        trail.kind === 'primary' ? 0.36 : trail.kind === 'harmonic' ? 0.24 : 0.16;
       const shimmer = 0.85 + 0.15 * Math.sin(time * 0.9 + trail.phaseOffset);
-      const alpha = Math.min(0.48, baseAlpha * shimmer * reveal);
+      const alpha = Math.min(0.5, baseAlpha * shimmer * reveal);
 
       const rgb = TONE_RGB[trail.tone];
       ctx.beginPath();
@@ -286,6 +337,16 @@ export function DigitalFieldCanvas({
       ctx.strokeStyle = `rgba(${rgb}, ${alpha.toFixed(3)})`;
       ctx.lineWidth = trail.weight;
       ctx.stroke();
+
+      if (!prefersReduced && (trail.kind === 'primary' || trail.kind === 'harmonic')) {
+        const u = (time * (0.14 + idx * 0.02) + trail.phaseOffset) % 1;
+        const px = cubicBezierPoint(u, p0x, p1x, p2x, p3x);
+        const py = cubicBezierPoint(u, p0y, p1y, p2y, p3y);
+        const pulseAlpha = Math.sin(u * Math.PI) * 0.85 * reveal;
+        if (pulseAlpha > 0.04) {
+          ctx.drawImage(sprites.cyan, px - 5, py - 5, 10, 10);
+        }
+      }
     };
 
     const drawFrame = (dt: number) => {
@@ -293,22 +354,41 @@ export function DigitalFieldCanvas({
 
       const activeMode = modeRef.current;
       const activeStage = stageRef.current;
+      const targetSectionShift = Math.min(4, Math.max(0, sectionRef.current)) * 0.25;
 
       const targetCenterXFrac =
         activeMode === 'intro' ? 0.5 : width >= 1024 ? 0.68 : 0.5;
       const targetFieldReveal =
-        activeStage === 1 ? 0.32 : activeStage === 2 ? 0.62 : 1.0;
+        activeStage === 1 ? 0.35 : activeStage === 2 ? 0.65 : 1.0;
       const targetTrailReveal =
-        activeStage === 1 ? 0.14 : activeStage === 2 ? 0.45 : 1.0;
+        activeStage === 1 ? 0.18 : activeStage === 2 ? 0.48 : 1.0;
 
       const lerpFactor = prefersReduced ? 1 : Math.min(1, dt * 3.4);
       currentCenterXFrac += (targetCenterXFrac - currentCenterXFrac) * lerpFactor;
-      currentFieldReveal += (targetFieldReveal - currentFieldReveal) * Math.min(1, dt * 2.4);
-      currentTrailReveal += (targetTrailReveal - currentTrailReveal) * Math.min(1, dt * 2.1);
+      currentFieldReveal += (targetFieldReveal - currentFieldReveal) * Math.min(1, dt * 2.5);
+      currentTrailReveal += (targetTrailReveal - currentTrailReveal) * Math.min(1, dt * 2.2);
+      smoothSectionShift += (targetSectionShift - smoothSectionShift) * Math.min(1, dt * 3);
 
-      const centerX = width * currentCenterXFrac;
-      const centerY = height * (activeMode === 'intro' ? 0.5 : 0.52);
-      const fieldScale = Math.min(width * 1.08, height * 1.15);
+      const rawPx = pointerRef.current.active
+        ? (pointerRef.current.clientX / width - 0.5) * 2
+        : 0;
+      const rawPy = pointerRef.current.active
+        ? (pointerRef.current.clientY / height - 0.5) * 2
+        : 0;
+      smoothParallaxX += (rawPx - smoothParallaxX) * Math.min(1, dt * 4);
+      smoothParallaxY += (rawPy - smoothParallaxY) * Math.min(1, dt * 4);
+      smoothScroll += (scrollRef.value - smoothScroll) * Math.min(1, dt * 5);
+
+      const centerX =
+        width * currentCenterXFrac +
+        smoothParallaxX * 16 -
+        smoothScroll * 20 -
+        smoothSectionShift * 18;
+      const centerY =
+        height * (activeMode === 'intro' ? 0.5 : 0.52) +
+        smoothParallaxY * 12 +
+        smoothScroll * 36;
+      const fieldScale = Math.min(width * 1.08, height * 1.16) * (1 - smoothScroll * 0.05);
       const trailSpan = Math.min(width * 1.12, height * 1.45);
 
       const pointerNormX = pointerRef.current.active
@@ -325,6 +405,7 @@ export function DigitalFieldCanvas({
           pointerX: pointerNormX,
           pointerY: pointerNormY,
           pointerActive: pointerRef.current.active,
+          refractionPhase: smoothSectionShift * 1.4 + smoothScroll * 0.9,
         });
       }
 
@@ -339,40 +420,30 @@ export function DigitalFieldCanvas({
         ctx.fillRect(0, 0, width, height);
       }
 
-      // Desktop cursor illumination field
+      // Desktop cursor atmospheric optical illumination
       if (pointerRef.current.active && !isMobile) {
-        const pGlow = ctx.createRadialGradient(
-          pointerRef.current.clientX,
-          pointerRef.current.clientY,
-          2,
-          pointerRef.current.clientX,
-          pointerRef.current.clientY,
-          170
-        );
-        pGlow.addColorStop(0, 'rgba(71, 125, 255, 0.14)');
-        pGlow.addColorStop(0.55, 'rgba(114, 201, 232, 0.05)');
-        pGlow.addColorStop(1, 'rgba(16, 25, 35, 0)');
-        ctx.fillStyle = pGlow;
-        ctx.fillRect(
-          pointerRef.current.clientX - 170,
-          pointerRef.current.clientY - 170,
-          340,
-          340
-        );
+        const px = pointerRef.current.clientX;
+        const py = pointerRef.current.clientY;
+        const cursorGlow = ctx.createRadialGradient(px, py, 2, px, py, 195);
+        cursorGlow.addColorStop(0, 'rgba(114, 201, 232, 0.13)');
+        cursorGlow.addColorStop(0.45, 'rgba(71, 125, 255, 0.055)');
+        cursorGlow.addColorStop(1, 'rgba(16, 25, 35, 0)');
+        ctx.fillStyle = cursorGlow;
+        ctx.fillRect(px - 200, py - 200, 400, 400);
       }
 
-      // 1. Subtle Geometric Coordinate Grid & Crosshairs
+      // 1. Architectural Calibration Crosshairs & Concentric Light Refraction Rings
       ctx.save();
-      ctx.lineWidth = 1;
+      ctx.lineWidth = 0.85;
+      const anchorStroke = (0.28 * currentTrailReveal).toFixed(3);
       for (let i = 0; i < scene.anchors.length; i++) {
-        const a = scene.anchors[i];
-        const ax = centerX + a.x * fieldScale;
-        const ay = centerY + a.y * fieldScale;
-        const arm = a.axisSize * fieldScale;
-        const alpha = (a.highlight ? 0.24 : 0.11) * currentTrailReveal;
-        ctx.strokeStyle = a.highlight
-          ? `rgba(114, 201, 232, ${alpha.toFixed(3)})`
-          : `rgba(168, 177, 187, ${alpha.toFixed(3)})`;
+        const anchor = scene.anchors[i];
+        const ax = centerX + anchor.x * fieldScale;
+        const ay = centerY + anchor.y * fieldScale;
+        const arm = anchor.axisSize * fieldScale * 0.45;
+        ctx.strokeStyle = anchor.highlight
+          ? `rgba(114, 201, 232, ${anchorStroke})`
+          : `rgba(40, 53, 66, ${(0.55 * currentTrailReveal).toFixed(3)})`;
         ctx.beginPath();
         ctx.moveTo(ax - arm, ay);
         ctx.lineTo(ax + arm, ay);
@@ -381,37 +452,101 @@ export function DigitalFieldCanvas({
         ctx.stroke();
       }
 
-      // Concentric technical orbital measurement rings
-      const ringRadii = [0.155, 0.255, 0.365];
-      for (let rIdx = 0; rIdx < ringRadii.length; rIdx++) {
-        const rad = ringRadii[rIdx] * fieldScale;
+      // Refractive optical ellipse shells around the core
+      const radii = [0.16, 0.255, 0.355];
+      for (let rIdx = 0; rIdx < radii.length; rIdx++) {
+        const rad = radii[rIdx] * fieldScale;
+        const tiltShift = prefersReduced
+          ? 0
+          : Math.sin(simTime * 0.16 + rIdx) * 0.035 +
+            smoothParallaxX * 0.025 +
+            smoothSectionShift * 0.08;
         ctx.beginPath();
         ctx.ellipse(
           centerX,
           centerY,
           rad * 1.15,
           rad * 0.72,
-          rIdx === 1 ? 0.22 : -0.24,
+          (rIdx === 1 ? 0.22 : -0.24) + tiltShift,
           0,
           Math.PI * 2
         );
         ctx.strokeStyle =
           rIdx === 1
-            ? `rgba(71, 125, 255, ${(0.18 * currentTrailReveal).toFixed(3)})`
-            : `rgba(40, 53, 66, ${(0.55 * currentTrailReveal).toFixed(3)})`;
+            ? `rgba(71, 125, 255, ${(0.22 * currentTrailReveal).toFixed(3)})`
+            : `rgba(40, 53, 66, ${(0.58 * currentTrailReveal).toFixed(3)})`;
         ctx.stroke();
+
+        // Thin specular refraction arc segment along outer shell
+        if (!isMobile && rIdx !== 0) {
+          const arcStart =
+            (prefersReduced ? 0.3 : simTime * 0.11 + rIdx * 1.6) + smoothScroll * 1.2;
+          ctx.beginPath();
+          ctx.ellipse(
+            centerX,
+            centerY,
+            rad * 1.15,
+            rad * 0.72,
+            (rIdx === 1 ? 0.22 : -0.24) + tiltShift,
+            arcStart,
+            arcStart + 0.65
+          );
+          ctx.strokeStyle = `rgba(114, 201, 232, ${(0.34 * currentTrailReveal).toFixed(3)})`;
+          ctx.lineWidth = 1.15;
+          ctx.stroke();
+          ctx.lineWidth = 0.85;
+        }
       }
       ctx.restore();
 
-      // 2. Flowing Digital Light Trails
+      // 2. Fine Geometric Spatial Constellation Connections (Desktop)
+      if (!isMobile && !isSoftwareRenderer && currentTrailReveal > 0.1) {
+        ctx.save();
+        ctx.lineWidth = 0.75;
+        const maxDist = 0.085;
+        const maxDistSq = maxDist * maxDist;
+        for (let i = 0; i < latticeNodes.length; i++) {
+          const a = latticeNodes[i];
+          const ax = centerX + a.x * fieldScale;
+          const ay = centerY + a.y * fieldScale;
+          for (let j = i + 1; j < latticeNodes.length; j++) {
+            const b = latticeNodes[j];
+            const dx = a.x - b.x;
+            const dy = a.y - b.y;
+            const dSq = dx * dx + dy * dy;
+            if (dSq < maxDistSq) {
+              const strength = 1 - Math.sqrt(dSq) / maxDist;
+              const lineAlpha = strength * 0.16 * currentTrailReveal;
+              ctx.strokeStyle = `rgba(114, 201, 232, ${lineAlpha.toFixed(3)})`;
+              ctx.beginPath();
+              ctx.moveTo(ax, ay);
+              ctx.lineTo(centerX + b.x * fieldScale, centerY + b.y * fieldScale);
+              ctx.stroke();
+            }
+          }
+        }
+        ctx.restore();
+      }
+
+      // 3. Flowing Digital Light Trails + Traveling Signal Pulses
       ctx.save();
       ctx.lineCap = 'round';
+      const distortionOffset = smoothScroll * 1.4 + smoothSectionShift * 1.1;
       for (let i = 0; i < scene.trails.length; i++) {
-        drawTrail(scene.trails[i], centerX, centerY, trailSpan, simTime, currentTrailReveal);
+        drawTrailAndPulse(
+          scene.trails[i],
+          i,
+          centerX,
+          centerY,
+          trailSpan,
+          simTime,
+          currentTrailReveal,
+          distortionOffset
+        );
       }
       ctx.restore();
 
-      // 3. Multi-Depth Geometric Particle Nodes
+      // 4. Multi-Depth Spatial Particle Nodes
       const scaleFactor = Math.max(0.75, Math.min(1.3, fieldScale / 740));
       ctx.save();
       for (let i = 0; i < scene.particles.length; i++) {
@@ -431,15 +566,21 @@ export function DigitalFieldCanvas({
 
         if (pointerRef.current.active && pointerNormX !== null && pointerNormY !== null) {
           const pd = Math.hypot(p.x - pointerNormX, p.y - pointerNormY);
-          if (pd < 0.17) {
-            alpha = Math.min(0.95, alpha + (1 - pd / 0.17) * 0.28);
+          if (pd < 0.18) {
+            alpha = Math.min(0.96, alpha + (1 - pd / 0.18) * 0.3);
           }
         }
 
         const radius = p.baseRadius * scaleFactor * (p.layer === 'deep' ? 2.6 : 2.15);
         const size = Math.max(2, Math.round(radius * 2));
         ctx.globalAlpha = alpha;
-        ctx.drawImage(sprites[p.tone], Math.round(px - radius), Math.round(py - radius), size, size);
+        ctx.drawImage(
+          sprites[p.tone],
+          Math.round(px - radius),
+          Math.round(py - radius),
+          size,
+          size
+        );
       }
       ctx.restore();
     };
@@ -470,6 +611,7 @@ export function DigitalFieldCanvas({
       window.removeEventListener('resize', resize);
       window.removeEventListener('pointermove', onPointerMove);
       window.removeEventListener('pointerleave', onPointerLeave);
+      window.removeEventListener('scroll', onScroll);
       document.removeEventListener('visibilitychange', onVisibilityChange);
       observer?.disconnect();
     };

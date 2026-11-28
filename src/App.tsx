@@ -2,6 +2,7 @@ import { useCallback, useState } from 'react';
 import { CinematicIntro } from './components/CinematicIntro';
 import { Navbar } from './components/Navbar';
 import { Footer } from './components/Footer';
+import { PrecisionCursor } from './components/PrecisionCursor';
 import { PageTransition } from './components/MotionPrimitives';
 import { IntroStage } from './components/DigitalFieldCanvas';
 import { useHashRoute } from './hooks/useHashRoute';
@@ -71,7 +72,8 @@ export default function App() {
   const hideNavbarForIntro = introStage !== 'done' && introStage !== 5;
 
   return (
-    <div className="min-h-screen flex flex-col bg-[#101923] text-[#F0F2F4]">
+    <div className="min-h-screen flex flex-col bg-[#101923] text-[#F0F2F4] overflow-x-clip">
+      <PrecisionCursor />
       <CinematicIntro
         stage={introStage}
         isHomeRoute={route.base === '/'}

@@ -79,7 +79,7 @@ export function buildGeometricAnchors(isMobile: boolean): GridAnchor[] {
 }
 
 export function buildHarmonicTrails(): OrbitalTrail[] {
-  // Architectural flowing coordinate trajectories sweeping around an angled geometric core
+  // Architectural coordinate trajectories sweeping around the refracting spatial core
   return [
     {
       points: [
@@ -173,14 +173,14 @@ export function generateDigitalField(config: DigitalFieldConfig): DigitalFieldSc
   const anchors = buildGeometricAnchors(config.isMobile);
   const trails = buildHarmonicTrails();
 
+  // Balanced particle density: legible, luminous, never noisy
   const orbitalCount = config.isMobile ? 420 : 960;
-  const latticeCount = config.isMobile ? 220 : 520;
-  const ambientCount = config.isMobile ? 55 : 130;
+  const latticeCount = config.isMobile ? 220 : 500;
+  const ambientCount = config.isMobile ? 55 : 120;
 
   const particles: FieldNode[] = [];
   let idCounter = 1;
 
-  // 1. Central Harmonic Orbital Torus / Constellation Field (layered in depth)
   const rings = [
     { rx: 0.14, ry: 0.09, tilt: -0.32, weight: 0.28 },
     { rx: 0.23, ry: 0.145, tilt: 0.24, weight: 0.36 },
@@ -193,7 +193,7 @@ export function generateDigitalField(config: DigitalFieldConfig): DigitalFieldSc
     const ring = rings[ringIdx];
 
     const angle = rng() * Math.PI * 2;
-    const jitter = (rng() - 0.5) * (0.025 + ringIdx * 0.015);
+    const jitter = (rng() - 0.5) * (0.024 + ringIdx * 0.014);
     const lx = Math.cos(angle) * (ring.rx + jitter);
     const ly = Math.sin(angle) * (ring.ry + jitter);
 
@@ -225,10 +225,10 @@ export function generateDigitalField(config: DigitalFieldConfig): DigitalFieldSc
       y: hy,
       vx: 0,
       vy: 0,
-      baseRadius: layer === 'orbital' ? 1.15 + rng() * 1.35 : 0.75 + rng() * 1.1,
-      alpha: layer === 'deep' ? 0.22 + rng() * 0.24 : 0.45 + rng() * 0.45,
+      baseRadius: layer === 'orbital' ? 1.1 + rng() * 1.3 : 0.75 + rng() * 1.05,
+      alpha: layer === 'deep' ? 0.22 + rng() * 0.22 : 0.44 + rng() * 0.44,
       phase: angle + rng() * 0.8,
-      driftSpeed: 0.28 + rng() * 0.44,
+      driftSpeed: 0.28 + rng() * 0.42,
       driftRadius: 0.004 + rng() * 0.008,
       layer,
       tone,
@@ -237,7 +237,6 @@ export function generateDigitalField(config: DigitalFieldConfig): DigitalFieldSc
     });
   }
 
-  // 2. Structured Spatial Lattice Nodes (aligned along angled coordinate lines)
   const cols = config.isMobile ? 14 : 22;
   const rows = config.isMobile ? 12 : 18;
   for (let i = 0; i < latticeCount; i++) {
@@ -246,7 +245,6 @@ export function generateDigitalField(config: DigitalFieldConfig): DigitalFieldSc
     const gx = (col / (cols - 1) - 0.5) * 0.84;
     const gy = (row / (rows - 1) - 0.5) * 0.64;
 
-    // Slight perspective warp so grid feels spatial rather than flat graph paper
     const radial = Math.hypot(gx, gy);
     const warp = 1 - Math.min(0.24, radial * 0.28);
     const hx = gx * warp + (rng() - 0.5) * 0.012;
@@ -272,10 +270,10 @@ export function generateDigitalField(config: DigitalFieldConfig): DigitalFieldSc
       y: hy,
       vx: 0,
       vy: 0,
-      baseRadius: 0.65 + rng() * 0.95,
-      alpha: 0.2 + rng() * 0.36,
+      baseRadius: 0.65 + rng() * 0.9,
+      alpha: 0.2 + rng() * 0.34,
       phase: rng() * Math.PI * 2,
-      driftSpeed: 0.22 + rng() * 0.35,
+      driftSpeed: 0.22 + rng() * 0.34,
       driftRadius: 0.002 + rng() * 0.0045,
       layer: 'lattice',
       tone,
@@ -284,7 +282,6 @@ export function generateDigitalField(config: DigitalFieldConfig): DigitalFieldSc
     });
   }
 
-  // 3. Ambient Depth Signals
   for (let i = 0; i < ambientCount; i++) {
     const hx = (rng() - 0.5) * 0.96;
     const hy = (rng() - 0.5) * 0.84;
@@ -300,8 +297,8 @@ export function generateDigitalField(config: DigitalFieldConfig): DigitalFieldSc
       y: hy,
       vx: 0,
       vy: 0,
-      baseRadius: 0.75 + rng() * 1.25,
-      alpha: 0.16 + rng() * 0.3,
+      baseRadius: 0.75 + rng() * 1.2,
+      alpha: 0.16 + rng() * 0.28,
       phase: rng() * Math.PI * 2,
       driftSpeed: 0.16 + rng() * 0.28,
       driftRadius: 0.014 + rng() * 0.022,
@@ -325,21 +322,23 @@ export interface StepInput {
   pointerX: number | null;
   pointerY: number | null;
   pointerActive: boolean;
+  refractionPhase?: number;
 }
 
 export function stepDigitalField(particles: FieldNode[], input: StepInput): void {
   const clampedDt = Math.min(Math.max(input.dt, 0.001), 0.05);
   const springStrength = 3.6;
   const damping = Math.exp(-5.0 * clampedDt);
-  const interactionRadius = 0.17;
+  const interactionRadius = 0.175;
   const interactionRadiusSq = interactionRadius * interactionRadius;
+  const refraction = input.refractionPhase ?? 0;
 
   for (let i = 0; i < particles.length; i++) {
     const p = particles[i];
 
-    // Smooth wave propagation & subtle phase orbit around home coordinate
+    // Wave propagation + subtle refraction phase modulation
     const waveX =
-      Math.sin(input.time * p.driftSpeed + p.phase) * p.driftRadius +
+      Math.sin(input.time * p.driftSpeed + p.phase + refraction * 0.45) * p.driftRadius +
       Math.cos(input.time * 0.38 + p.homeY * 6.5) * p.driftRadius * 0.35;
     const waveY =
       Math.cos(input.time * (p.driftSpeed * 0.86) + p.phase * 1.2) * p.driftRadius * 0.85;
@@ -357,11 +356,12 @@ export function stepDigitalField(particles: FieldNode[], input: StepInput): void
       if (distSq > 1e-6 && distSq < interactionRadiusSq) {
         const dist = Math.sqrt(distSq);
         const falloff = 1 - dist / interactionRadius;
-        const push = falloff * falloff * (p.layer === 'ambient' ? 0.34 : 0.21) * clampedDt;
+        const push = falloff * falloff * (p.layer === 'ambient' ? 0.34 : 0.22) * clampedDt;
         const nx = dx / dist;
         const ny = dy / dist;
-        p.vx += (nx - ny * 0.28) * push;
-        p.vy += (ny + nx * 0.28) * push;
+        // Slight refractive curl deflection rather than flat radial push
+        p.vx += (nx - ny * 0.34) * push;
+        p.vy += (ny + nx * 0.34) * push;
       }
     }
 

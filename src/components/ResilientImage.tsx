@@ -7,6 +7,7 @@ interface ResilientImageProps {
   fallbackTitle?: string;
   fallbackSubtitle?: string;
   variant?: 'light' | 'dark';
+  loading?: 'lazy' | 'eager';
 }
 
 export function ResilientImage({
@@ -16,6 +17,7 @@ export function ResilientImage({
   fallbackTitle,
   fallbackSubtitle,
   variant = 'dark',
+  loading = 'lazy',
 }: ResilientImageProps) {
   const [hasError, setHasError] = useState(false);
 
@@ -80,6 +82,8 @@ export function ResilientImage({
     <img
       src={src}
       alt={alt}
+      loading={loading}
+      decoding="async"
       referrerPolicy="no-referrer"
       onError={() => setHasError(true)}
       className={className}

@@ -1,10 +1,9 @@
-import { useEffect } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { AnimatePresence, motion, useReducedMotion } from 'motion/react';
-import { ArrowRight } from 'lucide-react';
-import { BRAND, INTRO_SEQUENCE } from '../data/siteContent';
-import { DigitalFieldCanvas, IntroStage } from './DigitalFieldCanvas';
+import { IntroStage } from './DigitalFieldCanvas';
 
 const EASE_OUT_EXPO: [number, number, number, number] = [0.16, 1, 0.3, 1];
+const DISPLAY_WORDS = ['ABDULLAH', 'ARSHAD'] as const;
 
 interface CinematicIntroProps {
   stage: IntroStage;
@@ -15,65 +14,150 @@ interface CinematicIntroProps {
 
 export function CinematicIntro({
   stage,
-  isHomeRoute,
   onStageChange,
   onComplete,
 }: CinematicIntroProps) {
   const prefersReduced = useReducedMotion();
 
-  useEffect(() => {
-    if (prefersReduced) {
-      if (stage !== 'done') {
-        onComplete();
-      }
-      return;
-    }
-    if (stage === 'done') return;
+  // Real browser readiness signals (no fake loading delays)
+  const [fontsReady, setFontsReady] = useState(false);
+  const [docReady, setDocReady] = useState(
+    () => typeof document !== 'undefined' && document.readyState === 'complete'
+  );
+  const [progress, setProgress] = useState(() =>
+    typeof document !== 'undefined' && document.readyState === 'complete' ? 0.5 : 0.1
+  );
+  const targetProgressRef = useRef(0.5);
 
-    const timers: number[] = [];
-    // Stage 1: Dark Initialisation -> Stage 2: Brand Formation
-    if (stage === 1) {
-      timers.push(window.setTimeout(() => onStageChange(2), 700));
-    } else if (stage === 2) {
-      // Stage 2: Brand Formation -> Stage 3: Visual Environment
-      timers.push(window.setTimeout(() => onStageChange(3), 900));
-    } else if (stage === 3) {
-      // Stage 3: Visual Environment -> Stage 4: Tagline Reveal
-      timers.push(window.setTimeout(() => onStageChange(4), 1050));
-    } else if (stage === 4) {
-      // Stage 4: Tagline Reveal -> Stage 5: Smooth Transition into Homepage
-      timers.push(window.setTimeout(() => onStageChange(5), 1850));
-    } else if (stage === 5) {
-      timers.push(window.setTimeout(() => onComplete(), 650));
+  // Measure real document & font readiness
+  useEffect(() => {
+    if (stage === 'done') return;
+    let cancelled = false;
+
+    if (typeof document !== 'undefined' && document.fonts?.ready) {
+      document.fonts.ready.then(() => {
+        if (!cancelled) setFontsReady(true);
+      });
+    } else {
+      setFontsReady(true);
+    }
+
+    const handleLoad = () => {
+      if (!cancelled) setDocReady(true);
+    };
+
+    if (typeof document !== 'undefined' && document.readyState === 'complete') {
+      setDocReady(true);
+    } else if (typeof window !== 'undefined') {
+      window.addEventListener('load', handleLoad, { once: true });
     }
 
     return () => {
-      timers.forEach((id) => window.clearTimeout(id));
+      cancelled = true;
+      if (typeof window !== 'undefined') {
+        window.removeEventListener('load', handleLoad);
+      }
     };
-  }, [stage, prefersReduced, onStageChange, onComplete]);
+  }, [stage]);
 
+  // Reset visual progress when replaying from stage 1
+  useEffect(() => {
+    if (stage === 1) {
+      setProgress(docReady && fontsReady ? 0.35 : 0.1);
+    }
+  }, [stage, docReady, fontsReady]);
+
+  // Update real readiness target
+  useEffect(() => {
+    const score = (fontsReady ? 0.5 : 0.15) + (docReady ? 0.5 : 0.15);
+    targetProgressRef.current = Math.min(1, score);
+  }, [fontsReady, docReady]);
+
+  // Smooth rAF interpolation toward actual readiness without artificial blocking
+  useEffect(() => {
+    if (stage === 'done') return;
+    let rafId = 0;
+    let lastTs = performance.now();
+
+    const tick = (now: number) => {
+      const dt = Math.min(0.05, (now - lastTs) / 1000);
+      lastTs = now;
+      setProgress((prev) => {
+        const target = targetProgressRef.current;
+        if (Math.abs(target - prev) < 0.004) return target;
+        return Math.min(1, prev + (target - prev) * Math.min(1, dt * 7.5));
+      });
+      rafId = window.requestAnimationFrame(tick);
+    };
+
+    rafId = window.requestAnimationFrame(tick);
+    return () => window.cancelAnimationFrame(rafId);
+  }, [stage]);
+
+  // Respect prefers-reduced-motion immediately
+  useEffect(() => {
+    if (prefersReduced && stage !== 'done') {
+      onComplete();
+    }
+  }, [prefersReduced, stage, onComplete]);
+
+  const isAssetReady = fontsReady && docReady;
+
+  // 5-stage sequence (~2.2s total when ready; holds gracefully in Stage 3 if still loading)
+  useEffect(() => {
+    if (prefersReduced || stage === 'done') return;
+
+    let timerId = 0;
+    if (stage === 1) {
+      // Stage 1: Initial Darkness -> Stage 2: Light Activation
+      timerId = window.setTimeout(() => onStageChange(2), 200);
+    } else if (stage === 2) {
+      // Stage 2: Light Sweep -> Stage 3: Name Reveal
+      timerId = window.setTimeout(() => onStageChange(3), 360);
+    } else if (stage === 3) {
+      // Stage 3: Name Reveal -> Stage 4: Final Flash (only advance once real assets are ready)
+      if (isAssetReady && progress >= 0.99) {
+        timerId = window.setTimeout(() => onStageChange(4), 760);
+      }
+    } else if (stage === 4) {
+      // Stage 4: Final Brightness Pulse -> Stage 5: Transition
+      timerId = window.setTimeout(() => onStageChange(5), 420);
+    } else if (stage === 5) {
+      // Stage 5: Smooth fade/scale out -> Complete
+      timerId = window.setTimeout(() => onComplete(), 480);
+    }
+
+    return () => {
+      if (timerId) window.clearTimeout(timerId);
+    };
+  }, [stage, isAssetReady, progress, prefersReduced, onStageChange, onComplete]);
+
+  const handleSkip = useCallback(() => {
+    if (stage !== 5 && stage !== 'done') {
+      onStageChange(5);
+    }
+  }, [stage, onStageChange]);
+
+  // Accessible keyboard skip (Escape / Enter / Space)
   useEffect(() => {
     if (stage === 'done') return;
     const onKeyDown = (e: KeyboardEvent) => {
       if (e.key === 'Escape' || e.key === 'Enter' || e.key === ' ') {
         e.preventDefault();
-        onStageChange(5);
+        handleSkip();
       }
     };
     window.addEventListener('keydown', onKeyDown);
     return () => window.removeEventListener('keydown', onKeyDown);
-  }, [stage, onStageChange]);
+  }, [stage, handleSkip]);
 
-  const stageLabel =
-    stage === 1
-      ? '01 · Initialisation'
-      : stage === 2
-      ? '02 · Identity'
-      : stage === 3
-      ? '03 · Field Active'
-      : stage === 4
-      ? '04 · Statement'
-      : '05 · Entering';
+  const isLightActive = stage !== 1 && stage !== 'done';
+  const isNameVisible = stage === 3 || stage === 4 || stage === 5;
+  const isFlashing = stage === 4;
+  const isExiting = stage === 5;
+  const percent = Math.round(progress * 100);
+
+  let runningIndex = 0;
 
   return (
     <AnimatePresence>
@@ -81,124 +165,194 @@ export function CinematicIntro({
         <motion.div
           role="dialog"
           aria-modal="true"
-          aria-label="Website introduction sequence"
+          aria-label="Loading Abdullah Arshad"
           initial={{ opacity: 1 }}
-          animate={{ opacity: stage === 5 ? 0 : 1 }}
+          animate={{ opacity: isExiting ? 0 : 1 }}
           exit={{ opacity: 0 }}
-          transition={{ duration: 0.65, ease: EASE_OUT_EXPO }}
-          className={`fixed inset-0 z-50 flex flex-col justify-between text-[#F0F2F4] p-6 sm:p-10 overflow-hidden ${
-            isHomeRoute ? 'bg-transparent' : 'bg-[#101923]'
+          transition={{ duration: 0.56, ease: EASE_OUT_EXPO }}
+          className={`fixed inset-0 z-50 flex items-center justify-center bg-[#101923] text-[#F0F2F4] overflow-hidden select-none px-6 ${
+            isExiting ? 'pointer-events-none' : ''
           }`}
         >
-          {!isHomeRoute && (
-            <DigitalFieldCanvas
-              mode="intro"
-              introStage={stage}
-              className="absolute inset-0 w-full h-full"
-            />
-          )}
-
+          {/* Deep charcoal & midnight navy subtle atmospheric vignette */}
           <div
             aria-hidden="true"
             className="absolute inset-0 pointer-events-none"
             style={{
               background:
-                'radial-gradient(ellipse 68% 58% at 50% 50%, rgba(16, 25, 35, 0.56) 0%, rgba(16, 25, 35, 0.28) 55%, rgba(11, 17, 24, 0.54) 100%)',
+                'radial-gradient(ellipse 72% 56% at 50% 50%, rgba(21, 27, 34, 0.88) 0%, rgba(16, 25, 35, 0.96) 58%, #0C131B 100%)',
             }}
           />
 
-          <div className="relative z-10 flex items-center justify-between gap-4">
-            <div className="flex items-center gap-3">
-              <span className="inline-flex items-center justify-center w-9 h-9 border border-[#477DFF]/55 bg-[#101923]/90 text-xs font-mono tracking-widest text-[#72C9E8]">
-                {BRAND.monogram}
-              </span>
-              <span className="font-mono text-[11px] text-[#A8B1BB] tabular-nums">
-                {stageLabel}
-              </span>
-            </div>
+          {/* Stage 2+: Restrained blue-grey ambient horizon glow */}
+          <motion.div
+            aria-hidden="true"
+            initial={{ opacity: 0, scale: 0.9 }}
+            animate={{
+              opacity: isExiting ? 0 : isLightActive ? 1 : 0,
+              scale: isLightActive ? 1 : 0.9,
+            }}
+            transition={{ duration: 0.75, ease: EASE_OUT_EXPO }}
+            className="absolute inset-0 pointer-events-none"
+            style={{
+              background:
+                'radial-gradient(ellipse 52% 24% at 50% 50%, rgba(71, 125, 255, 0.1) 0%, rgba(114, 201, 232, 0.04) 48%, rgba(16, 25, 35, 0) 78%)',
+            }}
+          />
 
-            <button
-              type="button"
-              onClick={() => onStageChange(5)}
-              className="inline-flex items-center gap-1.5 px-4 py-2 text-xs font-medium text-[#F0F2F4] bg-[#101923]/90 border border-[#283542] hover:border-[#477DFF] hover:text-[#72C9E8] transition-colors whitespace-nowrap shrink-0"
-            >
-              <span>{INTRO_SEQUENCE.skipLabel}</span>
-              <ArrowRight size={13} />
-            </button>
-          </div>
+          {/* Stage 2: Subtle horizontal light activation sweep across centre */}
+          <motion.div
+            aria-hidden="true"
+            initial={{ opacity: 0, x: '-55%' }}
+            animate={
+              isLightActive
+                ? { opacity: [0, 0.85, 0], x: ['-55%', '55%'] }
+                : { opacity: 0, x: '-55%' }
+            }
+            transition={{ duration: 0.72, ease: EASE_OUT_EXPO }}
+            className="absolute left-0 right-0 top-1/2 -translate-y-1/2 h-28 pointer-events-none"
+            style={{
+              background:
+                'linear-gradient(90deg, rgba(16,25,35,0) 0%, rgba(114,201,232,0.08) 42%, rgba(71,125,255,0.14) 50%, rgba(114,201,232,0.08) 58%, rgba(16,25,35,0) 100%)',
+              filter: 'blur(18px)',
+            }}
+          />
 
-          <div className="relative z-10 max-w-3xl mx-auto w-full text-center space-y-5 my-auto px-2">
-            <div className="overflow-hidden">
-              <motion.p
-                initial={{ y: '110%', opacity: 0, filter: 'blur(6px)' }}
-                animate={
-                  stage >= 2
-                    ? { y: '0%', opacity: 1, filter: 'blur(0px)' }
-                    : { y: '110%', opacity: 0, filter: 'blur(6px)' }
-                }
-                transition={{ duration: 0.72, ease: EASE_OUT_EXPO }}
-                className="font-display text-2xl sm:text-4xl font-semibold tracking-tight text-[#F0F2F4]"
+          {/* Razor-thin horizontal centre light line during activation */}
+          <motion.div
+            aria-hidden="true"
+            initial={{ scaleX: 0, opacity: 0 }}
+            animate={
+              stage === 2
+                ? { scaleX: 1, opacity: 0.75 }
+                : stage === 3 || stage === 4
+                ? { scaleX: 1, opacity: 0.14 }
+                : { scaleX: 0, opacity: 0 }
+            }
+            transition={{ duration: 0.55, ease: EASE_OUT_EXPO }}
+            className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 w-[min(72vw,520px)] h-px origin-center pointer-events-none"
+            style={{
+              background:
+                'linear-gradient(90deg, transparent 0%, rgba(71,125,255,0.45) 25%, rgba(114,201,232,0.85) 50%, rgba(71,125,255,0.45) 75%, transparent 100%)',
+            }}
+          />
+
+          {/* Central Focal Stack: ONLY ABDULLAH ARSHAD + Minimal Loading Indicator */}
+          <motion.div
+            animate={
+              isExiting
+                ? { opacity: 0, scale: 1.025, filter: 'blur(3px)' }
+                : { opacity: 1, scale: 1, filter: 'blur(0px)' }
+            }
+            transition={{ duration: 0.45, ease: EASE_OUT_EXPO }}
+            className="relative z-10 flex flex-col items-center text-center w-full max-w-4xl"
+          >
+            {/* Stage 3 & Stage 4: Masked letter-by-letter reveal + tracking settle + brief final flash */}
+            <div className="relative inline-flex items-center justify-center px-2 py-2">
+              <motion.h1
+                animate={{
+                  letterSpacing: isNameVisible ? '0.16em' : '0.26em',
+                  filter: isFlashing ? 'brightness(1.25)' : 'brightness(1)',
+                  textShadow: isFlashing
+                    ? '0 0 28px rgba(114, 201, 232, 0.42), 0 0 12px rgba(240, 242, 244, 0.35)'
+                    : '0 0 18px rgba(71, 125, 255, 0.12)',
+                }}
+                transition={{
+                  letterSpacing: { duration: 0.85, ease: EASE_OUT_EXPO },
+                  filter: { duration: 0.22, ease: 'easeInOut' },
+                  textShadow: { duration: 0.25, ease: 'easeInOut' },
+                }}
+                className="font-display font-semibold uppercase text-[#F0F2F4] text-[1.35rem] sm:text-4xl md:text-5xl leading-none flex flex-wrap items-center justify-center gap-x-[0.55em] gap-y-2"
               >
-                {INTRO_SEQUENCE.brandLabel}
-              </motion.p>
+                {DISPLAY_WORDS.map((word) => (
+                  <span key={word} className="inline-flex whitespace-nowrap">
+                    {word.split('').map((char) => {
+                      const idx = runningIndex++;
+                      return (
+                        <span
+                          key={`${word}-${idx}`}
+                          className="inline-block overflow-hidden py-1"
+                        >
+                          <motion.span
+                            initial={{
+                              y: '110%',
+                              opacity: 0,
+                              filter: 'blur(7px)',
+                            }}
+                            animate={
+                              isNameVisible
+                                ? {
+                                    y: '0%',
+                                    opacity: 1,
+                                    filter: 'blur(0px)',
+                                  }
+                                : {
+                                    y: '110%',
+                                    opacity: 0,
+                                    filter: 'blur(7px)',
+                                  }
+                            }
+                            transition={{
+                              duration: 0.56,
+                              delay: isNameVisible ? idx * 0.026 : 0,
+                              ease: EASE_OUT_EXPO,
+                            }}
+                            className="inline-block"
+                          >
+                            {char}
+                          </motion.span>
+                        </span>
+                      );
+                    })}
+                  </span>
+                ))}
+              </motion.h1>
+
+              {/* Stage 4: Subtle horizontal light sheen pulse across the full name */}
+              <motion.div
+                aria-hidden="true"
+                initial={{ opacity: 0, x: '-45%' }}
+                animate={
+                  isFlashing
+                    ? { opacity: [0, 0.55, 0], x: ['-45%', '115%'] }
+                    : { opacity: 0, x: '-45%' }
+                }
+                transition={{ duration: 0.4, ease: EASE_OUT_EXPO }}
+                className="absolute inset-y-0 w-24 pointer-events-none"
+                style={{
+                  background:
+                    'linear-gradient(90deg, transparent 0%, rgba(114, 201, 232, 0.24) 50%, transparent 100%)',
+                  filter: 'blur(10px)',
+                }}
+              />
             </div>
 
+            {/* Minimal Loading Indicator Underneath the Name */}
             <motion.div
-              initial={{ scaleX: 0, opacity: 0 }}
-              animate={stage >= 2 ? { scaleX: 1, opacity: 1 } : { scaleX: 0, opacity: 0 }}
-              transition={{ duration: 0.65, delay: 0.1, ease: EASE_OUT_EXPO }}
-              className="mx-auto h-[2px] w-20 bg-[#477DFF] origin-center"
-            />
-
-            <div className="space-y-5 pt-1 min-h-[168px]">
-              <div className="overflow-hidden">
-                <motion.h1
-                  initial={{ y: '110%', opacity: 0, filter: 'blur(5px)' }}
-                  animate={
-                    stage >= 4
-                      ? { y: '0%', opacity: 1, filter: 'blur(0px)' }
-                      : { y: '110%', opacity: 0, filter: 'blur(5px)' }
-                  }
-                  transition={{ duration: 0.72, ease: EASE_OUT_EXPO }}
-                  className="font-display text-3xl sm:text-5xl lg:text-6xl font-bold tracking-tight leading-[1.06] text-[#F0F2F4]"
-                >
-                  {INTRO_SEQUENCE.statement}
-                </motion.h1>
+              initial={{ opacity: 0 }}
+              animate={{ opacity: isLightActive && !isExiting ? 1 : 0 }}
+              transition={{ duration: 0.4, ease: EASE_OUT_EXPO }}
+              className="mt-7 flex flex-col items-center gap-2.5"
+            >
+              <div
+                aria-hidden="true"
+                className="w-40 sm:w-52 h-[1.5px] bg-[#283542]/75 overflow-hidden"
+              >
+                <motion.div
+                  className="h-full w-full origin-left"
+                  style={{
+                    transform: `scaleX(${progress})`,
+                    background:
+                      'linear-gradient(90deg, rgba(71, 125, 255, 0.75) 0%, rgba(114, 201, 232, 0.95) 100%)',
+                  }}
+                />
               </div>
 
-              <motion.p
-                initial={{ opacity: 0, y: 10 }}
-                animate={stage >= 4 ? { opacity: 1, y: 0 } : { opacity: 0, y: 10 }}
-                transition={{ duration: 0.65, delay: 0.16, ease: EASE_OUT_EXPO }}
-                className="text-sm sm:text-base leading-relaxed text-[#A8B1BB] max-w-xl mx-auto"
-              >
-                {INTRO_SEQUENCE.supportingLine}
-              </motion.p>
-
-              <motion.div
-                initial={{ opacity: 0, y: 10 }}
-                animate={stage >= 4 ? { opacity: 1, y: 0 } : { opacity: 0, y: 10 }}
-                transition={{ duration: 0.55, delay: 0.25, ease: EASE_OUT_EXPO }}
-                className="pt-2"
-              >
-                <button
-                  type="button"
-                  onClick={() => onStageChange(5)}
-                  className="inline-flex items-center justify-center gap-2.5 px-7 py-3 text-sm font-semibold bg-[#477DFF] text-[#F0F2F4] hover:bg-[#72C9E8] hover:text-[#101923] transition-colors whitespace-nowrap shrink-0"
-                >
-                  <span>{INTRO_SEQUENCE.enterLabel}</span>
-                  <ArrowRight size={15} />
-                </button>
-              </motion.div>
-            </div>
-          </div>
-
-          <div className="relative z-10 flex items-center justify-between text-xs text-[#A8B1BB]">
-            <span>{BRAND.tagline}</span>
-            <span className="hidden sm:inline font-mono text-[11px] text-[#A8B1BB]/80">
-              Press Enter or Skip to continue
-            </span>
-          </div>
+              <span className="font-mono text-[11px] tracking-[0.22em] text-[#A8B1BB]/75 tabular-nums">
+                {percent}%
+              </span>
+            </motion.div>
+          </motion.div>
         </motion.div>
       )}
     </AnimatePresence>
