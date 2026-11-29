@@ -33,7 +33,6 @@ export const INTRO_SEQUENCE = {
   statement: "THINK BEYOND. BUILD WHAT'S NEXT.",
   supportingLine:
     'Exploring technology, developing interactive experiences and turning ambitious ideas into reality.',
-  skipLabel: 'Skip Intro',
   enterLabel: 'Enter Platform',
 };
 

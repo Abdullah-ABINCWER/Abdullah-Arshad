@@ -1,6 +1,5 @@
 import { useEffect } from 'react';
 import { AnimatePresence, motion, useReducedMotion } from 'motion/react';
-import { ArrowRight } from 'lucide-react';
 import { BRAND, INTRO_SEQUENCE } from '../data/siteContent';
 import {
   getNextIntroStage,
@@ -89,24 +88,13 @@ export function CinematicIntro({
           />
 
           {/* Top Bar */}
-          <div className="relative z-10 flex items-center justify-between gap-4">
-            <div className="flex items-center gap-3">
-              <span className="inline-flex items-center justify-center w-9 h-9 border border-[#354452] bg-[#151B22] text-xs font-semibold tracking-wider text-[#72C9E8]">
-                {BRAND.monogram}
-              </span>
-              <span className="text-xs text-[#A8B1BB] tabular-nums">
-                {stepNum} / 05
-              </span>
-            </div>
-
-            <button
-              type="button"
-              onClick={() => onStageChange(5)}
-              className="inline-flex items-center gap-1.5 px-4 py-2 text-xs font-medium text-[#F0F2F4] bg-[#151B22] border border-[#354452] hover:border-[#477DFF] hover:text-[#72C9E8] transition-colors whitespace-nowrap shrink-0"
-            >
-              <span>{INTRO_SEQUENCE.skipLabel}</span>
-              <ArrowRight size={13} />
-            </button>
+          <div className="relative z-10 flex items-center gap-3">
+            <span className="inline-flex items-center justify-center w-9 h-9 border border-[#354452] bg-[#151B22] text-[11px] font-semibold tracking-wider text-[#72C9E8]">
+              {BRAND.monogram}
+            </span>
+            <span className="text-xs text-[#A8B1BB] tabular-nums">
+              {stepNum} / 05
+            </span>
           </div>
 
           {/* Central Identity Reveal (Zero portraits, avatars, or decorative shapes) */}
