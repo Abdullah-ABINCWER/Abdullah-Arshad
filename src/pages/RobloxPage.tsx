@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { motion } from 'motion/react';
+import { AnimatePresence, motion, useReducedMotion } from 'motion/react';
 import { ArrowLeft, ArrowRight, ZoomIn } from 'lucide-react';
 import { ROBLOX_CONTENT } from '../data/roblox';
 import { ResilientImage } from '../components/ResilientImage';
@@ -7,8 +7,14 @@ import {
   AnimatedDivider,
   ImageClipReveal,
   MaskedTextReveal,
+  MOTION_TOKENS,
   Reveal,
 } from '../components/MotionPrimitives';
+import {
+  DirectionalSwap,
+  SegmentedTabs,
+  TabOption,
+} from '../components/InteractiveUI';
 import { LightboxItem, LightboxModal } from '../components/LightboxModal';
 
 interface RobloxPageProps {
@@ -31,11 +37,35 @@ const SYSTEM_PIPELINE_TAGS: Record<string, string> = {
   'Map boundaries': 'ArenaBounds → Spatial Containment Volumes',
 };
 
+const FPS_TAB_OPTIONS: TabOption<'all' | 'combat' | 'movement' | 'match'>[] = [
+  { id: 'all', label: 'All Systems', badge: '12' },
+  { id: 'combat', label: 'Arsenal & Combat', badge: '05' },
+  { id: 'movement', label: 'Movement & Mobility', badge: '03' },
+  { id: 'match', label: 'Match Loop & Bounds', badge: '04' },
+];
+
+const PIPELINE_STAGES = [
+  { id: 0, label: 'Input Capture', desc: 'ContextActionService binds mouse, movement keys, and quick-swap intents.' },
+  { id: 1, label: 'Module Logic', desc: 'Deterministic Luau state validation guards cooldowns, stamina, and hit traces.' },
+  { id: 2, label: 'Studio Test', desc: 'Play Solo & local server sync verify responsive feel inside Arena geometry.' },
+];
+
 export function RobloxPage({ selectedSlug, onNavigate }: RobloxPageProps) {
+  const prefersReduced = useReducedMotion();
   const [activeSystemTab, setActiveSystemTab] = useState<'all' | 'combat' | 'movement' | 'match'>('all');
   const [inspectedSystemName, setInspectedSystemName] = useState<string>('Assault rifle');
+  const [activePipelineNode, setActivePipelineNode] = useState<number>(1);
   const [selectedAreaIdx, setSelectedAreaIdx] = useState(0);
-  const [lightbox, setLightbox] = useState<LightboxItem | null>(null);
+  const [areaDirection, setAreaDirection] = useState(1);
+  const [lightboxQueue, setLightboxQueue] = useState<{ items: LightboxItem[]; index: number } | null>(null);
+
+  const openLightbox = (items: LightboxItem[], index: number) => {
+    setLightboxQueue({ items, index });
+  };
+
+  const activeLightboxItem = lightboxQueue
+    ? lightboxQueue.items[lightboxQueue.index] ?? null
+    : null;
 
   if (selectedSlug) {
     const entry = ROBLOX_CONTENT.gallery.find((item) => item.slug === selectedSlug);
@@ -59,20 +89,20 @@ export function RobloxPage({ selectedSlug, onNavigate }: RobloxPageProps) {
 
     return (
       <div className="bg-[#151B22] text-[#F0F2F4]">
-        <section className="bg-[#101923] pt-28 pb-14 border-b border-[#283542]">
+        <section className="bg-[#101923] pt-28 pb-14 border-b border-[#354452]">
           <div className="max-w-6xl mx-auto px-5 sm:px-8 space-y-6">
             <button
               type="button"
               onClick={() => onNavigate('/roblox')}
-              className="group inline-flex items-center gap-2 text-xs font-mono text-[#72C9E8] hover:text-[#F0F2F4] transition-colors"
+              className="group inline-flex items-center gap-2 text-xs font-medium text-[#72C9E8] hover:text-[#F0F2F4] transition-colors"
             >
               <ArrowLeft size={14} className="transition-transform group-hover:-translate-x-1" />
               <span>Back to 02 · Roblox Development</span>
             </button>
 
             <div className="space-y-3">
-              <div className="flex flex-wrap items-center gap-3 font-mono text-xs text-[#72C9E8]">
-                <span>{entry.index}</span>
+              <div className="flex flex-wrap items-center gap-3 text-xs text-[#72C9E8]">
+                <span className="tabular-nums">{entry.index}</span>
                 <span aria-hidden="true">·</span>
                 <span>{entry.category}</span>
                 <span aria-hidden="true">·</span>
@@ -93,17 +123,20 @@ export function RobloxPage({ selectedSlug, onNavigate }: RobloxPageProps) {
             <div className="lg:col-span-7">
               <button
                 type="button"
-                data-cursor="interactive"
-                data-cursor-label="Inspect"
                 onClick={() =>
-                  setLightbox({
-                    title: entry.title,
-                    caption: entry.placeholderSlot,
-                    src: entry.image ?? '',
-                    alt: entry.imageAlt,
-                  })
+                  openLightbox(
+                    [
+                      {
+                        title: entry.title,
+                        caption: entry.placeholderSlot,
+                        src: entry.image ?? '',
+                        alt: entry.imageAlt,
+                      },
+                    ],
+                    0
+                  )
                 }
-                className="w-full text-left group relative block border border-[#283542] hover:border-[#477DFF] bg-[#0B1118] overflow-hidden transition-colors"
+                className="interactive-press w-full text-left group relative block border border-[#354452] hover:border-[#477DFF] bg-[#0B1118] overflow-hidden transition-colors"
               >
                 <ImageClipReveal>
                   <div className="aspect-[16/10] w-full overflow-hidden">
@@ -117,7 +150,7 @@ export function RobloxPage({ selectedSlug, onNavigate }: RobloxPageProps) {
                     />
                   </div>
                 </ImageClipReveal>
-                <span className="absolute bottom-3 right-3 inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-mono bg-[#101923]/95 border border-[#283542] text-[#F0F2F4]">
+                <span className="absolute bottom-3 right-3 inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium bg-[#101923]/95 border border-[#354452] text-[#F0F2F4]">
                   <ZoomIn size={13} />
                   <span>Inspect</span>
                 </span>
@@ -125,10 +158,10 @@ export function RobloxPage({ selectedSlug, onNavigate }: RobloxPageProps) {
             </div>
 
             <div className="lg:col-span-5 space-y-6 pt-2">
-              <p className="font-mono text-xs uppercase tracking-wider text-[#72C9E8]">
+              <p className="text-xs font-semibold uppercase tracking-wider text-[#72C9E8]">
                 Development Notes
               </p>
-              <ul className="space-y-4 divide-y divide-[#283542] border-y border-[#283542] py-4">
+              <ul className="space-y-4 divide-y divide-[#354452] border-y border-[#354452] py-4">
                 {entry.notes.map((note, idx) => (
                   <li key={idx} className="pt-3 first:pt-0 text-sm leading-relaxed text-[#A8B1BB]">
                     {note}
@@ -139,7 +172,10 @@ export function RobloxPage({ selectedSlug, onNavigate }: RobloxPageProps) {
           </div>
         </section>
 
-        <LightboxModal item={lightbox} onClose={() => setLightbox(null)} />
+        <LightboxModal
+          item={activeLightboxItem}
+          onClose={() => setLightboxQueue(null)}
+        />
       </div>
     );
   }
@@ -162,15 +198,15 @@ export function RobloxPage({ selectedSlug, onNavigate }: RobloxPageProps) {
   return (
     <div className="bg-[#151B22] text-[#F0F2F4]">
       {/* ==================================================================== */}
-      {/* HERO — DEVELOPMENT HEADQUARTERS                                      */}
+      {/* HERO — ROBLOX DEVELOPMENT                                            */}
       {/* ==================================================================== */}
-      <section className="bg-[#101923] pt-28 pb-18 sm:pb-24 border-b border-[#283542]">
+      <section className="bg-[#101923] pt-28 pb-18 sm:pb-24 border-b border-[#354452]">
         <div className="max-w-7xl mx-auto px-5 sm:px-8 grid grid-cols-1 lg:grid-cols-12 gap-10 items-center">
           <div className="lg:col-span-8 space-y-5">
-            <p className="font-mono text-xs tracking-wider uppercase text-[#72C9E8]">
+            <p className="text-xs font-semibold tracking-wider uppercase text-[#72C9E8]">
               {ROBLOX_CONTENT.eyebrow}
             </p>
-            <h1 className="font-display text-4xl sm:text-6xl font-bold leading-[1.03] tracking-tight">
+            <h1 className="font-display text-4xl sm:text-6xl font-bold leading-[1.04] tracking-tight">
               <MaskedTextReveal
                 lines={[
                   { text: 'WORLDS ARE BUILT.' },
@@ -182,7 +218,7 @@ export function RobloxPage({ selectedSlug, onNavigate }: RobloxPageProps) {
               {ROBLOX_CONTENT.subtitle}
             </p>
 
-            <div className="pt-4 flex flex-wrap gap-x-8 gap-y-2 border-t border-[#283542] font-mono text-xs text-[#A8B1BB] tabular-nums">
+            <div className="pt-4 flex flex-wrap gap-x-6 gap-y-2 border-t border-[#354452] text-xs text-[#A8B1BB] tabular-nums">
               <span>12 Planned FPS Systems</span>
               <span aria-hidden="true">·</span>
               <span>6 Archived Progression Districts</span>
@@ -192,7 +228,7 @@ export function RobloxPage({ selectedSlug, onNavigate }: RobloxPageProps) {
           </div>
 
           <div className="lg:col-span-4 flex lg:justify-end">
-            <Reveal className="p-6 sm:p-8 bg-[#0B1118] border border-[#283542] inline-flex flex-col items-center gap-4">
+            <Reveal className="p-6 sm:p-8 bg-[#0B1118] border border-[#354452] inline-flex flex-col items-center gap-4">
               <div className="w-32 h-32 sm:w-40 sm:h-40 rounded-[22%] overflow-hidden shadow-[0_14px_34px_rgba(0,0,0,0.45)]">
                 <ResilientImage
                   src={ROBLOX_CONTENT.logo}
@@ -202,7 +238,7 @@ export function RobloxPage({ selectedSlug, onNavigate }: RobloxPageProps) {
                   className="w-full h-full object-contain scale-[1.01]"
                 />
               </div>
-              <span className="font-mono text-[11px] text-[#72C9E8]">
+              <span className="text-xs font-medium text-[#72C9E8]">
                 Official Studio Identity
               </span>
             </Reveal>
@@ -211,13 +247,13 @@ export function RobloxPage({ selectedSlug, onNavigate }: RobloxPageProps) {
       </section>
 
       {/* ==================================================================== */}
-      {/* SECTION A — CORE ROBLOX DISCIPLINES (HAIRLINE SPLIT COLUMNS)         */}
+      {/* SECTION A — CORE ROBLOX DISCIPLINES                                  */}
       {/* ==================================================================== */}
-      <section className="py-18 sm:py-22 border-b border-[#283542] bg-[#151B22]">
+      <section className="py-18 sm:py-22 border-b border-[#354452] bg-[#151B22]">
         <div className="max-w-7xl mx-auto px-5 sm:px-8 space-y-12">
           <Reveal className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-end">
             <div className="lg:col-span-6 space-y-2">
-              <p className="font-mono text-xs tracking-wider uppercase text-[#72C9E8]">
+              <p className="text-xs font-semibold tracking-wider uppercase text-[#72C9E8]">
                 {ROBLOX_CONTENT.interestsSection.eyebrow}
               </p>
               <h2 className="font-display text-3xl sm:text-5xl font-bold tracking-tight">
@@ -231,18 +267,18 @@ export function RobloxPage({ selectedSlug, onNavigate }: RobloxPageProps) {
 
           <AnimatedDivider accentWidth="w-24" />
 
-          <div className="border-y border-[#283542] grid grid-cols-1 md:grid-cols-3 divide-y md:divide-y-0 md:divide-x divide-[#283542]">
+          <div className="border-y border-[#354452] grid grid-cols-1 md:grid-cols-3 divide-y md:divide-y-0 md:divide-x divide-[#354452]">
             {ROBLOX_CONTENT.interestsSection.groups.map((group, idx) => (
               <Reveal
                 key={group.index}
-                delay={idx * 0.06}
+                delay={idx * 0.05}
                 className="py-7 md:px-7 first:md:pl-0 last:md:pr-0 space-y-4"
               >
-                <div className="flex items-center justify-between font-mono text-xs text-[#72C9E8]">
+                <div className="flex items-center justify-between text-xs font-semibold text-[#72C9E8]">
                   <span>{group.label}</span>
                   <span className="tabular-nums text-[#477DFF]">{group.index}</span>
                 </div>
-                <ul className="divide-y divide-[#283542]/75">
+                <ul className="divide-y divide-[#354452]/75">
                   {group.items.map((item) => (
                     <li key={item} className="py-2.5 text-sm sm:text-base text-[#F0F2F4]">
                       {item}
@@ -256,13 +292,13 @@ export function RobloxPage({ selectedSlug, onNavigate }: RobloxPageProps) {
       </section>
 
       {/* ==================================================================== */}
-      {/* SECTION B — FEATURED: TACTICAL FPS BLUEPRINT WORKBENCH               */}
+      {/* SECTION B — TACTICAL FPS ARCHITECTURE (UNIFIED WORKBENCH, NO SIDEBAR)*/}
       {/* ==================================================================== */}
-      <section className="bg-[#101923] py-20 sm:py-24 border-b border-[#283542]">
+      <section className="bg-[#101923] py-20 sm:py-24 border-b border-[#354452]">
         <div className="max-w-7xl mx-auto px-5 sm:px-8 space-y-12">
           <Reveal className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
             <div className="lg:col-span-7 space-y-3">
-              <div className="flex flex-wrap items-center gap-3 font-mono text-xs">
+              <div className="flex flex-wrap items-center gap-3 text-xs font-medium">
                 <span className="text-[#72C9E8] uppercase tracking-wider">
                   {ROBLOX_CONTENT.tacticalFps.eyebrow}
                 </span>
@@ -276,7 +312,7 @@ export function RobloxPage({ selectedSlug, onNavigate }: RobloxPageProps) {
 
             <div className="lg:col-span-5 space-y-3 text-sm leading-relaxed text-[#A8B1BB]">
               <p>{ROBLOX_CONTENT.tacticalFps.summary}</p>
-              <p className="font-mono text-xs text-[#72C9E8] border-t border-[#283542] pt-3">
+              <p className="text-xs font-medium text-[#72C9E8] border-t border-[#354452] pt-3">
                 {ROBLOX_CONTENT.tacticalFps.ownershipNote}
               </p>
             </div>
@@ -285,49 +321,88 @@ export function RobloxPage({ selectedSlug, onNavigate }: RobloxPageProps) {
           <AnimatedDivider accentWidth="w-28" />
 
           {/* Category Filter Bar */}
-          <div className="flex flex-wrap items-center gap-2">
-            {[
-              { id: 'all', label: 'All 12 Systems' },
-              { id: 'combat', label: 'Arsenal & Combat (5)' },
-              { id: 'movement', label: 'Movement & Mobility (3)' },
-              { id: 'match', label: 'Match Loop & Bounds (4)' },
-            ].map((tab) => {
-              const active = activeSystemTab === tab.id;
-              return (
-                <button
-                  key={tab.id}
-                  type="button"
-                  onClick={() =>
-                    setActiveSystemTab(tab.id as 'all' | 'combat' | 'movement' | 'match')
-                  }
-                  className={`relative px-4 py-2 text-xs font-semibold border transition-colors whitespace-nowrap shrink-0 ${
-                    active
-                      ? 'text-[#F0F2F4] border-[#477DFF]'
-                      : 'bg-[#151B22] text-[#A8B1BB] border-[#283542] hover:text-[#F0F2F4] hover:border-[#72C9E8]'
-                  }`}
-                >
-                  {active && (
-                    <motion.span
-                      layoutId="fps-tab-active"
-                      transition={{ type: 'spring', stiffness: 400, damping: 34 }}
-                      aria-hidden="true"
-                      className="absolute inset-0 bg-[#477DFF]"
-                    />
-                  )}
-                  <span className="relative z-10">{tab.label}</span>
-                </button>
-              );
-            })}
+          <SegmentedTabs
+            options={FPS_TAB_OPTIONS}
+            value={activeSystemTab}
+            onChange={(next) => setActiveSystemTab(next)}
+            layoutId="fps-tab-active"
+            ariaLabel="Filter Tactical FPS systems"
+          />
+
+          {/* Full-Width Selected System Inspector Bar with Smooth Swap */}
+          <div className="bg-[#151B22] border border-[#354452] p-6 sm:p-8 grid grid-cols-1 lg:grid-cols-12 gap-6 items-center">
+            <div className="lg:col-span-6">
+              <DirectionalSwap itemKey={inspectedSystem.name} direction={1} className="space-y-2">
+                <div className="flex flex-wrap items-center gap-2 text-xs font-medium text-[#72C9E8]">
+                  <span>{inspectedSystem.groupLabel}</span>
+                  <span aria-hidden="true" className="text-[#354452]">·</span>
+                  <span className="text-[#A8B1BB]">In Development</span>
+                </div>
+                <h3 className="font-display text-2xl sm:text-3xl font-bold text-[#F0F2F4]">
+                  {inspectedSystem.name}
+                </h3>
+                <p className="text-sm leading-relaxed text-[#A8B1BB]">
+                  {inspectedSystem.detail}
+                </p>
+              </DirectionalSwap>
+            </div>
+
+            <div className="lg:col-span-6 bg-[#0B1118] border border-[#354452] p-5 space-y-3">
+              <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-[#A8B1BB]">
+                <span className="uppercase tracking-wider">Luau Subsystem Flow</span>
+                <span className="text-[#72C9E8] font-medium">
+                  {SYSTEM_PIPELINE_TAGS[inspectedSystem.name] ?? 'SharedModule → Client / Server'}
+                </span>
+              </div>
+              <div className="grid grid-cols-3 gap-2 pt-2 border-t border-[#354452] text-center text-xs font-medium">
+                {PIPELINE_STAGES.map((stage) => {
+                  const isActiveNode = activePipelineNode === stage.id;
+                  return (
+                    <button
+                      key={stage.id}
+                      type="button"
+                      onClick={() => setActivePipelineNode(stage.id)}
+                      className={`interactive-press relative py-2 px-2 border transition-colors ${
+                        isActiveNode
+                          ? 'border-[#477DFF] text-[#72C9E8]'
+                          : 'border-[#354452] bg-[#101923] text-[#A8B1BB] hover:text-[#F0F2F4]'
+                      }`}
+                    >
+                      {isActiveNode && (
+                        <motion.span
+                          layoutId="fps-pipeline-node"
+                          transition={prefersReduced ? { duration: 0.01 } : MOTION_TOKENS.spring.stiff}
+                          aria-hidden="true"
+                          className="absolute inset-0 bg-[#202B36]"
+                        />
+                      )}
+                      <span className="relative z-10">{stage.label}</span>
+                    </button>
+                  );
+                })}
+              </div>
+              <p className="text-xs text-[#A8B1BB] leading-relaxed">
+                {PIPELINE_STAGES[activePipelineNode]?.desc}
+              </p>
+            </div>
           </div>
 
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
-            <div className="lg:col-span-7 space-y-8">
+          {/* Balanced Systems Ledger with Animated Filter Transitions */}
+          <AnimatePresence mode="wait">
+            <motion.div
+              key={activeSystemTab}
+              initial={prefersReduced ? false : { opacity: 0, y: 6 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={prefersReduced ? undefined : { opacity: 0, y: -4 }}
+              transition={{ duration: MOTION_TOKENS.duration.ui, ease: MOTION_TOKENS.ease }}
+              className="space-y-8"
+            >
               {filteredGroups.map((group) => (
                 <div key={group.id} className="space-y-3">
-                  <h3 className="font-mono text-xs uppercase tracking-wider text-[#72C9E8]">
+                  <h3 className="text-xs font-semibold uppercase tracking-wider text-[#72C9E8]">
                     {group.label}
                   </h3>
-                  <div className="divide-y divide-[#283542] border-y border-[#283542]">
+                  <div className="grid grid-cols-1 md:grid-cols-2 border-t border-l border-[#354452]">
                     {group.items.map((sys, idx) => {
                       const isInspected = inspectedSystem.name === sys.name;
                       return (
@@ -335,114 +410,81 @@ export function RobloxPage({ selectedSlug, onNavigate }: RobloxPageProps) {
                           key={sys.name}
                           type="button"
                           onClick={() => setInspectedSystemName(sys.name)}
-                          className={`w-full text-left py-4 px-3 grid grid-cols-1 sm:grid-cols-12 gap-2 sm:gap-4 items-baseline transition-colors ${
+                          className={`interactive-press relative text-left p-5 border-r border-b border-[#354452] transition-colors space-y-1.5 ${
                             isInspected
-                              ? 'bg-[#151B22] text-[#F0F2F4]'
-                              : 'hover:bg-[#151B22]/60 text-[#A8B1BB]'
+                              ? 'bg-[#202B36] text-[#F0F2F4]'
+                              : 'bg-[#101923] hover:bg-[#151B22] text-[#A8B1BB]'
                           }`}
                         >
-                          <span className="sm:col-span-1 font-mono text-xs text-[#477DFF] tabular-nums">
-                            {String(idx + 1).padStart(2, '0')}
-                          </span>
-                          <span
-                            className={`sm:col-span-5 font-display text-lg font-semibold ${
-                              isInspected ? 'text-[#72C9E8]' : 'text-[#F0F2F4]'
-                            }`}
-                          >
-                            {sys.name}
-                          </span>
-                          <span className="sm:col-span-6 text-xs sm:text-sm text-[#A8B1BB] truncate">
+                          <div className="flex items-center justify-between gap-3">
+                            <span
+                              className={`font-display text-lg font-semibold transition-colors ${
+                                isInspected ? 'text-[#72C9E8]' : 'text-[#F0F2F4]'
+                              }`}
+                            >
+                              {sys.name}
+                            </span>
+                            <span className="text-xs font-semibold text-[#477DFF] tabular-nums">
+                              {String(idx + 1).padStart(2, '0')}
+                            </span>
+                          </div>
+                          <p className="text-xs sm:text-sm text-[#A8B1BB] leading-relaxed">
                             {sys.detail}
-                          </span>
+                          </p>
                         </button>
                       );
                     })}
                   </div>
                 </div>
               ))}
-            </div>
+            </motion.div>
+          </AnimatePresence>
 
-            <div className="lg:col-span-5 lg:sticky lg:top-24 bg-[#151B22] border border-[#283542] p-6 sm:p-7 space-y-5">
-              <div className="flex items-center justify-between font-mono text-[11px] text-[#72C9E8] pb-3 border-b border-[#283542]">
-                <span>System Architecture Inspector</span>
-                <span>In Development</span>
-              </div>
-
-              <div className="space-y-2">
-                <p className="font-mono text-xs text-[#477DFF]">{inspectedSystem.groupLabel}</p>
-                <h3 className="font-display text-2xl sm:text-3xl font-bold text-[#F0F2F4]">
-                  {inspectedSystem.name}
-                </h3>
-                <p className="text-sm leading-relaxed text-[#A8B1BB]">
-                  {inspectedSystem.detail}
-                </p>
-              </div>
-
-              <div className="bg-[#0B1118] border border-[#283542] p-4 space-y-3">
-                <p className="font-mono text-[10px] uppercase tracking-wider text-[#A8B1BB]">
-                  Luau Subsystem Flow
-                </p>
-                <p className="font-mono text-xs text-[#72C9E8]">
-                  {SYSTEM_PIPELINE_TAGS[inspectedSystem.name] ?? 'SharedModule → Client / Server Loop'}
-                </p>
-                <div className="grid grid-cols-3 gap-2 pt-2 border-t border-[#283542] text-center font-mono text-[10px]">
-                  <div className="py-2 px-1.5 border border-[#283542] bg-[#101923] text-[#F0F2F4]">
-                    Input Capture
-                  </div>
-                  <div className="py-2 px-1.5 border border-[#477DFF]/60 bg-[#101923] text-[#72C9E8]">
-                    Module Logic
-                  </div>
-                  <div className="py-2 px-1.5 border border-[#283542] bg-[#101923] text-[#A8B1BB]">
-                    Studio Test
-                  </div>
-                </div>
-              </div>
-
-              <p className="text-xs text-[#A8B1BB] leading-relaxed">
-                Select any system from the list to inspect its planned role inside the Roblox Studio build.
-              </p>
-            </div>
-          </div>
-
+          {/* Studio Screenshot Plates */}
           <div className="grid grid-cols-1 md:grid-cols-2 gap-8 pt-4">
-            {ROBLOX_CONTENT.tacticalFps.screenshotSlots.map((slot) => (
-              <div key={slot.id} className="group space-y-3">
-                <button
-                  type="button"
-                  data-cursor="interactive"
-                  data-cursor-label="Inspect"
-                  onClick={() =>
-                    setLightbox({
-                      title: slot.label,
-                      caption: slot.caption,
-                      src: slot.src,
-                      alt: slot.caption,
-                    })
-                  }
-                  className="w-full text-left block aspect-[16/9] border border-[#283542] group-hover:border-[#477DFF] bg-[#0B1118] overflow-hidden transition-colors"
-                >
-                  <ImageClipReveal>
-                    <div className="aspect-[16/9] w-full overflow-hidden">
-                      <ResilientImage
-                        src={slot.src}
-                        alt={slot.caption}
-                        fallbackTitle={slot.label}
-                        fallbackSubtitle={slot.caption}
-                        variant="dark"
-                        className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-[1.03]"
-                      />
+            {ROBLOX_CONTENT.tacticalFps.screenshotSlots.map((slot, idx) => {
+              const plateItems: LightboxItem[] = ROBLOX_CONTENT.tacticalFps.screenshotSlots.map(
+                (s) => ({
+                  title: s.label,
+                  caption: s.caption,
+                  src: s.src,
+                  alt: s.caption,
+                })
+              );
+              return (
+                <div key={slot.id} className="group space-y-3">
+                  <button
+                    type="button"
+                    onClick={() => openLightbox(plateItems, idx)}
+                    className="interactive-press w-full text-left block relative aspect-[16/9] border border-[#354452] group-hover:border-[#477DFF] bg-[#0B1118] overflow-hidden transition-colors"
+                  >
+                    <ImageClipReveal>
+                      <div className="aspect-[16/9] w-full overflow-hidden">
+                        <ResilientImage
+                          src={slot.src}
+                          alt={slot.caption}
+                          fallbackTitle={slot.label}
+                          fallbackSubtitle={slot.caption}
+                          variant="dark"
+                          className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-[1.02]"
+                        />
+                      </div>
+                    </ImageClipReveal>
+                    <span className="absolute bottom-3 right-3 inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium bg-[#101923]/95 border border-[#354452] text-[#F0F2F4] group-hover:border-[#477DFF] transition-colors">
+                      <ZoomIn size={13} />
+                      <span>Inspect</span>
+                    </span>
+                  </button>
+                  <div className="flex items-center justify-between gap-4 border-b border-[#354452] pb-3">
+                    <div className="space-y-0.5">
+                      <p className="text-xs font-semibold text-[#72C9E8]">{slot.label}</p>
+                      <p className="text-xs text-[#A8B1BB]">{slot.caption}</p>
                     </div>
-                  </ImageClipReveal>
-                </button>
-                <div className="flex items-center justify-between gap-4 border-b border-[#283542] pb-3">
-                  <div className="space-y-0.5">
-                    <p className="font-mono text-xs text-[#72C9E8]">{slot.label}</p>
-                    <p className="text-xs text-[#A8B1BB]">{slot.caption}</p>
+                    <ZoomIn size={14} className="text-[#477DFF] shrink-0" />
                   </div>
-                  <ZoomIn size={14} className="text-[#477DFF] shrink-0" />
                 </div>
-              </div>
-            ))}
+              );
+            })}
           </div>
         </div>
       </section>
@@ -454,7 +496,7 @@ export function RobloxPage({ selectedSlug, onNavigate }: RobloxPageProps) {
         <div className="max-w-7xl mx-auto px-5 sm:px-8 space-y-12">
           <Reveal className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
             <div className="lg:col-span-7 space-y-3">
-              <div className="flex flex-wrap items-center gap-3 font-mono text-xs">
+              <div className="flex flex-wrap items-center gap-3 text-xs font-medium">
                 <span className="text-[#2563EB] uppercase tracking-wider">
                   {ROBLOX_CONTENT.stealAFortune.eyebrow}
                 </span>
@@ -475,11 +517,10 @@ export function RobloxPage({ selectedSlug, onNavigate }: RobloxPageProps) {
 
           <AnimatedDivider accentWidth="w-24" tone="light" />
 
-          {/* 4-Step Loop Strip */}
           <div className="border-y border-[#CFD7E2] grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 divide-y sm:divide-y-0 sm:divide-x divide-[#CFD7E2]">
             {ROBLOX_CONTENT.stealAFortune.loopSteps.map((loop) => (
               <div key={loop.step} className="py-6 sm:px-6 first:sm:pl-0 last:sm:pr-0 space-y-2">
-                <p className="font-mono text-xs text-[#2563EB] tabular-nums">
+                <p className="text-xs font-semibold text-[#2563EB] tabular-nums">
                   Loop {loop.step}
                 </p>
                 <h3 className="font-display text-xl font-bold text-[#101923]">
@@ -490,18 +531,17 @@ export function RobloxPage({ selectedSlug, onNavigate }: RobloxPageProps) {
             ))}
           </div>
 
-          {/* Interactive Six-District Progression Explorer */}
           <div className="bg-white border border-[#CFD7E2] p-6 sm:p-8 space-y-6">
             <div className="flex flex-wrap items-center justify-between gap-4 border-b border-[#CFD7E2] pb-4">
               <div>
-                <p className="font-mono text-xs uppercase tracking-wider text-[#2563EB]">
+                <p className="text-xs font-semibold uppercase tracking-wider text-[#2563EB]">
                   Zone Escalation Ladder
                 </p>
                 <h3 className="font-display text-2xl sm:text-3xl font-bold text-[#101923]">
                   Six Progression Areas
                 </h3>
               </div>
-              <span className="font-mono text-xs text-[#455261] tabular-nums">
+              <span className="text-xs font-medium text-[#455261] tabular-nums">
                 Zone {activeArea.tier} / 06
               </span>
             </div>
@@ -513,8 +553,11 @@ export function RobloxPage({ selectedSlug, onNavigate }: RobloxPageProps) {
                   <button
                     key={area.tier}
                     type="button"
-                    onClick={() => setSelectedAreaIdx(idx)}
-                    className={`relative p-3.5 text-left border transition-colors ${
+                    onClick={() => {
+                      setAreaDirection(idx >= selectedAreaIdx ? 1 : -1);
+                      setSelectedAreaIdx(idx);
+                    }}
+                    className={`interactive-press relative p-3.5 text-left border transition-colors ${
                       selected
                         ? 'border-[#2563EB] text-white'
                         : 'bg-[#EEF1F5] text-[#455261] border-[#CFD7E2] hover:border-[#2563EB] hover:text-[#101923]'
@@ -523,13 +566,15 @@ export function RobloxPage({ selectedSlug, onNavigate }: RobloxPageProps) {
                     {selected && (
                       <motion.span
                         layoutId="saf-zone-active"
-                        transition={{ type: 'spring', stiffness: 380, damping: 32 }}
+                        transition={
+                          prefersReduced ? { duration: 0.01 } : MOTION_TOKENS.spring.stiff
+                        }
                         aria-hidden="true"
                         className="absolute inset-0 bg-[#101923]"
                       />
                     )}
                     <span
-                      className={`relative z-10 block font-mono text-[10px] tabular-nums ${
+                      className={`relative z-10 block text-[11px] font-semibold tabular-nums ${
                         selected ? 'text-[#72C9E8]' : 'text-[#2563EB]'
                       }`}
                     >
@@ -543,17 +588,19 @@ export function RobloxPage({ selectedSlug, onNavigate }: RobloxPageProps) {
               })}
             </div>
 
-            <div className="pt-2 flex flex-col sm:flex-row sm:items-baseline justify-between gap-4">
-              <div className="space-y-1">
-                <p className="font-display text-2xl font-bold text-[#101923]">
-                  {activeArea.tier} — {activeArea.name}
+            <DirectionalSwap itemKey={activeArea.tier} direction={areaDirection}>
+              <div className="pt-2 flex flex-col sm:flex-row sm:items-baseline justify-between gap-4">
+                <div className="space-y-1">
+                  <p className="font-display text-2xl font-bold text-[#101923]">
+                    {activeArea.tier} — {activeArea.name}
+                  </p>
+                  <p className="text-sm text-[#455261]">{activeArea.note}</p>
+                </div>
+                <p className="text-xs font-medium text-[#2563EB] shrink-0">
+                  Includes money crates, timers & base progression
                 </p>
-                <p className="text-sm text-[#455261]">{activeArea.note}</p>
               </div>
-              <p className="font-mono text-[11px] text-[#2563EB] shrink-0">
-                Includes money crates, timers & base progression
-              </p>
-            </div>
+            </DirectionalSwap>
           </div>
         </div>
       </section>
@@ -561,11 +608,11 @@ export function RobloxPage({ selectedSlug, onNavigate }: RobloxPageProps) {
       {/* ==================================================================== */}
       {/* SECTION D — WORKFLOW PIPELINE                                        */}
       {/* ==================================================================== */}
-      <section className="bg-[#101923] py-18 sm:py-22 border-b border-[#283542]">
+      <section className="bg-[#101923] py-18 sm:py-22 border-b border-[#354452]">
         <div className="max-w-7xl mx-auto px-5 sm:px-8 space-y-12">
           <Reveal className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-end">
             <div className="lg:col-span-6 space-y-2">
-              <p className="font-mono text-xs tracking-wider uppercase text-[#72C9E8]">
+              <p className="text-xs font-semibold tracking-wider uppercase text-[#72C9E8]">
                 {ROBLOX_CONTENT.workflow.eyebrow}
               </p>
               <h2 className="font-display text-3xl sm:text-5xl font-bold tracking-tight">
@@ -579,15 +626,15 @@ export function RobloxPage({ selectedSlug, onNavigate }: RobloxPageProps) {
 
           <AnimatedDivider accentWidth="w-24" />
 
-          <div className="border-y border-[#283542] grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 divide-y md:divide-y-0 md:divide-x divide-[#283542]">
+          <div className="border-y border-[#354452] grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 divide-y md:divide-y-0 md:divide-x divide-[#354452]">
             {ROBLOX_CONTENT.workflow.stages.map((stage, idx) => (
               <Reveal
                 key={stage.step}
                 delay={idx * 0.05}
                 className="py-7 md:px-6 first:md:pl-0 last:md:pr-0 space-y-3"
               >
-                <div className="flex items-center justify-between font-mono text-xs text-[#72C9E8]">
-                  <span>{stage.step}</span>
+                <div className="flex items-center justify-between text-xs font-medium text-[#72C9E8]">
+                  <span className="tabular-nums">{stage.step}</span>
                   <span className="text-[#A8B1BB]">{stage.role}</span>
                 </div>
                 <h3 className="font-display text-2xl font-bold text-[#F0F2F4]">
@@ -605,9 +652,9 @@ export function RobloxPage({ selectedSlug, onNavigate }: RobloxPageProps) {
       {/* ==================================================================== */}
       <section className="bg-[#151B22] py-18 sm:py-22">
         <div className="max-w-7xl mx-auto px-5 sm:px-8 space-y-12">
-          <Reveal className="border-b border-[#283542] pb-6 flex flex-col sm:flex-row sm:items-end justify-between gap-4">
+          <Reveal className="border-b border-[#354452] pb-6 flex flex-col sm:flex-row sm:items-end justify-between gap-4">
             <div className="space-y-2">
-              <p className="font-mono text-xs tracking-wider uppercase text-[#72C9E8]">
+              <p className="text-xs font-semibold tracking-wider uppercase text-[#72C9E8]">
                 Section E · Project Index
               </p>
               <h2 className="font-display text-3xl sm:text-4xl font-bold tracking-tight">
@@ -627,84 +674,117 @@ export function RobloxPage({ selectedSlug, onNavigate }: RobloxPageProps) {
             </button>
           </Reveal>
 
-          <div className="divide-y divide-[#283542] border-b border-[#283542]">
-            {ROBLOX_CONTENT.gallery.map((item) => (
-              <article
-                key={item.slug}
-                className="py-10 grid grid-cols-1 lg:grid-cols-12 gap-8 items-center group"
-              >
-                <div className="lg:col-span-5">
-                  <div
-                    onClick={() => onNavigate(`/roblox/${item.slug}`)}
-                    data-cursor="interactive"
-                    data-cursor-label="Inspect"
-                    className="aspect-[16/10] border border-[#283542] group-hover:border-[#477DFF] bg-[#0B1118] overflow-hidden cursor-pointer transition-colors"
-                  >
-                    <ImageClipReveal>
-                      <div className="aspect-[16/10] w-full overflow-hidden">
-                        <ResilientImage
-                          src={item.image ?? ''}
-                          alt={item.imageAlt}
-                          fallbackTitle={item.title}
-                          fallbackSubtitle={item.placeholderSlot}
-                          variant="dark"
-                          className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-[1.03]"
-                        />
-                      </div>
-                    </ImageClipReveal>
-                  </div>
-                </div>
-
-                <div className="lg:col-span-7 space-y-4">
-                  <div className="flex flex-wrap items-center gap-3 font-mono text-xs text-[#A8B1BB]">
-                    <span className="text-[#477DFF]">{item.index}</span>
-                    <span aria-hidden="true">·</span>
-                    <span>{item.category}</span>
-                    <span aria-hidden="true">·</span>
-                    <span className="text-[#72C9E8]">{item.status}</span>
-                  </div>
-                  <h3 className="font-display text-3xl font-bold text-[#F0F2F4]">
-                    {item.title}
-                  </h3>
-                  <p className="text-sm sm:text-base leading-relaxed text-[#A8B1BB]">
-                    {item.summary}
-                  </p>
-                  <div className="pt-2 flex flex-wrap items-center gap-5">
+          <div className="divide-y divide-[#354452] border-b border-[#354452]">
+            {ROBLOX_CONTENT.gallery.map((item, idx) => {
+              const galleryItems: LightboxItem[] = ROBLOX_CONTENT.gallery.map((g) => ({
+                title: g.title,
+                caption: g.placeholderSlot,
+                src: g.image ?? '',
+                alt: g.imageAlt,
+              }));
+              return (
+                <article
+                  key={item.slug}
+                  className="py-10 grid grid-cols-1 lg:grid-cols-12 gap-8 items-center group"
+                >
+                  <div className="lg:col-span-5">
                     <button
                       type="button"
                       onClick={() => onNavigate(`/roblox/${item.slug}`)}
-                      className="group/btn inline-flex items-center gap-2 text-sm font-semibold text-[#477DFF] hover:text-[#72C9E8]"
+                      className="interactive-press block w-full text-left aspect-[16/10] border border-[#354452] group-hover:border-[#477DFF] bg-[#0B1118] overflow-hidden transition-colors"
                     >
-                      <span className="link-underline">Open Project Notes</span>
-                      <ArrowRight
-                        size={15}
-                        className="transition-transform duration-200 group-hover/btn:translate-x-1"
-                      />
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() =>
-                        setLightbox({
-                          title: item.title,
-                          caption: item.placeholderSlot,
-                          src: item.image ?? '',
-                          alt: item.imageAlt,
-                        })
-                      }
-                      className="inline-flex items-center gap-1.5 text-xs font-mono text-[#A8B1BB] hover:text-[#F0F2F4]"
-                    >
-                      <ZoomIn size={13} />
-                      <span>Preview Frame</span>
+                      <ImageClipReveal>
+                        <div className="aspect-[16/10] w-full overflow-hidden">
+                          <ResilientImage
+                            src={item.image ?? ''}
+                            alt={item.imageAlt}
+                            fallbackTitle={item.title}
+                            fallbackSubtitle={item.placeholderSlot}
+                            variant="dark"
+                            className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-[1.02]"
+                          />
+                        </div>
+                      </ImageClipReveal>
                     </button>
                   </div>
-                </div>
-              </article>
-            ))}
+
+                  <div className="lg:col-span-7 space-y-4">
+                    <div className="flex flex-wrap items-center gap-3 text-xs font-medium text-[#A8B1BB]">
+                      <span className="text-[#477DFF] tabular-nums">{item.index}</span>
+                      <span aria-hidden="true">·</span>
+                      <span>{item.category}</span>
+                      <span aria-hidden="true">·</span>
+                      <span className="text-[#72C9E8]">{item.status}</span>
+                    </div>
+                    <h3 className="font-display text-3xl font-bold text-[#F0F2F4]">
+                      {item.title}
+                    </h3>
+                    <p className="text-sm sm:text-base leading-relaxed text-[#A8B1BB]">
+                      {item.summary}
+                    </p>
+                    <div className="pt-2 flex flex-wrap items-center gap-5">
+                      <button
+                        type="button"
+                        onClick={() => onNavigate(`/roblox/${item.slug}`)}
+                        className="interactive-press group/btn inline-flex items-center gap-2 text-sm font-semibold text-[#477DFF] hover:text-[#72C9E8]"
+                      >
+                        <span className="link-underline">Open Project Notes</span>
+                        <ArrowRight
+                          size={15}
+                          className="transition-transform duration-200 group-hover/btn:translate-x-1"
+                        />
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => openLightbox(galleryItems, idx)}
+                        className="interactive-press inline-flex items-center gap-1.5 text-xs font-medium text-[#A8B1BB] hover:text-[#F0F2F4]"
+                      >
+                        <ZoomIn size={13} />
+                        <span>Preview Frame</span>
+                      </button>
+                    </div>
+                  </div>
+                </article>
+              );
+            })}
           </div>
         </div>
       </section>
 
-      <LightboxModal item={lightbox} onClose={() => setLightbox(null)} />
+      <LightboxModal
+        item={activeLightboxItem}
+        onClose={() => setLightboxQueue(null)}
+        positionLabel={
+          lightboxQueue && lightboxQueue.items.length > 1
+            ? `${String(lightboxQueue.index + 1).padStart(2, '0')} / ${String(
+                lightboxQueue.items.length
+              ).padStart(2, '0')}`
+            : undefined
+        }
+        onPrev={
+          lightboxQueue && lightboxQueue.items.length > 1
+            ? () =>
+                setLightboxQueue((prev) =>
+                  prev
+                    ? {
+                        ...prev,
+                        index: (prev.index - 1 + prev.items.length) % prev.items.length,
+                      }
+                    : null
+                )
+            : undefined
+        }
+        onNext={
+          lightboxQueue && lightboxQueue.items.length > 1
+            ? () =>
+                setLightboxQueue((prev) =>
+                  prev
+                    ? { ...prev, index: (prev.index + 1) % prev.items.length }
+                    : null
+                )
+            : undefined
+        }
+      />
     </div>
   );
 }

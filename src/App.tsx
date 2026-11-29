@@ -2,9 +2,8 @@ import { useCallback, useState } from 'react';
 import { CinematicIntro } from './components/CinematicIntro';
 import { Navbar } from './components/Navbar';
 import { Footer } from './components/Footer';
-import { PrecisionCursor } from './components/PrecisionCursor';
 import { PageTransition } from './components/MotionPrimitives';
-import { IntroStage } from './components/DigitalFieldCanvas';
+import { IntroStage, resolveInitialIntroStage } from './utils/introLifecycle';
 import { useHashRoute } from './hooks/useHashRoute';
 import { HomePage } from './pages/HomePage';
 import { RobloxPage } from './pages/RobloxPage';
@@ -14,18 +13,15 @@ import { CreativeLabPage } from './pages/CreativeLabPage';
 import { AboutPage } from './pages/AboutPage';
 import { ContactPage } from './pages/ContactPage';
 
-const INTRO_STORAGE_KEY = 'abdullah_arshad_intro_v4_completed';
-
 function getInitialIntroStage(): IntroStage {
   if (typeof window === 'undefined') return 'done';
-  if (window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) return 'done';
-  try {
-    const params = new URLSearchParams(window.location.search);
-    if (params.get('autostart') === '1') return 'done';
-    return window.sessionStorage.getItem(INTRO_STORAGE_KEY) === '1' ? 'done' : 1;
-  } catch {
-    return 1;
-  }
+  const reducedMotion = Boolean(
+    window.matchMedia?.('(prefers-reduced-motion: reduce)').matches
+  );
+  return resolveInitialIntroStage({
+    search: window.location.search,
+    reducedMotion,
+  });
 }
 
 export default function App() {
@@ -33,21 +29,8 @@ export default function App() {
   const [introStage, setIntroStage] = useState<IntroStage>(getInitialIntroStage);
 
   const handleIntroComplete = useCallback(() => {
-    try {
-      window.sessionStorage.setItem(INTRO_STORAGE_KEY, '1');
-    } catch {
-      // Ignore storage errors in restricted environments
-    }
     setIntroStage('done');
   }, []);
-
-  const handleReplayIntro = () => {
-    window.scrollTo({ top: 0, behavior: 'auto' });
-    if (route.base !== '/') {
-      navigate('/');
-    }
-    setIntroStage(1);
-  };
 
   const renderPage = () => {
     switch (route.base) {
@@ -73,10 +56,8 @@ export default function App() {
 
   return (
     <div className="min-h-screen flex flex-col bg-[#101923] text-[#F0F2F4] overflow-x-clip">
-      <PrecisionCursor />
       <CinematicIntro
         stage={introStage}
-        isHomeRoute={route.base === '/'}
         onStageChange={setIntroStage}
         onComplete={handleIntroComplete}
       />
@@ -90,7 +71,7 @@ export default function App() {
         <PageTransition routeKey={route.full}>{renderPage()}</PageTransition>
       </main>
 
-      <Footer onNavigate={navigate} onReplayIntro={handleReplayIntro} />
+      <Footer onNavigate={navigate} />
     </div>
   );
 }

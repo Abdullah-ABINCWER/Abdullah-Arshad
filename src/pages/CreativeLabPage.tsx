@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useMemo, useState } from 'react';
 import { AnimatePresence, motion, useReducedMotion } from 'motion/react';
 import { ChevronDown, ZoomIn } from 'lucide-react';
 import { CREATIVE_LAB_CONTENT } from '../data/creativeLab';
@@ -11,6 +11,7 @@ import {
   ParallaxLayer,
   Reveal,
 } from '../components/MotionPrimitives';
+import { ExpandablePanel, SegmentedTabs, TabOption } from '../components/InteractiveUI';
 import {
   HarmonicPhaseMatrix,
   VectorWaveCanvas,
@@ -18,19 +19,60 @@ import {
 } from '../components/InteractiveExperiments';
 import { LightboxItem, LightboxModal } from '../components/LightboxModal';
 
+type LabFilter = 'All' | 'Visual Effects' | 'Digital Branding' | 'Typography';
+
+const LAB_FILTER_OPTIONS: TabOption<LabFilter>[] = [
+  { id: 'All', label: 'All Studies' },
+  { id: 'Visual Effects', label: 'Visual Effects' },
+  { id: 'Digital Branding', label: 'Digital Branding' },
+  { id: 'Typography', label: 'Typography & Spatial' },
+];
+
 export function CreativeLabPage() {
   const prefersReduced = useReducedMotion();
+  const [selectedFilter, setSelectedFilter] = useState<LabFilter>('All');
   const [expandedStudyId, setExpandedStudyId] = useState<string | null>(
     CREATIVE_LAB_CONTENT.visualDesign.items[0].id
   );
-  const [lightbox, setLightbox] = useState<LightboxItem | null>(null);
+  const [lightboxIndex, setLightboxIndex] = useState<number | null>(null);
+
+  const visibleStudies = useMemo(() => {
+    const items = CREATIVE_LAB_CONTENT.visualDesign.items;
+    if (selectedFilter === 'All') return items;
+    return items.filter((item) => item.discipline.includes(selectedFilter));
+  }, [selectedFilter]);
+
+  const filterTabs = useMemo<TabOption<LabFilter>[]>(
+    () =>
+      LAB_FILTER_OPTIONS.map((opt) => ({
+        ...opt,
+        badge: String(
+          opt.id === 'All'
+            ? CREATIVE_LAB_CONTENT.visualDesign.items.length
+            : CREATIVE_LAB_CONTENT.visualDesign.items.filter((item) =>
+                item.discipline.includes(opt.id)
+              ).length
+        ),
+      })),
+    []
+  );
+
+  const activeLightboxItem: LightboxItem | null =
+    lightboxIndex !== null && visibleStudies[lightboxIndex]
+      ? {
+          title: visibleStudies[lightboxIndex].title,
+          caption: visibleStudies[lightboxIndex].editableNote,
+          src: visibleStudies[lightboxIndex].image,
+          alt: visibleStudies[lightboxIndex].imageAlt,
+        }
+      : null;
 
   return (
     <div className="bg-[#151B22] text-[#F0F2F4]">
       {/* ==================================================================== */}
       {/* HERO                                                                 */}
       {/* ==================================================================== */}
-      <section className="bg-[#101923] pt-28 pb-18 sm:pb-22 border-b border-[#283542]">
+      <section className="bg-[#101923] pt-28 pb-18 sm:pb-22 border-b border-[#354452]">
         <div className="max-w-7xl mx-auto px-5 sm:px-8 space-y-8">
           <div className="space-y-4 max-w-3xl">
             <p className="font-mono text-xs tracking-wider uppercase text-[#72C9E8]">
@@ -44,10 +86,10 @@ export function CreativeLabPage() {
             </p>
           </div>
 
-          <div className="pt-4 border-t border-[#283542] flex flex-wrap gap-x-5 gap-y-2 text-xs font-mono text-[#72C9E8]">
+          <div className="pt-4 border-t border-[#354452] flex flex-wrap gap-x-5 gap-y-2 text-xs font-mono text-[#72C9E8]">
             {CREATIVE_LAB_CONTENT.disciplines.map((item, idx) => (
               <span key={item} className="inline-flex items-center gap-5">
-                {idx > 0 && <span className="text-[#283542]" aria-hidden="true">/</span>}
+                {idx > 0 && <span className="text-[#354452]" aria-hidden="true">/</span>}
                 <span>{item}</span>
               </span>
             ))}
@@ -58,8 +100,8 @@ export function CreativeLabPage() {
       {/* ==================================================================== */}
       {/* 01 — ASYMMETRIC EXPERIMENTAL GALLERY                                */}
       {/* ==================================================================== */}
-      <section className="py-18 sm:py-24 border-b border-[#283542]">
-        <div className="max-w-7xl mx-auto px-5 sm:px-8 space-y-12">
+      <section className="py-18 sm:py-24 border-b border-[#354452]">
+        <div className="max-w-7xl mx-auto px-5 sm:px-8 space-y-10">
           <Reveal className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-end">
             <div className="lg:col-span-6 space-y-2">
               <p className="font-mono text-xs tracking-wider uppercase text-[#72C9E8]">
@@ -74,127 +116,137 @@ export function CreativeLabPage() {
             </p>
           </Reveal>
 
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+            <SegmentedTabs
+              options={filterTabs}
+              value={selectedFilter}
+              onChange={(next) => {
+                setSelectedFilter(next);
+                setLightboxIndex(null);
+              }}
+              layoutId="creative-lab-filter"
+              ariaLabel="Filter visual design studies"
+            />
+            <span className="font-mono text-xs text-[#A8B1BB] tabular-nums">
+              {visibleStudies.length} {visibleStudies.length === 1 ? 'Study' : 'Studies'}
+            </span>
+          </div>
+
           <AnimatedDivider accentWidth="w-28" />
 
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-start">
-            {CREATIVE_LAB_CONTENT.visualDesign.items.map((item, idx) => {
-              const isLead = idx === 0;
-              const isStaggered = idx > 0 && idx % 2 === 0;
-              const isExpanded = expandedStudyId === item.id;
-              return (
-                <div
-                  key={item.id}
-                  className={
-                    isLead
-                      ? 'lg:col-span-12'
-                      : `lg:col-span-6 ${isStaggered ? 'lg:mt-16' : ''}`
-                  }
-                >
-                  <ParallaxLayer offset={isLead ? 10 : idx % 2 === 1 ? 14 : 6}>
-                    <article
-                      className={`group ${
-                        isLead
-                          ? 'grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-center pb-10 border-b border-[#283542]'
-                          : 'flex flex-col border-b border-[#283542] pb-8'
-                      }`}
-                    >
-                      <div className={isLead ? 'lg:col-span-7' : ''}>
-                        <button
-                          type="button"
-                          data-cursor="interactive"
-                          data-cursor-label="Inspect"
-                          onClick={() =>
-                            setLightbox({
-                              title: item.title,
-                              caption: item.editableNote,
-                              src: item.image,
-                              alt: item.imageAlt,
-                            })
-                          }
-                          className="w-full text-left block relative bg-[#0B1118] border border-[#283542] group-hover:border-[#477DFF] overflow-hidden transition-colors"
-                        >
-                          <ImageClipReveal delay={idx * 0.06}>
-                            <div
-                              className={`${
-                                isLead ? 'aspect-[16/10]' : 'aspect-[4/3]'
-                              } w-full overflow-hidden`}
-                            >
-                              <ResilientImage
-                                src={item.image}
-                                alt={item.imageAlt}
-                                fallbackTitle={item.title}
-                                fallbackSubtitle={item.editableNote}
-                                variant="dark"
-                                className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-[1.03]"
-                              />
-                            </div>
-                          </ImageClipReveal>
-                          <span className="absolute bottom-3 right-3 inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-mono bg-[#101923]/95 border border-[#283542] text-[#F0F2F4] group-hover:border-[#477DFF] transition-colors">
-                            <ZoomIn size={13} />
-                            <span>Inspect</span>
-                          </span>
-                        </button>
-                      </div>
-
-                      <div
-                        className={`${
-                          isLead ? 'lg:col-span-5' : 'pt-6'
-                        } space-y-4`}
+          <motion.div
+            layout={!prefersReduced}
+            className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-start"
+          >
+            <AnimatePresence mode="popLayout">
+              {visibleStudies.map((item, idx) => {
+                const isLead = idx === 0;
+                const isExpanded = expandedStudyId === item.id;
+                return (
+                  <motion.div
+                    key={item.id}
+                    layout={!prefersReduced}
+                    initial={prefersReduced ? false : { opacity: 0, y: 10 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    exit={prefersReduced ? undefined : { opacity: 0, y: -6 }}
+                    transition={{
+                      duration: MOTION_TOKENS.duration.ui,
+                      ease: MOTION_TOKENS.ease,
+                    }}
+                    className={isLead ? 'lg:col-span-12' : 'lg:col-span-6'}
+                  >
+                    <ParallaxLayer offset={isLead ? 10 : idx % 2 === 1 ? 10 : 6}>
+                      <article
+                        className={`group ${
+                          isLead
+                            ? 'grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-center pb-10 border-b border-[#354452]'
+                            : 'flex flex-col border-b border-[#354452] pb-8'
+                        }`}
                       >
-                        <div className="flex flex-wrap items-center gap-2.5 font-mono text-xs text-[#A8B1BB]">
-                          <span className="text-[#477DFF]">{item.index}</span>
-                          <span aria-hidden="true">·</span>
-                          <span>{item.discipline}</span>
-                          <span aria-hidden="true">·</span>
-                          <span className="text-[#72C9E8]">{item.status}</span>
+                        <div className={isLead ? 'lg:col-span-7' : ''}>
+                          <button
+                            type="button"
+                            onClick={() => setLightboxIndex(idx)}
+                            className="interactive-press w-full text-left block relative bg-[#0B1118] border border-[#354452] group-hover:border-[#477DFF] overflow-hidden transition-colors"
+                          >
+                            <ImageClipReveal delay={idx * 0.05}>
+                              <div
+                                className={`${
+                                  isLead ? 'aspect-[16/10]' : 'aspect-[4/3]'
+                                } w-full overflow-hidden`}
+                              >
+                                <ResilientImage
+                                  src={item.image}
+                                  alt={item.imageAlt}
+                                  fallbackTitle={item.title}
+                                  fallbackSubtitle={item.editableNote}
+                                  variant="dark"
+                                  className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-[1.03]"
+                                />
+                              </div>
+                            </ImageClipReveal>
+                            <span className="absolute bottom-3 right-3 inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-mono bg-[#101923]/95 border border-[#354452] text-[#F0F2F4] group-hover:border-[#477DFF] transition-colors">
+                              <ZoomIn size={13} />
+                              <span>Inspect</span>
+                            </span>
+                          </button>
                         </div>
-                        <h3 className="font-display text-2xl sm:text-3xl font-bold text-[#F0F2F4]">
-                          {item.title}
-                        </h3>
-                        <p className="text-sm sm:text-base leading-relaxed text-[#A8B1BB]">
-                          {item.summary}
-                        </p>
 
-                        <button
-                          type="button"
-                          aria-expanded={isExpanded}
-                          onClick={() =>
-                            setExpandedStudyId((prev) => (prev === item.id ? null : item.id))
-                          }
-                          className="inline-flex items-center gap-1.5 text-xs font-mono text-[#72C9E8] hover:text-[#F0F2F4] transition-colors pt-1"
+                        <div
+                          className={`${
+                            isLead ? 'lg:col-span-5' : 'pt-6'
+                          } space-y-4`}
                         >
-                          <span>{isExpanded ? 'Hide Slot Details' : 'Inspect Slot Details'}</span>
-                          <ChevronDown
-                            size={14}
-                            className={`transition-transform duration-200 ${
-                              isExpanded ? 'rotate-180' : ''
-                            }`}
-                          />
-                        </button>
+                          <div className="flex flex-wrap items-center gap-2.5 font-mono text-xs text-[#A8B1BB]">
+                            <span className="text-[#477DFF]">{item.index}</span>
+                            <span aria-hidden="true">·</span>
+                            <span>{item.discipline}</span>
+                            <span aria-hidden="true">·</span>
+                            <span className="text-[#72C9E8]">{item.status}</span>
+                          </div>
+                          <h3 className="font-display text-2xl sm:text-3xl font-bold text-[#F0F2F4]">
+                            {item.title}
+                          </h3>
+                          <p className="text-sm sm:text-base leading-relaxed text-[#A8B1BB]">
+                            {item.summary}
+                          </p>
 
-                        <AnimatePresence initial={false}>
-                          {isExpanded && (
-                            <motion.div
-                              initial={prefersReduced ? false : { opacity: 0, height: 0 }}
-                              animate={{ opacity: 1, height: 'auto' }}
-                              exit={prefersReduced ? undefined : { opacity: 0, height: 0 }}
-                              transition={{ duration: 0.24, ease: MOTION_TOKENS.ease }}
-                              className="overflow-hidden border-t border-[#283542] pt-3 space-y-1 text-xs text-[#A8B1BB]"
-                            >
-                              <p className="font-mono text-[#72C9E8]">{item.editableNote}</p>
-                              <p>
-                                Structured so new graphic spreads, typography sheets, or presentation stills append directly inside the data index.
-                              </p>
-                            </motion.div>
-                          )}
-                        </AnimatePresence>
-                      </div>
-                    </article>
-                  </ParallaxLayer>
-                </div>
-              );
-            })}
-          </div>
+                          <button
+                            type="button"
+                            aria-expanded={isExpanded}
+                            onClick={() =>
+                              setExpandedStudyId((prev) => (prev === item.id ? null : item.id))
+                            }
+                            className="interactive-press inline-flex items-center gap-1.5 text-xs font-mono text-[#72C9E8] hover:text-[#F0F2F4] transition-colors pt-1"
+                          >
+                            <span className="link-underline">
+                              {isExpanded ? 'Hide Slot Details' : 'Inspect Slot Details'}
+                            </span>
+                            <ChevronDown
+                              size={14}
+                              className={`transition-transform duration-200 ${
+                                isExpanded ? 'rotate-180' : ''
+                              }`}
+                            />
+                          </button>
+
+                          <ExpandablePanel
+                            open={isExpanded}
+                            className="border-t border-[#354452] pt-3 space-y-1 text-xs text-[#A8B1BB]"
+                          >
+                            <p className="font-mono text-[#72C9E8]">{item.editableNote}</p>
+                            <p>
+                              Structured so new graphic spreads, typography sheets, or presentation stills append directly inside the data index.
+                            </p>
+                          </ExpandablePanel>
+                        </div>
+                      </article>
+                    </ParallaxLayer>
+                  </motion.div>
+                );
+              })}
+            </AnimatePresence>
+          </motion.div>
         </div>
       </section>
 
@@ -288,7 +340,33 @@ export function CreativeLabPage() {
         </div>
       </section>
 
-      <LightboxModal item={lightbox} onClose={() => setLightbox(null)} />
+      <LightboxModal
+        item={activeLightboxItem}
+        onClose={() => setLightboxIndex(null)}
+        onPrev={
+          visibleStudies.length > 1
+            ? () =>
+                setLightboxIndex((prev) =>
+                  prev === null
+                    ? 0
+                    : (prev - 1 + visibleStudies.length) % visibleStudies.length
+                )
+            : undefined
+        }
+        onNext={
+          visibleStudies.length > 1
+            ? () =>
+                setLightboxIndex((prev) =>
+                  prev === null ? 0 : (prev + 1) % visibleStudies.length
+                )
+            : undefined
+        }
+        positionLabel={
+          lightboxIndex !== null
+            ? `0${lightboxIndex + 1} / 0${visibleStudies.length}`
+            : undefined
+        }
+      />
     </div>
   );
 }

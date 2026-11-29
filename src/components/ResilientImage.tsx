@@ -40,7 +40,7 @@ export function ResilientImage({
         <div
           className={`w-10 h-10 border flex items-center justify-center mb-3 shrink-0 ${
             isDark
-              ? 'border-[#283542] text-[#72C9E8]'
+              ? 'border-[#354452] text-[#72C9E8]'
               : 'border-[#C4CCD4] text-[#477DFF]'
           }`}
         >

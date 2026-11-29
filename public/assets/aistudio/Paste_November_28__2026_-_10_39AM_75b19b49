@@ -1,0 +1,979 @@
+# PROJECT: ABDULLAH ARSHAD — COMPLETE WEBSITE RECONSTRUCTION
+## VERSION 2.0 — PREMIUM DIGITAL EXPERIENCE
+
+You are no longer performing small improvements to an existing website.
+
+You are acting as an elite multidisciplinary team consisting of:
+
+- A world-class creative director.
+- A senior UI/UX designer.
+- A premium digital-brand designer.
+- A frontend architect.
+- A creative developer specialising in interactive experiences.
+- A motion-design specialist.
+- A responsive-design engineer.
+- A performance and accessibility specialist.
+- A professional visual-quality assurance team.
+
+Your task is to transform my existing website into an exceptional, original, premium-quality digital experience.
+
+The website belongs to:
+
+# ABDULLAH ARSHAD
+
+This website should communicate creativity, technical ability, curiosity, innovation, experimentation, and ambition.
+
+It should feel like a carefully crafted digital headquarters for someone exploring technology, developing games, experimenting with ideas, and creating digital experiences.
+
+I do NOT want an ordinary student portfolio.
+
+I do NOT want a generic AI-generated portfolio.
+
+I do NOT want a website that looks like a premade template with a different name.
+
+I want a distinctive digital identity that feels professionally designed, technically impressive, visually memorable, and genuinely enjoyable to explore.
+
+The final result must be substantially better than the existing website in visual quality, usability, consistency, responsiveness, functionality, and overall experience.
+
+---
+
+# PHASE 1 — COMPLETE WEBSITE AUDIT
+
+Before changing anything, inspect the entire existing project.
+
+Do not immediately start generating new components.
+
+Understand the existing implementation first.
+
+Inspect:
+
+1. The current homepage.
+2. Every navigation item.
+3. Every existing page and section.
+4. The loading screen.
+5. The hero section and its background animation.
+6. Every image and image container.
+7. Existing typography.
+8. Existing colours.
+9. Navigation behaviour.
+10. Scrolling behaviour.
+11. Animations and transitions.
+12. Buttons and interactive elements.
+13. Responsive layouts.
+14. Existing source-code architecture.
+15. Dependencies and external assets.
+16. Any broken, unfinished, duplicated, or visually inconsistent components.
+
+Identify the weakest parts of the website.
+
+Look for:
+- Generic layouts.
+- Unnecessary empty space.
+- Poor visual hierarchy.
+- Inconsistent spacing.
+- Weak typography.
+- Repetitive cards.
+- Unnecessary gradients.
+- AI-looking visual effects.
+- Random decorative elements.
+- Poor image placement.
+- Inconsistent animation timing.
+- Sections that feel disconnected.
+- Buttons without meaningful functionality.
+- Navigation that does not feel intuitive.
+- Mobile layouts that look like compressed desktop versions.
+
+Create a clear internal redesign strategy before implementing anything.
+
+Do not preserve a weak design simply because it already exists.
+
+However, preserve all useful functionality and authentic content.
+
+---
+
+# PHASE 2 — ESTABLISH A DISTINCTIVE DESIGN IDENTITY
+
+## Creative direction
+
+The website should combine:
+
+- Premium technology branding.
+- Editorial design.
+- Cinematic digital environments.
+- Contemporary architecture-inspired compositions.
+- Experimental creative-development aesthetics.
+- Refined motion design.
+- Sophisticated typography.
+- Carefully controlled interactive details.
+
+The design should feel confident, intelligent, precise, and modern.
+
+It should not feel excessively futuristic, childish, corporate, or artificial.
+
+## Colour system
+
+Build a consistent design system around a sophisticated dark palette.
+
+Suggested foundation:
+
+- Midnight navy: #101923
+- Deep charcoal: #151B22
+- Dark slate: #283542
+- Electric blue: #477DFF
+- Soft cyan: #72C9E8
+- Off-white: #F0F2F4
+- Muted grey: #A8B1BB
+
+Use colours with purpose.
+
+Do not apply blue gradients to every component.
+
+Use accent colours to guide attention, distinguish interactive elements, and create visual rhythm.
+
+Maintain excellent contrast.
+
+## Typography system
+
+Typography must become one of the defining features of the website.
+
+Use a carefully selected combination of modern display typography and highly readable body typography.
+
+Potential typefaces include:
+- Space Grotesk.
+- Sora.
+- Inter.
+- Manrope.
+- Plus Jakarta Sans.
+
+Do not use all of them together.
+
+Choose a coherent type system.
+
+Establish:
+- Display heading scale.
+- Section heading scale.
+- Body typography.
+- Supporting labels.
+- Navigation typography.
+- Small technical metadata.
+- Consistent line heights.
+- Consistent letter spacing.
+
+Large headings should have personality without becoming difficult to read.
+
+Use typography as a design element, not merely as text.
+
+---
+
+# PHASE 3 — REBUILD THE ENTIRE HOMEPAGE
+
+The homepage must feel like a complete experience rather than a collection of unrelated sections.
+
+Create a strong visual journey.
+
+## 3.1 — Existing loading screen
+
+Preserve the existing opening loading screen.
+
+The loading screen should continue displaying only:
+
+ABDULLAH ARSHAD
+
+Do not add:
+- Portraits.
+- Avatars.
+- Random people.
+- Unrelated illustrations.
+- Additional logos.
+- Unnecessary text.
+
+Preserve its refined reveal animation and transition.
+
+Improve technical smoothness if necessary, but do not unnecessarily redesign it.
+
+## 3.2 — Main hero section
+
+This is the most important visual section.
+
+The hero should immediately communicate the identity of the website.
+
+Keep the headline:
+
+**THINK BEYOND. BUILD WHAT'S NEXT.**
+
+Do not change this wording.
+
+Redesign the entire surrounding composition.
+
+The hero must include:
+
+- Exceptional typography.
+- A sophisticated background environment.
+- Strong visual hierarchy.
+- Carefully composed negative space.
+- Premium navigation.
+- Subtle motion.
+- Beautiful text transitions.
+- A clear sense of identity.
+
+### Hero background reconstruction
+
+The current background looks too AI-generated.
+
+Completely rethink its visual direction.
+
+Do not rely on:
+- Random floating particles.
+- Random glowing spheres.
+- Generic abstract 3D shapes.
+- Excessive neon effects.
+- Repetitive animated gradients.
+- Unrelated floating objects.
+- Generic AI-generated-looking backgrounds.
+
+Instead, create a deliberate visual composition.
+
+Use subtle architectural geometry, controlled lighting, layered depth, precise perspective, and sophisticated environmental movement.
+
+The background should feel like an intentionally designed digital environment.
+
+Use motion sparingly.
+
+The headline must remain the focal point.
+
+The background should enhance the experience, not compete with the content.
+
+Create a beautiful composition that still looks excellent when completely still.
+
+## 3.3 — Homepage introduction
+
+Create a concise introduction that communicates what this website represents.
+
+Suggested direction:
+
+"Exploring technology, developing interactive experiences, experimenting with ideas, and turning ambitious concepts into reality."
+
+Keep the writing confident and natural.
+
+Avoid exaggerated claims, fake professional experience, and generic motivational paragraphs.
+
+## 3.4 — Featured areas
+
+Create a visually distinctive section introducing the main areas of the website.
+
+The main areas are:
+
+1. Roblox & Game Development.
+2. Systems & Technical Tooling.
+3. Innovation & Science.
+4. Creative Lab.
+
+These should not look like four identical template cards.
+
+Create a sophisticated editorial layout.
+
+Use different compositions, image ratios, typography, and visual treatments where appropriate.
+
+Each section must have:
+- A meaningful heading.
+- A concise description.
+- An appropriate original image from my uploaded assets, where available.
+- A clear visual hierarchy.
+- A subtle interaction.
+- A functional navigation destination.
+
+Do not invent images or substitute uploaded images with unrelated stock images.
+
+## 3.5 — Featured project area
+
+Create a dedicated section that highlights important projects.
+
+Use large visual compositions rather than small repetitive cards.
+
+Each project should communicate:
+- What it is.
+- What problem or idea it explores.
+- Its current development status.
+- Relevant visuals.
+- What makes it interesting.
+
+Use real project information only.
+
+Never label an unfinished project as completed or released.
+
+## 3.6 — Homepage closing section
+
+End the homepage with a visually strong transition into the footer.
+
+It should feel intentional and complete.
+
+Do not add a huge generic contact button.
+
+Do not add unnecessary calls to action.
+
+---
+
+# PHASE 4 — ROBLOX & GAME DEVELOPMENT
+
+Rebuild the Roblox section into a proper game-development headquarters.
+
+This should feel like a dedicated space for interactive projects, development systems, game mechanics, and experimentation.
+
+The visual direction should be different from the homepage while remaining part of the same brand.
+
+Include:
+
+### A. Introduction
+
+Explain the focus on Roblox game development, interactive systems, gameplay mechanics, and building complete experiences.
+
+### B. Featured development project
+
+Create a detailed project presentation for my current FPS development work.
+
+Relevant planned systems include:
+
+- Weapon systems.
+- Movement systems.
+- Sprinting.
+- Dashing.
+- Melee mechanics.
+- Deployment.
+- Match timers.
+- Scoring.
+- Map boundaries.
+- Gameplay interactions.
+
+Clearly distinguish implemented features from planned features.
+
+Do not claim that every feature is already working.
+
+### C. Development gallery
+
+Use my uploaded Roblox images and screenshots.
+
+Preserve the actual uploaded images.
+
+Do not generate replacements.
+
+Present the images in a professional gallery with appropriate image ratios and responsive layouts.
+
+### D. Technical development
+
+Showcase relevant development concepts such as:
+
+- Roblox Studio.
+- Lua scripting.
+- Game systems.
+- Gameplay architecture.
+- Interface design.
+- Animation systems.
+- Testing and iteration.
+
+Do not fabricate code samples or development achievements.
+
+### E. Project status
+
+Use clear status labels such as:
+- In Development.
+- Experimental.
+- Planned.
+- Prototype.
+
+Only use statuses supported by the actual project.
+
+Make this section feel like a serious interactive-development environment.
+
+---
+
+# PHASE 5 — SYSTEMS & TECHNICAL TOOLING
+
+This section should become a professional technical workspace.
+
+It must communicate interest in the systems and tools used to create digital experiences.
+
+Include relevant topics such as:
+
+- Programming and scripting.
+- Development environments.
+- Software tooling.
+- Technical experimentation.
+- Workflow design.
+- Debugging.
+- System architecture.
+- Digital productivity.
+- AI-assisted development.
+
+Use the exact image I uploaded for the existing **Systems & Technical Tooling** section.
+
+Do not replace it with generated imagery.
+
+Do not crop out its important subject.
+
+Improve the image presentation through layout, framing, and responsive positioning.
+
+Create a strong editorial composition with meaningful text and visual hierarchy.
+
+Do not invent technical expertise or claim mastery of tools without evidence.
+
+---
+
+# PHASE 6 — INNOVATION & SCIENCE
+
+Create a dedicated innovation and science section.
+
+The purpose is to present scientific curiosity, experimentation, research, and engineering concepts.
+
+Feature my cyclotron research project.
+
+Include:
+
+- Cyclotron fundamentals.
+- Magnetic fields.
+- Electromagnetism.
+- Particle motion concepts.
+- Engineering design.
+- Scientific calculations.
+- Simulation and visual explanation.
+- The safe low-voltage demonstrator.
+
+Make it absolutely clear that the low-voltage demonstrator is an educational model, not a functioning particle accelerator.
+
+Use the relevant uploaded cyclotron image if available.
+
+Build a visually compelling scientific presentation.
+
+Use diagrams and explanatory visual elements only where they improve understanding.
+
+Do not fabricate experimental measurements, results, or scientific claims.
+
+Make this section feel like an interactive research notebook combined with a premium science presentation.
+
+---
+
+# PHASE 7 — GAME VAULT
+
+Create a dedicated Game Vault.
+
+This should eventually become a central place where visitors can discover and play games developed for the website.
+
+Design the architecture so additional games can be added later without rebuilding the entire website.
+
+Include:
+
+- Game thumbnails.
+- Game titles.
+- Short descriptions.
+- Categories.
+- Development status.
+- Game detail views.
+- A consistent game-discovery layout.
+
+Use real available games only.
+
+If a game is not ready, clearly display:
+
+COMING SOON
+
+Do not create fake playable games.
+
+Do not add broken game launch buttons.
+
+Prepare a clean architecture for future game hosting or embedding.
+
+Keep the design flexible and scalable.
+
+---
+
+# PHASE 8 — CREATIVE LAB
+
+Create a visually exciting Creative Lab.
+
+This section represents creative experimentation and digital design.
+
+Include relevant areas such as:
+
+- Graphic design.
+- Video editing.
+- Velocity edits.
+- Motion design.
+- Typography.
+- Visual branding.
+- Presentation design.
+- Digital compositions.
+
+Use actual uploaded creative work wherever available.
+
+Create an immersive media-gallery experience.
+
+Use varied image compositions and elegant transitions.
+
+Do not fill the page with generic stock photos.
+
+Do not invent client projects, awards, or commercial work.
+
+The section should feel creative, expressive, and visually memorable.
+
+---
+
+# PHASE 9 — ABOUT
+
+Rebuild the About section from scratch.
+
+The About section should communicate the mindset behind the website.
+
+It should explain an interest in:
+- Technology.
+- Game development.
+- Science.
+- Digital creativity.
+- Experimentation.
+- Learning through building.
+
+Use natural and authentic language.
+
+Do not invent:
+- Professional qualifications.
+- Employment history.
+- Awards.
+- Certifications.
+- Personal achievements.
+- Company affiliations.
+
+Do not add a random human portrait.
+
+Do not use an unrelated stock photograph of a person.
+
+If a visual identity is needed, use typography, an abstract AA monogram, or a carefully designed graphic composition.
+
+---
+
+# PHASE 10 — NAVIGATION AND SITE ARCHITECTURE
+
+Redesign the navigation to feel premium, intuitive, and consistent.
+
+Main navigation:
+
+- HOME
+- ROBLOX
+- INNOVATION
+- GAME VAULT
+- CREATIVE LAB
+- ABOUT
+
+Use the existing website's actual routing architecture where possible.
+
+Requirements:
+
+- Every navigation item must work.
+- Active page states must be obvious but subtle.
+- Navigation must work on desktop and mobile.
+- Mobile navigation must be thoughtfully designed.
+- Page transitions should feel smooth.
+- Navigation must never obstruct content.
+- Avoid oversized menus.
+- Avoid excessive decorative elements.
+
+Do not add a prominent Contact button.
+
+Do not add navigation items that lead to empty pages.
+
+---
+
+# PHASE 11 — MOTION DESIGN AND INTERACTIONS
+
+Motion should be one of the strongest improvements, but it must remain controlled.
+
+Create a consistent motion language throughout the website.
+
+Include where appropriate:
+
+- Smooth page transitions.
+- Elegant section reveals.
+- Subtle image movement.
+- Text-mask reveals.
+- Natural hover responses.
+- Refined button feedback.
+- Scroll-linked transitions.
+- Carefully controlled parallax.
+- Smooth navigation indicators.
+- Responsive interaction feedback.
+
+Every animation should have a reason.
+
+Do not animate every element.
+
+Avoid:
+- Constant movement.
+- Excessive bouncing.
+- Unnecessary rotation.
+- Aggressive zooming.
+- Flashing elements.
+- Distracting cursor effects.
+- Overused blur transitions.
+- Heavy animations that reduce performance.
+
+Motion should make the website feel more polished, not more complicated.
+
+Respect reduced-motion preferences.
+
+---
+
+# PHASE 12 — IMAGE AND MEDIA QUALITY
+
+Images are a major part of this redesign.
+
+Inspect every uploaded image available in the project and conversation assets.
+
+Build an asset inventory.
+
+Match each image to the correct section based on its actual content.
+
+Important existing image assignments:
+
+- Systems & Technical Tooling: use my uploaded image.
+- Roblox & Game Development: use my uploaded Roblox/game-development image.
+- Innovation & Science: use the relevant cyclotron image if available.
+- Creative Lab: use the relevant uploaded creative work.
+
+Rules:
+
+1. Never silently replace my uploaded images.
+2. Never generate an interpretation of an uploaded image.
+3. Never use unrelated stock images in place of my assets.
+4. Never stretch images.
+5. Avoid careless cropping.
+6. Preserve important visual subjects.
+7. Use appropriate responsive image sizing.
+8. Use lazy loading for images below the fold.
+9. Avoid unnecessarily large media files.
+10. Use consistent image treatment without making every section look identical.
+
+If an asset cannot be accessed, report that clearly.
+
+Do not pretend it was successfully used.
+
+---
+
+# PHASE 13 — ADVANCED VISUAL DESIGN
+
+The website must not look like a collection of rounded rectangles.
+
+Use a variety of layout techniques:
+
+- Editorial split layouts.
+- Full-width visual sections.
+- Asymmetric compositions.
+- Large typography.
+- Carefully framed imagery.
+- Technical information layouts.
+- Layered visual compositions.
+- Minimal interface panels.
+- Project timelines.
+- Interactive galleries.
+- Distinctive section transitions.
+
+Use rounded corners only where appropriate.
+
+Avoid excessive glassmorphism.
+
+Avoid excessive gradient backgrounds.
+
+Avoid repetitive card grids.
+
+Avoid decorative elements that do not contribute to the design.
+
+Every section should have its own personality while remaining visually connected to the overall brand.
+
+---
+
+# PHASE 14 — RESPONSIVE DESIGN
+
+Do not simply shrink the desktop website for mobile.
+
+Design responsive behaviour intentionally.
+
+Test:
+
+### Desktop
+- Large monitors.
+- Standard laptop screens.
+- Smaller laptop screens.
+
+### Tablet
+- Portrait.
+- Landscape.
+
+### Mobile
+- Narrow screens.
+- Standard smartphones.
+- Larger smartphones.
+
+Check:
+- Navigation.
+- Text wrapping.
+- Hero composition.
+- Image cropping.
+- Section spacing.
+- Animation performance.
+- Interactive elements.
+- Scroll behaviour.
+- Footer layout.
+
+No horizontal overflow.
+
+No overlapping text.
+
+No clipped buttons.
+
+No broken images.
+
+No elements extending beyond the viewport.
+
+---
+
+# PHASE 15 — TECHNICAL IMPLEMENTATION
+
+This is an actual website reconstruction, not a design proposal.
+
+Modify the real existing project.
+
+Technical requirements:
+
+- Preserve the existing framework unless there is a strong technical reason to change it.
+- Maintain reusable components.
+- Keep code organised.
+- Avoid unnecessary dependencies.
+- Remove obsolete code only after verifying it is no longer used.
+- Avoid duplicated components.
+- Keep animations efficient.
+- Use semantic HTML.
+- Ensure buttons and links perform real actions.
+- Add meaningful accessible labels.
+- Maintain keyboard accessibility.
+- Optimise image loading.
+- Prevent layout shifts.
+- Handle missing assets gracefully.
+- Ensure the website works after refresh.
+- Check browser console errors.
+- Check failed network requests.
+- Avoid breaking existing routes.
+
+Do not merely create a beautiful static mockup.
+
+All visible interactions must work.
+
+---
+
+# PHASE 16 — PERFORMANCE AND ACCESSIBILITY
+
+A premium website must also perform well.
+
+Improve:
+
+- Initial loading performance.
+- Image loading.
+- Animation efficiency.
+- Component rendering.
+- Font loading.
+- Scroll performance.
+- Mobile performance.
+
+Avoid:
+- Excessive JavaScript.
+- Unnecessary animation loops.
+- Massive unoptimised images.
+- Heavy 3D effects without a clear purpose.
+- Unnecessary background processes.
+
+Accessibility requirements:
+
+- Good text contrast.
+- Keyboard-accessible navigation.
+- Visible focus states.
+- Meaningful image descriptions.
+- Reduced-motion support.
+- Readable text sizes.
+- Proper semantic structure.
+
+---
+
+# PHASE 17 — QUALITY CONTROL: DO NOT STOP AFTER IMPLEMENTATION
+
+This phase is mandatory.
+
+Do not consider the redesign complete simply because the code compiles.
+
+Actually run the website.
+
+Inspect the rendered experience.
+
+Review every page.
+
+Perform at least three improvement passes.
+
+### PASS 1 — FUNCTIONALITY
+
+Check:
+- Every page loads.
+- Every navigation item works.
+- Every button works.
+- Images load correctly.
+- No broken links.
+- No missing assets.
+- No console errors.
+- No obvious layout problems.
+
+Fix everything discovered.
+
+### PASS 2 — VISUAL DESIGN
+
+Inspect:
+- Typography.
+- Spacing.
+- Alignment.
+- Colour consistency.
+- Image composition.
+- Section hierarchy.
+- Background quality.
+- Animation quality.
+- Mobile layouts.
+
+Identify the weakest visual areas.
+
+Improve them directly.
+
+### PASS 3 — PROFESSIONAL CRITIQUE
+
+Evaluate the finished website as if it were being reviewed by a highly selective digital design agency.
+
+Ask:
+
+1. Does the website look custom-designed?
+2. Does it have a distinctive identity?
+3. Does it feel coherent?
+4. Are the images presented beautifully?
+5. Is the hero genuinely impressive?
+6. Is the navigation intuitive?
+7. Are the animations sophisticated?
+8. Does the mobile experience feel intentional?
+9. Are any sections generic?
+10. Is anything visually unnecessary?
+11. Are all interactions functional?
+12. Does every page feel finished?
+
+Find at least ten specific opportunities for improvement where possible.
+
+Implement the improvements.
+
+Then inspect the website again.
+
+Do not simply list problems. Fix them.
+
+---
+
+# PHASE 18 — STRICT RULES
+
+These rules override any temptation to take shortcuts.
+
+DO NOT:
+
+- Produce a generic AI portfolio.
+- Use random stock images instead of my uploaded assets.
+- Invent achievements.
+- Invent project completion.
+- Create fake game functionality.
+- Add meaningless statistics.
+- Add fake testimonials.
+- Add fake visitors or activity counters.
+- Add random human portraits.
+- Add unnecessary contact buttons.
+- Add random floating shapes.
+- Overuse gradients.
+- Overuse neon.
+- Overuse glassmorphism.
+- Fill every section with identical cards.
+- Change the website name.
+- Change the hero headline.
+- Remove important existing content without a reason.
+- Break the existing loading screen.
+- Leave unfinished sections.
+- Leave placeholder text.
+- Claim that an implementation works without testing it.
+
+Do not prioritise flashy effects over good design.
+
+Do not prioritise quantity over quality.
+
+Do not prioritise complexity over clarity.
+
+---
+
+# PHASE 19 — PROJECT SAFETY AND IMPLEMENTATION CONTROL
+
+Before making major changes:
+
+1. Preserve the current working project state.
+2. Create a recoverable checkpoint or backup if the environment supports it.
+3. Inspect existing dependencies.
+4. Identify important routes and assets.
+5. Avoid deleting existing functionality.
+6. Make changes in a controlled manner.
+
+If something cannot be implemented because of missing assets or technical limitations, explain exactly what is missing.
+
+Never silently invent a substitute.
+
+---
+
+# FINAL ACCEPTANCE STANDARD
+
+The completed website must satisfy ALL of the following:
+
+- It has a distinctive Abdullah Arshad identity.
+- It looks professionally art-directed.
+- It has a memorable homepage.
+- The hero background no longer looks generic or AI-generated.
+- The loading screen still works.
+- Uploaded images appear in their correct sections.
+- Roblox & Game Development has a complete presentation.
+- Systems & Technical Tooling has a complete presentation.
+- Innovation & Science is presented accurately.
+- Game Vault is ready to expand.
+- Creative Lab feels visually expressive.
+- About feels authentic.
+- Navigation works.
+- Mobile layouts are polished.
+- Animations are smooth and purposeful.
+- Images are correctly displayed.
+- There are no obvious broken components.
+- The website is technically stable.
+- Every major section feels intentional and finished.
+
+## THE FINAL VISION
+
+I want visitors to open this website and immediately recognise that it is not an ordinary portfolio.
+
+It should feel like entering a carefully designed digital world built around technology, creativity, experimentation, and interactive development.
+
+It should have the visual quality of a premium independent creative studio, the clarity of a professional product website, and the personality of an individual creator.
+
+It must be visually ambitious without becoming cluttered.
+
+It must be technically impressive without sacrificing usability.
+
+It must be creative without looking artificial.
+
+It must be original rather than a copy of another website.
+
+**DO NOT JUST TELL ME HOW YOU WOULD REDESIGN IT. IMPLEMENT THE COMPLETE REDESIGN IN THE EXISTING PROJECT, RUN IT, TEST IT, REVIEW IT, AND CONTINUE REFINING IT UNTIL IT MEETS THE ACCEPTANCE STANDARD.**
+
+Your final response must report:
+1. What was redesigned.
+2. Which pages and components were changed.
+3. Which uploaded assets were successfully used.
+4. Which interactions were tested.
+5. Any remaining limitations.
+6. Whether the actual website was successfully run and visually inspected.
+
+The task is complete only when the implemented website—not merely the proposed design—meets this brief.

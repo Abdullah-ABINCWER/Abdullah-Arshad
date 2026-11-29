@@ -178,15 +178,21 @@ export function CyclotronSimulator() {
     };
   }, [magneticField, deeVoltage, running, resetNonce, prefersReduced]);
 
+  const CYCLOTRON_PRESETS = [
+    { label: '0.8T Low', b: 0.8, v: 0.8 },
+    { label: '1.2T Standard', b: 1.2, v: 1.0 },
+    { label: '2.0T High', b: 2.0, v: 1.6 },
+  ];
+
   return (
     <div className="space-y-4">
-      <div className="overflow-hidden border border-[#283542] bg-[#0B1118]">
+      <div className="overflow-hidden border border-[#354452] bg-[#0B1118]">
         <canvas
           ref={canvasRef}
           aria-label="Interactive Cyclotron particle acceleration simulation"
           className="w-full h-64 sm:h-72 block"
         />
-        <div className="px-4 py-3 border-t border-[#283542] flex flex-wrap items-center justify-between gap-3 text-xs text-[#A8B1BB]">
+        <div className="px-4 py-3 border-t border-[#354452] flex flex-wrap items-center justify-between gap-3 text-xs text-[#A8B1BB]">
           <span>Theoretical Lorentz Orbit Model · f = qB / 2πm</span>
           <span className="font-mono tabular-nums text-[#72C9E8]">
             f = {metrics.cyclotronFreqMHz.toFixed(2)} MHz · T = {metrics.orbitalPeriodNs.toFixed(1)} ns · E(0.28m) = {metrics.maxKineticEnergyMeV.toFixed(2)} MeV
@@ -194,7 +200,35 @@ export function CyclotronSimulator() {
         </div>
       </div>
 
-      <div className="grid grid-cols-1 sm:grid-cols-12 gap-4 bg-[#151B22] border border-[#283542] p-4 items-center text-[#F0F2F4]">
+      <div className="flex flex-wrap items-center justify-between gap-3 bg-[#101923] border border-[#354452] px-4 py-3 text-[#F0F2F4]">
+        <span className="font-mono text-xs text-[#A8B1BB]">Field Regimes</span>
+        <div className="flex flex-wrap items-center gap-2">
+          {CYCLOTRON_PRESETS.map((preset) => {
+            const isActive =
+              Math.abs(magneticField - preset.b) < 0.05 &&
+              Math.abs(deeVoltage - preset.v) < 0.05;
+            return (
+              <button
+                key={preset.label}
+                type="button"
+                onClick={() => {
+                  setMagneticField(preset.b);
+                  setDeeVoltage(preset.v);
+                }}
+                className={`interactive-press px-3 py-1.5 text-xs font-mono border transition-colors whitespace-nowrap ${
+                  isActive
+                    ? 'bg-[#477DFF] text-[#F0F2F4] border-[#477DFF]'
+                    : 'bg-[#151B22] text-[#A8B1BB] border-[#354452] hover:border-[#72C9E8] hover:text-[#F0F2F4]'
+                }`}
+              >
+                {preset.label}
+              </button>
+            );
+          })}
+        </div>
+      </div>
+
+      <div className="grid grid-cols-1 sm:grid-cols-12 gap-4 bg-[#151B22] border border-[#354452] p-4 items-center text-[#F0F2F4]">
         <label className="sm:col-span-4 block space-y-1.5">
           <span className="flex items-center justify-between text-xs font-medium">
             <span>Magnetic Field (B)</span>
@@ -231,7 +265,7 @@ export function CyclotronSimulator() {
           <button
             type="button"
             onClick={() => setRunning((prev) => !prev)}
-            className="inline-flex items-center gap-1.5 px-4 py-2 text-xs font-semibold bg-[#477DFF] text-[#F0F2F4] hover:bg-[#72C9E8] hover:text-[#101923] transition-colors whitespace-nowrap shrink-0"
+            className="interactive-press inline-flex items-center gap-1.5 px-4 py-2 text-xs font-semibold bg-[#477DFF] text-[#F0F2F4] hover:bg-[#72C9E8] hover:text-[#101923] transition-colors whitespace-nowrap shrink-0"
           >
             {running ? <Pause size={13} /> : <Play size={13} />}
             <span>{running ? 'Pause' : 'Resume'}</span>
@@ -240,7 +274,7 @@ export function CyclotronSimulator() {
             type="button"
             onClick={() => setResetNonce((n) => n + 1)}
             aria-label="Reset particle orbit"
-            className="inline-flex items-center justify-center w-9 h-9 border border-[#283542] text-[#F0F2F4] hover:border-[#477DFF] transition-colors"
+            className="interactive-press inline-flex items-center justify-center w-9 h-9 border border-[#354452] text-[#F0F2F4] hover:border-[#477DFF] hover:text-[#72C9E8] transition-colors"
           >
             <RotateCcw size={13} />
           </button>
@@ -278,13 +312,47 @@ export function VelocityCurveStudy() {
 
   const activeProgress = cubicBezierY(scrub, peakTension, tailSettle);
 
+  const CURVE_PRESETS = [
+    { label: 'Expo Out', snap: 0.88, settle: 0.98 },
+    { label: 'Snap Impact', snap: 1.0, settle: 0.72 },
+    { label: 'Linear Baseline', snap: 0.34, settle: 0.66 },
+  ];
+
   return (
     <div className="space-y-4">
-      <div className="bg-[#101923] border border-[#283542] p-5 sm:p-6 text-[#F0F2F4] space-y-5">
+      <div className="bg-[#101923] border border-[#354452] p-5 sm:p-6 text-[#F0F2F4] space-y-5">
+        <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[#354452] pb-4">
+          <span className="font-mono text-xs text-[#72C9E8]">Curve Presets</span>
+          <div className="flex flex-wrap items-center gap-2">
+            {CURVE_PRESETS.map((preset) => {
+              const isActive =
+                Math.abs(peakTension - preset.snap) < 0.03 &&
+                Math.abs(tailSettle - preset.settle) < 0.03;
+              return (
+                <button
+                  key={preset.label}
+                  type="button"
+                  onClick={() => {
+                    setPeakTension(preset.snap);
+                    setTailSettle(preset.settle);
+                  }}
+                  className={`interactive-press px-3 py-1.5 text-xs font-mono border transition-colors whitespace-nowrap ${
+                    isActive
+                      ? 'bg-[#477DFF] text-[#F0F2F4] border-[#477DFF]'
+                      : 'bg-[#151B22] text-[#A8B1BB] border-[#354452] hover:border-[#72C9E8] hover:text-[#F0F2F4]'
+                  }`}
+                >
+                  {preset.label}
+                </button>
+              );
+            })}
+          </div>
+        </div>
+
         <div className="grid grid-cols-1 sm:grid-cols-12 gap-6 items-center">
           <svg
             viewBox="0 0 320 180"
-            className="sm:col-span-7 w-full h-44 bg-[#0B1118] border border-[#283542]"
+            className="sm:col-span-7 w-full h-44 bg-[#0B1118] border border-[#354452]"
             role="img"
             aria-label="Velocity timing curve graph"
           >
@@ -322,7 +390,7 @@ export function VelocityCurveStudy() {
                 <span className="font-mono text-[10px] text-[#A8B1BB]">Linear</span>
                 <div className="h-2 bg-[#0B1118] relative">
                   <div
-                    className="w-3 h-2 bg-[#A8B1BB] absolute top-0"
+                    className="w-3 h-2 bg-[#A8B1BB] absolute top-0 transition-[left] duration-75"
                     style={{ left: `calc(${scrub * 100}% - 6px)` }}
                   />
                 </div>
@@ -331,7 +399,7 @@ export function VelocityCurveStudy() {
                 <span className="font-mono text-[10px] text-[#72C9E8]">Velocity Ramp</span>
                 <div className="h-2 bg-[#0B1118] relative">
                   <div
-                    className="w-3 h-2 bg-[#477DFF] absolute top-0"
+                    className="w-3 h-2 bg-[#477DFF] absolute top-0 transition-[left] duration-75"
                     style={{ left: `calc(${Math.min(1, Math.max(0, activeProgress)) * 100}% - 6px)` }}
                   />
                 </div>
@@ -341,7 +409,7 @@ export function VelocityCurveStudy() {
         </div>
       </div>
 
-      <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 bg-[#151B22] border border-[#283542] p-4 text-[#F0F2F4]">
+      <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 bg-[#151B22] border border-[#354452] p-4 text-[#F0F2F4]">
         <label className="block space-y-1.5">
           <span className="flex items-center justify-between text-xs font-medium">
             <span>Timeline Scrub</span>
@@ -534,7 +602,7 @@ export function VectorWaveCanvas() {
 
   return (
     <div className="space-y-4">
-      <div className="relative overflow-hidden border border-[#283542] bg-[#0B1118]">
+      <div className="relative overflow-hidden border border-[#354452] bg-[#0B1118]">
         <canvas
           ref={canvasRef}
           onPointerMove={(e) => {
@@ -551,7 +619,7 @@ export function VectorWaveCanvas() {
           aria-label="Interactive vector wave interference canvas"
           className="w-full h-64 sm:h-72 block cursor-crosshair"
         />
-        <div className="px-4 py-2.5 border-t border-[#283542] flex flex-wrap items-center justify-between gap-2 text-xs text-[#A8B1BB]">
+        <div className="px-4 py-2.5 border-t border-[#354452] flex flex-wrap items-center justify-between gap-2 text-xs text-[#A8B1BB]">
           <span>Move cursor across canvas to deflect vector field trajectories</span>
           <span className="font-mono tabular-nums text-[#72C9E8]">
             {lineCount} Vectors · {amplitude}px Modulation
@@ -559,7 +627,7 @@ export function VectorWaveCanvas() {
         </div>
       </div>
 
-      <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 bg-[#151B22] border border-[#283542] p-4 text-[#F0F2F4]">
+      <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 bg-[#151B22] border border-[#354452] p-4 text-[#F0F2F4]">
         <label className="block space-y-1.5">
           <span className="flex items-center justify-between text-xs font-medium">
             <span>Vector Channels</span>
@@ -615,16 +683,22 @@ export function HarmonicPhaseMatrix() {
     return pts.join(' ');
   }, [freqRatioX, freqRatioY, phaseShiftDeg]);
 
+  const HARMONIC_PRESETS = [
+    { label: '3:4 Classic', x: 3, y: 4, phi: 45 },
+    { label: '2:3 Knot', x: 2, y: 3, phi: 90 },
+    { label: '5:6 Lattice', x: 5, y: 6, phi: 30 },
+  ];
+
   return (
-    <div className="flex flex-col sm:flex-row items-center gap-6 bg-[#101923] border border-[#283542] p-6 text-[#F0F2F4]">
+    <div className="flex flex-col sm:flex-row items-center gap-6 bg-[#101923] border border-[#354452] p-6 text-[#F0F2F4]">
       <svg
         viewBox="0 0 320 320"
-        className="w-56 h-56 sm:w-64 sm:h-64 shrink-0 bg-[#0B1118] border border-[#283542]"
+        className="w-56 h-56 sm:w-64 sm:h-64 shrink-0 bg-[#0B1118] border border-[#354452]"
         role="img"
         aria-label="Interactive Lissajous harmonic phase pattern"
       >
-        <line x1="160" y1="20" x2="160" y2="300" stroke="rgba(40,53,66,0.9)" strokeWidth="1" />
-        <line x1="20" y1="160" x2="300" y2="160" stroke="rgba(40,53,66,0.9)" strokeWidth="1" />
+        <line x1="160" y1="20" x2="160" y2="300" stroke="rgba(53,68,82,0.9)" strokeWidth="1" />
+        <line x1="20" y1="160" x2="300" y2="160" stroke="rgba(53,68,82,0.9)" strokeWidth="1" />
         <rect x="44" y="44" width="232" height="232" fill="none" stroke="rgba(168,177,187,0.18)" strokeWidth="1" />
         <polygon
           points={pathData}
@@ -642,6 +716,33 @@ export function HarmonicPhaseMatrix() {
           <p className="text-sm leading-relaxed text-[#A8B1BB]">
             Tune orthogonal frequency ratios and phase offset to observe standing harmonic interference geometry in real time.
           </p>
+        </div>
+
+        <div className="flex flex-wrap items-center gap-2">
+          {HARMONIC_PRESETS.map((preset) => {
+            const isActive =
+              freqRatioX === preset.x &&
+              freqRatioY === preset.y &&
+              phaseShiftDeg === preset.phi;
+            return (
+              <button
+                key={preset.label}
+                type="button"
+                onClick={() => {
+                  setFreqRatioX(preset.x);
+                  setFreqRatioY(preset.y);
+                  setPhaseShiftDeg(preset.phi);
+                }}
+                className={`interactive-press px-3 py-1.5 text-xs font-mono border transition-colors whitespace-nowrap ${
+                  isActive
+                    ? 'bg-[#477DFF] text-[#F0F2F4] border-[#477DFF]'
+                    : 'bg-[#151B22] text-[#A8B1BB] border-[#354452] hover:border-[#72C9E8] hover:text-[#F0F2F4]'
+                }`}
+              >
+                {preset.label}
+              </button>
+            );
+          })}
         </div>
 
         <label className="block space-y-1.5">
@@ -699,7 +800,7 @@ export function HarmonicPhaseMatrix() {
             setFreqRatioY(4);
             setPhaseShiftDeg(45);
           }}
-          className="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-medium text-[#F0F2F4] border border-[#283542] hover:border-[#477DFF] transition-colors whitespace-nowrap shrink-0"
+          className="interactive-press inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-medium text-[#F0F2F4] border border-[#354452] hover:border-[#477DFF] hover:text-[#72C9E8] transition-colors whitespace-nowrap shrink-0"
         >
           <RotateCcw size={13} />
           <span>Reset Harmonic 3:4</span>
