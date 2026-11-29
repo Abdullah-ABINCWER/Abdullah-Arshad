@@ -10,6 +10,8 @@ import {
   MOTION_TOKENS,
   ParallaxLayer,
   Reveal,
+  StaggerGroup,
+  StaggerItem,
 } from '../components/MotionPrimitives';
 import { DirectionalSwap, ExpandablePanel } from '../components/InteractiveUI';
 import { DigitalFieldCanvas, IntroStage } from '../components/DigitalFieldCanvas';
@@ -21,8 +23,10 @@ interface HomePageProps {
 
 export function HomePage({ onNavigate, introStage = 'done' }: HomePageProps) {
   const prefersReduced = useReducedMotion();
-  const [activePillarIdx, setActivePillarIdx] = useState(0);
+  const [activePillarIdx, setActivePillarIdx] = useState<number | null>(0);
   const [activeWorkIdx, setActiveWorkIdx] = useState(0);
+  const [hoveredWorkIdx, setHoveredWorkIdx] = useState<number | null>(null);
+  const [hoveredDestPath, setHoveredDestPath] = useState<string | null>(null);
   const [workDirection, setWorkDirection] = useState(1);
   const workTabRefs = useRef<Array<HTMLButtonElement | null>>([]);
 
@@ -108,7 +112,7 @@ export function HomePage({ onNavigate, introStage = 'done' }: HomePageProps) {
               transition={{ duration: 0.48, delay: 0.3, ease: MOTION_TOKENS.ease }}
               className="pt-2 flex flex-wrap items-center gap-4"
             >
-              <a
+              <motion.a
                 href="#disciplines"
                 onClick={(e) => {
                   e.preventDefault();
@@ -116,29 +120,35 @@ export function HomePage({ onNavigate, introStage = 'done' }: HomePageProps) {
                     .getElementById('disciplines')
                     ?.scrollIntoView({ behavior: 'smooth' });
                 }}
-                className="interactive-press group inline-flex items-center justify-center gap-2.5 px-6 py-3.5 text-sm font-semibold tracking-wide bg-[#477DFF] text-[#F0F2F4] hover:bg-[#72C9E8] hover:text-[#101923] whitespace-nowrap shrink-0"
+                whileHover={prefersReduced ? undefined : { y: -1 }}
+                whileTap={prefersReduced ? undefined : { scale: 0.98, y: 1 }}
+                transition={{ duration: MOTION_TOKENS.duration.press }}
+                className="group inline-flex items-center justify-center gap-2.5 px-6 py-3.5 text-sm font-semibold tracking-wide bg-[#477DFF] text-[#F0F2F4] hover:bg-[#72C9E8] hover:text-[#101923] transition-colors whitespace-nowrap shrink-0"
               >
                 <span>{HOME_CONTENT.primaryCta}</span>
                 <ArrowDown
                   size={15}
                   className="transition-transform duration-200 group-hover:translate-y-0.5"
                 />
-              </a>
+              </motion.a>
 
-              <a
+              <motion.a
                 href="#/game-vault"
                 onClick={(e) => {
                   e.preventDefault();
                   onNavigate('/game-vault');
                 }}
-                className="interactive-press group inline-flex items-center justify-center gap-2 px-6 py-3.5 text-sm font-semibold tracking-wide text-[#F0F2F4] bg-[#151B22]/85 border border-[#354452] hover:border-[#72C9E8] hover:text-[#72C9E8] whitespace-nowrap shrink-0"
+                whileHover={prefersReduced ? undefined : { y: -1 }}
+                whileTap={prefersReduced ? undefined : { scale: 0.98, y: 1 }}
+                transition={{ duration: MOTION_TOKENS.duration.press }}
+                className="group inline-flex items-center justify-center gap-2 px-6 py-3.5 text-sm font-semibold tracking-wide text-[#F0F2F4] bg-[#151B22]/85 border border-[#354452] hover:border-[#72C9E8] hover:text-[#72C9E8] transition-colors whitespace-nowrap shrink-0"
               >
                 <span>{HOME_CONTENT.secondaryCta}</span>
                 <ArrowRight
                   size={14}
                   className="text-[#72C9E8] transition-transform duration-200 group-hover:translate-x-1"
                 />
-              </a>
+              </motion.a>
             </motion.div>
           </div>
         </div>
@@ -198,41 +208,65 @@ export function HomePage({ onNavigate, introStage = 'done' }: HomePageProps) {
             >
               {HOME_CONTENT.introduction.pillars.map((pillar, idx) => {
                 const isOpen = idx === activePillarIdx;
+                const panelId = `home-pillar-panel-${pillar.index}`;
                 return (
-                  <button
-                    key={pillar.index}
-                    type="button"
-                    onClick={() => setActivePillarIdx(idx)}
-                    aria-expanded={isOpen}
-                    className={`interactive-press w-full text-left py-6 px-4 transition-colors duration-200 ${
-                      isOpen ? 'bg-white' : 'hover:bg-[#E4E9EF]'
-                    }`}
-                  >
-                    <div className="flex items-center justify-between gap-4">
-                      <div className="flex items-baseline gap-4">
-                        <span className="text-xs font-semibold text-[#2563EB] tabular-nums">
-                          {pillar.index}
-                        </span>
-                        <h3 className="font-display text-2xl sm:text-3xl font-bold tracking-tight text-[#101923]">
-                          {pillar.title}
-                        </h3>
-                      </div>
-                      <span
-                        className={`text-sm transition-transform duration-200 ${
-                          isOpen ? 'text-[#2563EB] rotate-90' : 'text-[#455261]'
-                        }`}
+                  <div key={pillar.index} className="relative">
+                    {isOpen && !prefersReduced && (
+                      <motion.div
+                        layoutId="home-pillar-active"
+                        transition={MOTION_TOKENS.spring.indicator}
                         aria-hidden="true"
-                      >
-                        →
-                      </span>
-                    </div>
+                        className="absolute inset-0 bg-white pointer-events-none"
+                      />
+                    )}
+                    <button
+                      type="button"
+                      onClick={() =>
+                        setActivePillarIdx((prev) => (prev === idx ? null : idx))
+                      }
+                      aria-expanded={isOpen}
+                      aria-controls={panelId}
+                      className={`interactive-press relative z-10 w-full text-left py-6 px-4 transition-colors duration-200 ${
+                        isOpen
+                          ? prefersReduced
+                            ? 'bg-white'
+                            : 'bg-transparent'
+                          : 'hover:bg-[#E4E9EF]'
+                      }`}
+                    >
+                      <div className="flex items-center justify-between gap-4">
+                        <div className="flex items-baseline gap-4">
+                          <span className="text-xs font-semibold text-[#2563EB] tabular-nums">
+                            {pillar.index}
+                          </span>
+                          <h3 className="font-display text-2xl sm:text-3xl font-bold tracking-tight text-[#101923]">
+                            {pillar.title}
+                          </h3>
+                        </div>
+                        <motion.span
+                          animate={{ rotate: isOpen ? 90 : 0 }}
+                          transition={{
+                            duration: MOTION_TOKENS.duration.ui,
+                            ease: MOTION_TOKENS.ease,
+                          }}
+                          className={`text-sm inline-block ${
+                            isOpen ? 'text-[#2563EB]' : 'text-[#455261]'
+                          }`}
+                          aria-hidden="true"
+                        >
+                          →
+                        </motion.span>
+                      </div>
+                    </button>
 
-                    <ExpandablePanel open={isOpen}>
-                      <p className="pt-3 pl-8 text-sm sm:text-[15px] leading-relaxed text-[#455261]">
-                        {pillar.description}
-                      </p>
-                    </ExpandablePanel>
-                  </button>
+                    <div className="relative z-10">
+                      <ExpandablePanel id={panelId} open={isOpen}>
+                        <p className="pb-6 px-4 pl-12 text-sm sm:text-[15px] leading-relaxed text-[#455261]">
+                          {pillar.description}
+                        </p>
+                      </ExpandablePanel>
+                    </div>
+                  </div>
                 );
               })}
             </Reveal>
@@ -285,30 +319,33 @@ export function HomePage({ onNavigate, introStage = 'done' }: HomePageProps) {
                   </li>
                 ))}
               </ul>
-              <button
+              <motion.button
                 type="button"
                 onClick={() => onNavigate(areaGames.route)}
-                className="interactive-press group inline-flex items-center gap-2 text-sm font-semibold text-[#72C9E8] hover:text-[#F0F2F4] transition-colors pt-1"
+                whileTap={prefersReduced ? undefined : { scale: 0.98 }}
+                className="group inline-flex items-center gap-2 text-sm font-semibold text-[#72C9E8] hover:text-[#F0F2F4] transition-colors pt-1"
               >
                 <span className="link-underline">{areaGames.routeLabel}</span>
                 <ArrowRight
                   size={15}
                   className="transition-transform duration-200 group-hover:translate-x-1"
                 />
-              </button>
+              </motion.button>
             </Reveal>
 
             <div className="lg:col-span-7">
               <ParallaxLayer offset={10}>
-                <button
+                <motion.button
                   type="button"
                   onClick={() => onNavigate(areaGames.route)}
-                  className="interactive-press group relative block w-full text-left border border-[#354452] hover:border-[#477DFF] bg-[#0B1118] overflow-hidden transition-colors"
+                  whileTap={prefersReduced ? undefined : { scale: 0.992 }}
+                  transition={{ duration: MOTION_TOKENS.duration.press }}
+                  className="group relative block w-full text-left border border-[#354452] hover:border-[#477DFF] bg-[#0B1118] overflow-hidden transition-colors duration-200"
                 >
-                  <ImageClipReveal>
+                  <ImageClipReveal variant="aperture">
                     {areaGames.id === 'game-development' ? (
                       <div className="aspect-[16/10] w-full bg-[#0E151D] flex items-center justify-center p-10">
-                        <div className="w-36 h-36 sm:w-40 sm:h-40 rounded-[22%] overflow-hidden shadow-[0_16px_38px_rgba(0,0,0,0.48)] transition-transform duration-500 ease-out group-hover:scale-[1.03]">
+                        <div className="w-36 h-36 sm:w-40 sm:h-40 rounded-[22%] overflow-hidden shadow-[0_16px_38px_rgba(0,0,0,0.48)] transition-transform duration-500 ease-out group-hover:scale-[1.04]">
                           <ResilientImage
                             src={areaGames.image}
                             alt={areaGames.imageAlt}
@@ -325,7 +362,7 @@ export function HomePage({ onNavigate, introStage = 'done' }: HomePageProps) {
                           alt={areaGames.imageAlt}
                           fallbackTitle={areaGames.title}
                           variant="dark"
-                          className="w-full h-full object-cover transition-transform duration-700 ease-out group-hover:scale-[1.02]"
+                          className="w-full h-full object-cover transition-transform duration-700 ease-out group-hover:scale-[1.03]"
                         />
                       </div>
                     )}
@@ -341,7 +378,7 @@ export function HomePage({ onNavigate, introStage = 'done' }: HomePageProps) {
                       className="text-[#72C9E8] transition-transform duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
                     />
                   </div>
-                </button>
+                </motion.button>
               </ParallaxLayer>
             </div>
           </div>
@@ -355,15 +392,20 @@ export function HomePage({ onNavigate, introStage = 'done' }: HomePageProps) {
                 className="lg:col-span-6 py-8 lg:py-10 lg:px-10 first:lg:pl-0 last:lg:pr-0 flex flex-col justify-between gap-7 group"
               >
                 <div className="space-y-6">
-                  <button
+                  <motion.button
                     type="button"
                     onClick={() => onNavigate(area.route)}
-                    className="interactive-press block w-full text-left overflow-hidden border border-[#354452] group-hover:border-[#477DFF] bg-[#0B1118] transition-colors"
+                    whileTap={prefersReduced ? undefined : { scale: 0.99 }}
+                    transition={{ duration: MOTION_TOKENS.duration.press }}
+                    className="block w-full text-left overflow-hidden border border-[#354452] group-hover:border-[#477DFF] bg-[#0B1118] transition-colors duration-200"
                   >
-                    <ImageClipReveal delay={idx * 0.06}>
+                    <ImageClipReveal
+                      delay={idx * 0.06}
+                      variant={idx === 0 ? 'horizontal' : 'aperture'}
+                    >
                       {area.id === 'technology-experimentation' ? (
                         <div className="aspect-[16/10] w-full bg-[#0E151D] flex items-center justify-center p-10">
-                          <div className="w-32 h-32 sm:w-36 sm:h-36 rounded-[22%] overflow-hidden shadow-[0_14px_34px_rgba(0,0,0,0.45)] transition-transform duration-500 ease-out group-hover:scale-[1.03]">
+                          <div className="w-32 h-32 sm:w-36 sm:h-36 rounded-[22%] overflow-hidden shadow-[0_14px_34px_rgba(0,0,0,0.45)] transition-transform duration-500 ease-out group-hover:scale-[1.04]">
                             <ResilientImage
                               src={area.image}
                               alt={area.imageAlt}
@@ -380,12 +422,12 @@ export function HomePage({ onNavigate, introStage = 'done' }: HomePageProps) {
                             alt={area.imageAlt}
                             fallbackTitle={area.title}
                             variant="dark"
-                            className="w-full h-full object-cover transition-transform duration-700 ease-out group-hover:scale-[1.02]"
+                            className="w-full h-full object-cover transition-transform duration-700 ease-out group-hover:scale-[1.03]"
                           />
                         </div>
                       )}
                     </ImageClipReveal>
-                  </button>
+                  </motion.button>
 
                   <div className="space-y-3">
                     <div className="flex items-center gap-3 text-xs font-medium text-[#72C9E8]">
@@ -406,17 +448,18 @@ export function HomePage({ onNavigate, introStage = 'done' }: HomePageProps) {
                   <p className="text-xs text-[#C4CCD4] leading-relaxed">
                     {area.focusPoints.join(' · ')}
                   </p>
-                  <button
+                  <motion.button
                     type="button"
                     onClick={() => onNavigate(area.route)}
-                    className="interactive-press group/btn inline-flex items-center gap-2 text-sm font-semibold text-[#477DFF] hover:text-[#72C9E8] transition-colors"
+                    whileTap={prefersReduced ? undefined : { scale: 0.98 }}
+                    className="group/btn inline-flex items-center gap-2 text-sm font-semibold text-[#477DFF] hover:text-[#72C9E8] transition-colors"
                   >
                     <span className="link-underline">{area.routeLabel}</span>
                     <ArrowRight
                       size={15}
                       className="transition-transform duration-200 group-hover/btn:translate-x-1"
                     />
-                  </button>
+                  </motion.button>
                 </div>
               </Reveal>
             ))}
@@ -425,19 +468,21 @@ export function HomePage({ onNavigate, introStage = 'done' }: HomePageProps) {
           {/* 04 · Inverted Wide Composition — Creative Lab & VFX */}
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-center">
             <div className="lg:col-span-7 order-2 lg:order-1">
-              <button
+              <motion.button
                 type="button"
                 onClick={() => onNavigate(areaCreative.route)}
-                className="interactive-press group relative block w-full text-left border border-[#354452] hover:border-[#477DFF] bg-[#0B1118] overflow-hidden transition-colors"
+                whileTap={prefersReduced ? undefined : { scale: 0.992 }}
+                transition={{ duration: MOTION_TOKENS.duration.press }}
+                className="group relative block w-full text-left border border-[#354452] hover:border-[#477DFF] bg-[#0B1118] overflow-hidden transition-colors duration-200"
               >
-                <ImageClipReveal>
+                <ImageClipReveal variant="pan">
                   <div className="aspect-[16/9] w-full overflow-hidden">
                     <ResilientImage
                       src={areaCreative.image}
                       alt={areaCreative.imageAlt}
                       fallbackTitle={areaCreative.title}
                       variant="dark"
-                      className="w-full h-full object-cover transition-transform duration-700 ease-out group-hover:scale-[1.02]"
+                      className="w-full h-full object-cover transition-transform duration-700 ease-out group-hover:scale-[1.03]"
                     />
                   </div>
                 </ImageClipReveal>
@@ -452,7 +497,7 @@ export function HomePage({ onNavigate, introStage = 'done' }: HomePageProps) {
                     className="text-[#72C9E8] transition-transform duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
                   />
                 </div>
-              </button>
+              </motion.button>
             </div>
 
             <Reveal className="lg:col-span-5 order-1 lg:order-2 space-y-5">
@@ -470,17 +515,18 @@ export function HomePage({ onNavigate, introStage = 'done' }: HomePageProps) {
               <p className="text-xs text-[#72C9E8] leading-relaxed pt-3 border-t border-[#354452]">
                 {areaCreative.focusPoints.join(' · ')}
               </p>
-              <button
+              <motion.button
                 type="button"
                 onClick={() => onNavigate(areaCreative.route)}
-                className="interactive-press group inline-flex items-center gap-2 text-sm font-semibold text-[#477DFF] hover:text-[#72C9E8] transition-colors pt-1"
+                whileTap={prefersReduced ? undefined : { scale: 0.98 }}
+                className="group inline-flex items-center gap-2 text-sm font-semibold text-[#477DFF] hover:text-[#72C9E8] transition-colors pt-1"
               >
                 <span className="link-underline">{areaCreative.routeLabel}</span>
                 <ArrowRight
                   size={15}
                   className="transition-transform duration-200 group-hover:translate-x-1"
                 />
-              </button>
+              </motion.button>
             </Reveal>
           </div>
         </div>
@@ -510,16 +556,19 @@ export function HomePage({ onNavigate, introStage = 'done' }: HomePageProps) {
 
           <AnimatedDivider accentWidth="w-24" />
 
-          {/* Clean Horizontal Selector Bar with Sliding Active Highlight */}
+          {/* Clean Horizontal Selector Bar with Hover Rail & Sliding Active Highlight */}
           <div
             role="tablist"
             aria-label="Featured work entries"
+            onMouseLeave={() => setHoveredWorkIdx(null)}
             className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 border border-[#354452] divide-y sm:divide-y-0 sm:divide-x divide-[#354452] bg-[#101923]"
           >
             {HOME_CONTENT.featuredWork.entries.map((entry, idx) => {
               const isSelected = idx === activeWorkIdx;
+              const isHovered = hoveredWorkIdx === idx && !isSelected;
+
               return (
-                <button
+                <motion.button
                   key={entry.index}
                   ref={(el) => {
                     workTabRefs.current[idx] = el;
@@ -528,7 +577,9 @@ export function HomePage({ onNavigate, introStage = 'done' }: HomePageProps) {
                   aria-selected={isSelected}
                   tabIndex={isSelected ? 0 : -1}
                   type="button"
+                  onMouseEnter={() => setHoveredWorkIdx(idx)}
                   onClick={() => selectWorkTab(idx)}
+                  whileTap={prefersReduced ? undefined : { scale: 0.985 }}
                   onKeyDown={(e) => {
                     if (e.key === 'ArrowRight') {
                       e.preventDefault();
@@ -542,17 +593,34 @@ export function HomePage({ onNavigate, introStage = 'done' }: HomePageProps) {
                         HOME_CONTENT.featuredWork.entries.length;
                       selectWorkTab(prev);
                       workTabRefs.current[prev]?.focus();
+                    } else if (e.key === 'Home') {
+                      e.preventDefault();
+                      selectWorkTab(0);
+                      workTabRefs.current[0]?.focus();
+                    } else if (e.key === 'End') {
+                      e.preventDefault();
+                      const last = HOME_CONTENT.featuredWork.entries.length - 1;
+                      selectWorkTab(last);
+                      workTabRefs.current[last]?.focus();
                     }
                   }}
-                  className={`interactive-press relative p-5 text-left transition-colors duration-200 space-y-1.5 ${
-                    isSelected ? 'text-[#F0F2F4]' : 'hover:bg-[#151B22] text-[#A8B1BB]'
+                  className={`relative p-5 text-left transition-colors duration-200 space-y-1.5 ${
+                    isSelected ? 'text-[#F0F2F4]' : 'text-[#A8B1BB] hover:text-[#F0F2F4]'
                   }`}
                 >
+                  {isHovered && !prefersReduced && (
+                    <motion.span
+                      layoutId="home-work-hover"
+                      transition={MOTION_TOKENS.spring.indicator}
+                      aria-hidden="true"
+                      className="absolute inset-0 bg-[#151B22]"
+                    />
+                  )}
                   {isSelected && (
                     <motion.span
                       layoutId="home-work-active"
                       transition={
-                        prefersReduced ? { duration: 0.01 } : MOTION_TOKENS.spring.stiff
+                        prefersReduced ? { duration: 0.01 } : MOTION_TOKENS.spring.indicator
                       }
                       aria-hidden="true"
                       className="absolute inset-0 bg-[#202B36] border-b-2 border-[#477DFF]"
@@ -567,23 +635,28 @@ export function HomePage({ onNavigate, introStage = 'done' }: HomePageProps) {
                   <p className="relative z-10 font-display text-base sm:text-lg font-semibold text-[#F0F2F4]">
                     {entry.title}
                   </p>
-                </button>
+                </motion.button>
               );
             })}
           </div>
 
           {/* Synchronized Full-Width Exhibition Frame */}
-          <DirectionalSwap itemKey={activeWorkEntry.index} direction={workDirection}>
+          <DirectionalSwap
+            itemKey={activeWorkEntry.index}
+            direction={workDirection}
+            variant="showcase"
+          >
             <div className="grid grid-cols-1 lg:grid-cols-12 border border-[#354452] bg-[#0B1118] items-stretch">
               <div className="lg:col-span-7 overflow-hidden border-b lg:border-b-0 lg:border-r border-[#354452]">
-                <button
+                <motion.button
                   type="button"
                   onClick={() => onNavigate(activeWorkEntry.route)}
+                  whileTap={prefersReduced ? undefined : { scale: 0.994 }}
                   className="block w-full h-full text-left group"
                 >
                   {activeWorkEntry.imageKind === 'squircle' ? (
                     <div className="aspect-[16/10] lg:h-full bg-[#101923] flex items-center justify-center p-10">
-                      <div className="w-32 h-32 rounded-[22%] overflow-hidden shadow-[0_14px_32px_rgba(0,0,0,0.45)] transition-transform duration-300 group-hover:scale-[1.03]">
+                      <div className="w-32 h-32 rounded-[22%] overflow-hidden shadow-[0_14px_32px_rgba(0,0,0,0.45)] transition-transform duration-300 group-hover:scale-[1.04]">
                         <ResilientImage
                           src={activeWorkEntry.image}
                           alt={activeWorkEntry.imageAlt}
@@ -600,11 +673,11 @@ export function HomePage({ onNavigate, introStage = 'done' }: HomePageProps) {
                         alt={activeWorkEntry.imageAlt}
                         fallbackTitle={activeWorkEntry.title}
                         variant="dark"
-                        className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-[1.02]"
+                        className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-[1.03]"
                       />
                     </div>
                   )}
-                </button>
+                </motion.button>
               </div>
 
               <div className="lg:col-span-5 p-6 sm:p-10 flex flex-col justify-between gap-6 bg-[#101923]">
@@ -625,17 +698,20 @@ export function HomePage({ onNavigate, introStage = 'done' }: HomePageProps) {
                 </div>
 
                 <div className="pt-4 border-t border-[#354452]">
-                  <button
+                  <motion.button
                     type="button"
                     onClick={() => onNavigate(activeWorkEntry.route)}
-                    className="interactive-press group inline-flex items-center gap-2.5 px-6 py-3 text-sm font-semibold bg-[#477DFF] text-[#F0F2F4] hover:bg-[#72C9E8] hover:text-[#101923] whitespace-nowrap"
+                    whileHover={prefersReduced ? undefined : { y: -1 }}
+                    whileTap={prefersReduced ? undefined : { scale: 0.98, y: 1 }}
+                    transition={{ duration: MOTION_TOKENS.duration.press }}
+                    className="group inline-flex items-center gap-2.5 px-6 py-3 text-sm font-semibold bg-[#477DFF] text-[#F0F2F4] hover:bg-[#72C9E8] hover:text-[#101923] transition-colors whitespace-nowrap"
                   >
                     <span>{activeWorkEntry.cta}</span>
                     <ArrowRight
                       size={15}
                       className="transition-transform duration-200 group-hover:translate-x-1"
                     />
-                  </button>
+                  </motion.button>
                 </div>
               </div>
             </div>
@@ -667,11 +743,10 @@ export function HomePage({ onNavigate, introStage = 'done' }: HomePageProps) {
 
           <AnimatedDivider accentWidth="w-20" />
 
-          <div className="border-y border-[#354452] grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 divide-y md:divide-y-0 md:divide-x divide-[#354452]">
-            {HOME_CONTENT.currentDirection.tracks.map((track, idx) => (
-              <Reveal
+          <StaggerGroup className="border-y border-[#354452] grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 divide-y md:divide-y-0 md:divide-x divide-[#354452]">
+            {HOME_CONTENT.currentDirection.tracks.map((track) => (
+              <StaggerItem
                 key={track.code}
-                delay={idx * 0.04}
                 className="py-7 md:px-6 first:md:pl-0 last:md:pr-0 space-y-3"
               >
                 <p className="text-xs font-semibold text-[#477DFF] tabular-nums">{track.code}</p>
@@ -679,9 +754,9 @@ export function HomePage({ onNavigate, introStage = 'done' }: HomePageProps) {
                   {track.title}
                 </h3>
                 <p className="text-sm leading-relaxed text-[#A8B1BB]">{track.detail}</p>
-              </Reveal>
+              </StaggerItem>
             ))}
-          </div>
+          </StaggerGroup>
         </div>
       </section>
 
@@ -706,27 +781,42 @@ export function HomePage({ onNavigate, introStage = 'done' }: HomePageProps) {
             delay={0.05}
             className="lg:col-span-5 lg:col-start-8 divide-y divide-[#354452] border-y border-[#354452]"
           >
-            {HOME_CONTENT.closing.destinations.map((dest) => (
-              <button
-                key={dest.path}
-                type="button"
-                onClick={() => onNavigate(dest.path)}
-                className="interactive-press group w-full py-5 px-2 flex items-center justify-between text-left hover:bg-[#101923] transition-colors"
-              >
-                <span className="inline-flex items-baseline gap-4">
-                  <span className="text-xs font-semibold text-[#477DFF] tabular-nums">
-                    {dest.index}
-                  </span>
-                  <span className="link-underline font-display text-xl sm:text-2xl font-bold text-[#F0F2F4] group-hover:text-[#72C9E8] transition-colors duration-200">
-                    {dest.label}
-                  </span>
-                </span>
-                <ArrowRight
-                  size={16}
-                  className="text-[#477DFF] group-hover:text-[#72C9E8] group-hover:translate-x-1 transition-all duration-200"
-                />
-              </button>
-            ))}
+            <div onMouseLeave={() => setHoveredDestPath(null)} className="divide-y divide-[#354452]">
+              {HOME_CONTENT.closing.destinations.map((dest) => {
+                const isHovered = hoveredDestPath === dest.path;
+                return (
+                  <motion.button
+                    key={dest.path}
+                    type="button"
+                    onMouseEnter={() => setHoveredDestPath(dest.path)}
+                    onClick={() => onNavigate(dest.path)}
+                    whileTap={prefersReduced ? undefined : { scale: 0.99 }}
+                    className="relative group w-full py-5 px-3 flex items-center justify-between text-left transition-colors"
+                  >
+                    {isHovered && !prefersReduced && (
+                      <motion.span
+                        layoutId="home-directory-hover"
+                        transition={MOTION_TOKENS.spring.indicator}
+                        aria-hidden="true"
+                        className="absolute inset-0 bg-[#101923]"
+                      />
+                    )}
+                    <span className="relative z-10 inline-flex items-baseline gap-4">
+                      <span className="text-xs font-semibold text-[#477DFF] tabular-nums transition-colors group-hover:text-[#72C9E8]">
+                        {dest.index}
+                      </span>
+                      <span className="link-underline font-display text-xl sm:text-2xl font-bold text-[#F0F2F4] group-hover:text-[#72C9E8] transition-colors duration-200">
+                        {dest.label}
+                      </span>
+                    </span>
+                    <ArrowRight
+                      size={16}
+                      className="relative z-10 text-[#477DFF] group-hover:text-[#72C9E8] group-hover:translate-x-1 transition-all duration-200"
+                    />
+                  </motion.button>
+                );
+              })}
+            </div>
           </Reveal>
         </div>
       </section>

@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import {
   AnimatePresence,
   motion,
@@ -12,18 +12,26 @@ import { MOTION_TOKENS } from './MotionPrimitives';
 
 interface NavbarProps {
   currentBase: string;
+  routeKey: string;
   onNavigate: (path: string) => void;
   hiddenDuringIntro?: boolean;
 }
 
 export function Navbar({
   currentBase,
+  routeKey,
   onNavigate,
   hiddenDuringIntro = false,
 }: NavbarProps) {
   const [scrolled, setScrolled] = useState(false);
   const [mobileOpen, setMobileOpen] = useState(false);
+  const [hoveredPath, setHoveredPath] = useState<string | null>(null);
+  const [navSweepId, setNavSweepId] = useState(0);
   const prefersReduced = useReducedMotion();
+
+  const menuTriggerRef = useRef<HTMLButtonElement | null>(null);
+  const closeButtonRef = useRef<HTMLButtonElement | null>(null);
+  const firstMountRef = useRef(true);
 
   const { scrollYProgress } = useScroll();
   const scaleProgress = useSpring(scrollYProgress, {
@@ -31,6 +39,14 @@ export function Navbar({
     damping: 32,
     restDelta: 0.001,
   });
+
+  useEffect(() => {
+    if (firstMountRef.current) {
+      firstMountRef.current = false;
+      return;
+    }
+    setNavSweepId((id) => id + 1);
+  }, [routeKey]);
 
   useEffect(() => {
     const onScroll = () => {
@@ -43,8 +59,12 @@ export function Navbar({
 
   useEffect(() => {
     if (!mobileOpen) return;
+    closeButtonRef.current?.focus();
     const onKeyDown = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') setMobileOpen(false);
+      if (e.key === 'Escape') {
+        setMobileOpen(false);
+        menuTriggerRef.current?.focus();
+      }
     };
     document.addEventListener('keydown', onKeyDown);
     document.body.style.overflow = 'hidden';
@@ -55,6 +75,7 @@ export function Navbar({
   }, [mobileOpen]);
 
   const handleNav = (path: string) => {
+    setNavSweepId((id) => id + 1);
     setMobileOpen(false);
     onNavigate(path);
   };
@@ -70,111 +91,160 @@ export function Navbar({
         } ${
           scrolled
             ? 'bg-[#0B1118]/95 backdrop-blur-md border-b border-[#354452]'
-            : 'bg-[#101923]/75 backdrop-blur-sm border-b border-[#354452]/50'
+            : 'bg-[#101923]/78 backdrop-blur-sm border-b border-[#354452]/55'
         }`}
       >
         <div className="max-w-7xl mx-auto px-5 sm:px-8 h-16 flex items-center justify-between gap-8">
           {/* Zone 1: Clean Brand Wordmark */}
-          <a
+          <motion.a
             href="#/"
             onClick={(e) => {
               e.preventDefault();
               handleNav('/');
             }}
-            className="interactive-press group inline-flex items-center gap-3 whitespace-nowrap shrink-0"
+            whileTap={prefersReduced ? undefined : { scale: 0.98 }}
+            transition={{ duration: MOTION_TOKENS.duration.press }}
+            className="group inline-flex items-center gap-3 whitespace-nowrap shrink-0"
           >
             <span
               aria-hidden="true"
-              className="inline-flex items-center justify-center w-8 h-8 border border-[#354452] bg-[#151B22] text-[11px] font-semibold tracking-wider text-[#72C9E8] transition-colors duration-200 group-hover:border-[#477DFF] group-hover:text-[#F0F2F4]"
+              className="inline-flex items-center justify-center w-8 h-8 border border-[#354452] bg-[#151B22] text-[11px] font-semibold tracking-wider text-[#72C9E8] transition-all duration-200 group-hover:border-[#477DFF] group-hover:bg-[#202B36] group-hover:text-[#F0F2F4]"
             >
               {BRAND.monogram}
             </span>
             <span className="font-display text-sm sm:text-[15px] font-semibold tracking-[0.06em] uppercase text-[#F0F2F4] transition-colors duration-200 group-hover:text-[#72C9E8]">
               {BRAND.name}
             </span>
-          </a>
+          </motion.a>
 
-          {/* Zone 2: Six Primary Destinations (Single-Line Typography, Active Cobalt Indicator) */}
+          {/* Zone 2: Six Primary Destinations (Gliding Hover + Active Cobalt Indicator) */}
           <nav
             aria-label="Primary"
-            className="hidden lg:flex items-center gap-7 xl:gap-8 text-xs font-medium tracking-[0.09em] uppercase"
+            onMouseLeave={() => setHoveredPath(null)}
+            className="hidden lg:flex items-center gap-3 xl:gap-4 text-xs font-medium tracking-[0.09em] uppercase"
           >
             {PRIMARY_NAV.map((item) => {
               const isActive = currentBase === item.path;
+              const isHovered = hoveredPath === item.path && !isActive;
+
               return (
-                <a
+                <motion.a
                   key={item.path}
                   href={`#${item.path}`}
+                  onMouseEnter={() => setHoveredPath(item.path)}
                   onClick={(e) => {
                     e.preventDefault();
                     handleNav(item.path);
                   }}
+                  whileTap={prefersReduced ? undefined : { scale: 0.97, y: 1 }}
+                  transition={{ duration: MOTION_TOKENS.duration.press }}
                   aria-current={isActive ? 'page' : undefined}
-                  className={`interactive-press group relative py-2.5 inline-flex items-baseline gap-1.5 whitespace-nowrap shrink-0 transition-colors duration-200 ${
+                  className={`group relative px-2.5 py-2.5 inline-flex items-baseline gap-1.5 whitespace-nowrap shrink-0 transition-colors duration-150 ${
                     isActive
                       ? 'text-[#F0F2F4]'
                       : 'text-[#A8B1BB] hover:text-[#F0F2F4]'
                   }`}
                 >
-                  <span
-                    className={`text-[10px] tabular-nums transition-colors duration-200 ${
-                      isActive
-                        ? 'text-[#72C9E8]'
-                        : 'text-[#A8B1BB]/60 group-hover:text-[#72C9E8]'
-                    }`}
-                  >
-                    {item.index}
-                  </span>
-                  <span className={!isActive ? 'link-underline' : ''}>{item.label}</span>
+                  {/* Subtle sliding hover underline track for inactive destinations */}
+                  {isHovered && !prefersReduced && (
+                    <motion.span
+                      layoutId="nav-hover-indicator"
+                      transition={MOTION_TOKENS.spring.indicator}
+                      aria-hidden="true"
+                      className="absolute inset-x-1 bottom-0 h-[1px] bg-[#72C9E8]/65"
+                    />
+                  )}
 
+                  {/* Active cobalt destination indicator with cyan edge */}
                   {isActive && (
                     <motion.span
                       layoutId="nav-active-indicator"
                       transition={
-                        prefersReduced ? { duration: 0.01 } : MOTION_TOKENS.spring.stiff
+                        prefersReduced
+                          ? { duration: 0.01 }
+                          : MOTION_TOKENS.spring.indicator
                       }
                       aria-hidden="true"
-                      className="absolute left-0 right-0 bottom-0 h-[2px] bg-[#477DFF]"
-                    />
+                      className="absolute inset-x-1 bottom-0 h-[2px] bg-[#477DFF]"
+                    >
+                      <span className="absolute right-0 top-0 bottom-0 w-3 bg-[#72C9E8]" />
+                    </motion.span>
                   )}
-                </a>
+
+                  <span
+                    className={`relative z-10 text-[10px] tabular-nums transition-all duration-150 ${
+                      isActive
+                        ? 'text-[#72C9E8] font-semibold'
+                        : 'text-[#A8B1BB]/60 group-hover:text-[#72C9E8] group-hover:-translate-y-px'
+                    }`}
+                  >
+                    {item.index}
+                  </span>
+                  <span className="relative z-10">{item.label}</span>
+                </motion.a>
               );
             })}
           </nav>
 
           {/* Zone 3: Mobile Drawer Trigger */}
-          <button
+          <motion.button
+            ref={menuTriggerRef}
             type="button"
             onClick={() => setMobileOpen(true)}
             aria-label="Open navigation menu"
             aria-expanded={mobileOpen}
-            className="interactive-press lg:hidden inline-flex items-center justify-center gap-2 px-3.5 h-10 border border-[#354452] bg-[#151B22] text-[#F0F2F4] hover:border-[#477DFF] shrink-0"
+            whileTap={prefersReduced ? undefined : { scale: 0.96 }}
+            transition={{ duration: MOTION_TOKENS.duration.press }}
+            className="lg:hidden inline-flex items-center justify-center gap-2 px-3.5 h-10 border border-[#354452] bg-[#151B22] text-[#F0F2F4] hover:border-[#477DFF] transition-colors shrink-0"
           >
             <span className="text-[11px] font-medium uppercase tracking-wider text-[#A8B1BB]">
               Menu
             </span>
             <Menu size={17} />
-          </button>
+          </motion.button>
         </div>
 
-        {/* Hairline Scroll Progress */}
-        {!prefersReduced && (
-          <motion.div
-            aria-hidden="true"
-            style={{ scaleX: scaleProgress }}
-            className="h-[1px] bg-[#477DFF]/80 origin-left"
-          />
-        )}
+        {/* Coordinated Route Sweep & Scroll Progress Hairline */}
+        <div className="relative h-[1px] w-full overflow-hidden bg-transparent">
+          {!prefersReduced && (
+            <motion.div
+              aria-hidden="true"
+              style={{ scaleX: scaleProgress }}
+              className="h-full bg-[#477DFF]/80 origin-left"
+            />
+          )}
+          <AnimatePresence>
+            {navSweepId > 0 && !prefersReduced && (
+              <motion.div
+                key={navSweepId}
+                aria-hidden="true"
+                initial={{ x: '-100%', opacity: 0.95 }}
+                animate={{ x: '100%', opacity: 0 }}
+                exit={{ opacity: 0 }}
+                transition={{ duration: 0.42, ease: MOTION_TOKENS.ease }}
+                className="absolute inset-y-0 left-0 w-1/2 bg-gradient-to-r from-transparent via-[#72C9E8] to-[#477DFF]"
+              />
+            )}
+          </AnimatePresence>
+        </div>
       </header>
 
       {/* Mobile Fullscreen Navigation Overlay */}
       <AnimatePresence>
         {mobileOpen && (
           <motion.div
-            initial={prefersReduced ? { opacity: 1 } : { opacity: 0 }}
-            animate={{ opacity: 1 }}
-            exit={{ opacity: 0 }}
-            transition={{ duration: 0.24, ease: MOTION_TOKENS.ease }}
+            initial={
+              prefersReduced
+                ? { opacity: 1 }
+                : { opacity: 0, clipPath: 'inset(0% 0% 100% 0%)' }
+            }
+            animate={{ opacity: 1, clipPath: 'inset(0% 0% 0% 0%)' }}
+            exit={
+              prefersReduced
+                ? { opacity: 0 }
+                : { opacity: 0, clipPath: 'inset(0% 0% 100% 0%)' }
+            }
+            transition={{ duration: 0.28, ease: MOTION_TOKENS.ease }}
             className="fixed inset-0 z-50 bg-[#0B1118] text-[#F0F2F4] flex flex-col justify-between p-6 sm:p-8 lg:hidden overflow-y-auto"
             role="dialog"
             aria-modal="true"
@@ -189,14 +259,19 @@ export function Navbar({
                   {BRAND.name}
                 </span>
               </div>
-              <button
+              <motion.button
+                ref={closeButtonRef}
                 type="button"
-                onClick={() => setMobileOpen(false)}
+                onClick={() => {
+                  setMobileOpen(false);
+                  menuTriggerRef.current?.focus();
+                }}
                 aria-label="Close navigation menu"
-                className="interactive-press inline-flex items-center justify-center w-11 h-11 border border-[#354452] bg-[#151B22] text-[#F0F2F4] hover:border-[#477DFF] transition-colors"
+                whileTap={prefersReduced ? undefined : { scale: 0.94 }}
+                className="inline-flex items-center justify-center w-11 h-11 border border-[#354452] bg-[#151B22] text-[#F0F2F4] hover:border-[#477DFF] transition-colors"
               >
                 <X size={20} />
-              </button>
+              </motion.button>
             </div>
 
             <nav className="flex flex-col my-auto py-6">
@@ -210,32 +285,44 @@ export function Navbar({
                       animate={{ y: '0%', opacity: 1 }}
                       exit={prefersReduced ? undefined : { y: '40%', opacity: 0 }}
                       transition={{
-                        duration: 0.34,
-                        delay: idx * 0.04,
+                        duration: 0.32,
+                        delay: idx * 0.035,
                         ease: MOTION_TOKENS.ease,
                       }}
+                      whileTap={prefersReduced ? undefined : { x: 4, scale: 0.99 }}
                       onClick={(e) => {
                         e.preventDefault();
                         handleNav(item.path);
                       }}
-                      className={`interactive-press py-4 flex items-center justify-between transition-colors ${
+                      className={`py-4 flex items-center justify-between transition-colors ${
                         isActive
                           ? 'text-[#72C9E8]'
-                          : 'text-[#F0F2F4] hover:text-[#477DFF]'
+                          : 'text-[#F0F2F4] active:text-[#72C9E8]'
                       }`}
                     >
                       <div className="flex items-baseline gap-4">
-                        <span className="text-xs text-[#477DFF] tabular-nums">
+                        <span
+                          className={`text-xs tabular-nums ${
+                            isActive ? 'text-[#72C9E8] font-semibold' : 'text-[#477DFF]'
+                          }`}
+                        >
                           {item.index}
                         </span>
                         <span className="font-display text-2xl sm:text-3xl font-semibold tracking-tight uppercase">
                           {item.label}
                         </span>
                       </div>
-                      <ArrowUpRight
-                        size={18}
-                        className={isActive ? 'text-[#72C9E8]' : 'text-[#A8B1BB]/60'}
-                      />
+                      <div className="inline-flex items-center gap-2.5">
+                        {isActive && (
+                          <span className="text-[11px] uppercase tracking-wider text-[#72C9E8]">
+                            Active
+                          </span>
+                        )}
+                        <ArrowUpRight
+                          size={18}
+                          className={isActive ? 'text-[#72C9E8]' : 'text-[#A8B1BB]/60'}
+                        />
+                      </div>
                     </motion.a>
                   </div>
                 );

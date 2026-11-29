@@ -110,3 +110,31 @@ export function filterVaultEntries<T extends { category: string }>(
   if (category === 'All') return items;
   return items.filter((item) => item.category === category);
 }
+
+const ROUTE_ORDER: Record<string, number> = {
+  '/': 0,
+  '/roblox': 1,
+  '/innovation': 2,
+  '/game-vault': 3,
+  '/creative-lab': 4,
+  '/about': 5,
+  '/contact': 6,
+};
+
+/**
+ * Returns 1 for forward/drill-in navigation and -1 for backward/drill-out navigation
+ * so page transitions align cleanly with the site's 01 -> 06 spatial index.
+ */
+export function getRouteTransitionDirection(
+  prevRoute: ParsedRoute,
+  nextRoute: ParsedRoute
+): 1 | -1 {
+  if (prevRoute.base === nextRoute.base) {
+    if (!prevRoute.param && nextRoute.param) return 1;
+    if (prevRoute.param && !nextRoute.param) return -1;
+    return 1;
+  }
+  const prevIdx = ROUTE_ORDER[prevRoute.base] ?? 0;
+  const nextIdx = ROUTE_ORDER[nextRoute.base] ?? 0;
+  return nextIdx >= prevIdx ? 1 : -1;
+}

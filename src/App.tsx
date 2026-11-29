@@ -1,4 +1,5 @@
 import { useCallback, useState } from 'react';
+import { MotionConfig } from 'motion/react';
 import { CinematicIntro } from './components/CinematicIntro';
 import { Navbar } from './components/Navbar';
 import { Footer } from './components/Footer';
@@ -25,7 +26,7 @@ function getInitialIntroStage(): IntroStage {
 }
 
 export default function App() {
-  const { route, navigate } = useHashRoute();
+  const { route, direction, navigate, flushScrollToTop } = useHashRoute();
   const [introStage, setIntroStage] = useState<IntroStage>(getInitialIntroStage);
 
   const handleIntroComplete = useCallback(() => {
@@ -55,23 +56,32 @@ export default function App() {
   const hideNavbarForIntro = introStage !== 'done' && introStage !== 5;
 
   return (
-    <div className="min-h-screen flex flex-col bg-[#101923] text-[#F0F2F4] overflow-x-clip">
-      <CinematicIntro
-        stage={introStage}
-        onStageChange={setIntroStage}
-        onComplete={handleIntroComplete}
-      />
-      <Navbar
-        currentBase={route.base}
-        onNavigate={navigate}
-        hiddenDuringIntro={hideNavbarForIntro}
-      />
+    <MotionConfig reducedMotion="user">
+      <div className="min-h-screen flex flex-col bg-[#101923] text-[#F0F2F4] overflow-x-clip">
+        <CinematicIntro
+          stage={introStage}
+          onStageChange={setIntroStage}
+          onComplete={handleIntroComplete}
+        />
+        <Navbar
+          currentBase={route.base}
+          routeKey={route.full}
+          onNavigate={navigate}
+          hiddenDuringIntro={hideNavbarForIntro}
+        />
 
-      <main className="flex-1">
-        <PageTransition routeKey={route.full}>{renderPage()}</PageTransition>
-      </main>
+        <main className="flex-1">
+          <PageTransition
+            routeKey={route.full}
+            direction={direction}
+            onExitComplete={flushScrollToTop}
+          >
+            {renderPage()}
+          </PageTransition>
+        </main>
 
-      <Footer onNavigate={navigate} />
-    </div>
+        <Footer onNavigate={navigate} />
+      </div>
+    </MotionConfig>
   );
 }

@@ -1,6 +1,7 @@
 @import "tailwindcss";
 
 :root {
+  color-scheme: dark;
   --bg-midnight: #101923;
   --bg-charcoal: #151b22;
   --bg-obsidian: #0b1118;
@@ -11,6 +12,12 @@
   --text-primary: #f0f2f4;
   --text-muted: #a8b1bb;
   --text-light-surface: #101923;
+
+  --ease-architect: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-symmetric: cubic-bezier(0.65, 0, 0.35, 1);
+  --duration-press: 110ms;
+  --duration-hover: 180ms;
+  --duration-ui: 240ms;
 }
 
 @theme {
@@ -32,6 +39,32 @@
 }
 
 @layer base {
+  html,
+  body,
+  * {
+    scrollbar-width: none;
+    -ms-overflow-style: none;
+  }
+
+  html::-webkit-scrollbar,
+  body::-webkit-scrollbar,
+  *::-webkit-scrollbar {
+    display: none;
+    width: 0;
+    height: 0;
+    background: transparent;
+  }
+
+  html::-webkit-scrollbar-track,
+  html::-webkit-scrollbar-thumb,
+  body::-webkit-scrollbar-track,
+  body::-webkit-scrollbar-thumb,
+  *::-webkit-scrollbar-track,
+  *::-webkit-scrollbar-thumb {
+    display: none;
+    background: transparent;
+  }
+
   html {
     font-family: var(--font-sans);
     color: var(--text-primary);
@@ -51,6 +84,7 @@
   button,
   a {
     cursor: pointer;
+    -webkit-tap-highlight-color: transparent;
   }
 
   *:focus-visible {
@@ -74,25 +108,93 @@
   background-color: currentColor;
   transform: scaleX(0);
   transform-origin: right;
-  transition: transform 0.24s cubic-bezier(0.16, 1, 0.3, 1);
+  transition: transform var(--duration-ui) var(--ease-architect);
 }
 
-.group:hover .link-underline::after,
-.link-underline:hover::after {
-  transform: scaleX(1);
-  transform-origin: left;
+@media (hover: hover) {
+  .group:hover .link-underline::after,
+  .link-underline:hover::after {
+    transform: scaleX(1);
+    transform-origin: left;
+  }
 }
 
 .interactive-press {
   transition:
-    transform 0.14s cubic-bezier(0.16, 1, 0.3, 1),
-    background-color 0.18s cubic-bezier(0.16, 1, 0.3, 1),
-    border-color 0.18s cubic-bezier(0.16, 1, 0.3, 1),
-    color 0.18s cubic-bezier(0.16, 1, 0.3, 1);
+    transform var(--duration-press) var(--ease-architect),
+    background-color var(--duration-hover) var(--ease-architect),
+    border-color var(--duration-hover) var(--ease-architect),
+    color var(--duration-hover) var(--ease-architect),
+    opacity var(--duration-hover) var(--ease-architect);
 }
 
 .interactive-press:active:not(:disabled) {
-  transform: scale(0.985);
+  transform: scale(0.982) translateY(1px);
+}
+
+/* Engineered precision slider */
+.range-engineered {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 100%;
+  height: 20px;
+  background: transparent;
+  cursor: pointer;
+}
+
+.range-engineered::-webkit-slider-runnable-track {
+  height: 3px;
+  background: #2b3845;
+  border-radius: 0;
+  transition: background-color var(--duration-hover) var(--ease-architect);
+}
+
+.range-engineered::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 12px;
+  height: 16px;
+  margin-top: -6.5px;
+  background: #72c9e8;
+  border: 1px solid #477dff;
+  border-radius: 0;
+  transition:
+    transform var(--duration-press) var(--ease-architect),
+    background-color var(--duration-hover) var(--ease-architect),
+    border-color var(--duration-hover) var(--ease-architect);
+}
+
+.range-engineered:hover::-webkit-slider-thumb {
+  background: #f0f2f4;
+  border-color: #72c9e8;
+  transform: scaleY(1.12);
+}
+
+.range-engineered:active::-webkit-slider-thumb {
+  background: #477dff;
+  transform: scale(0.94, 1.05);
+}
+
+.range-engineered::-moz-range-track {
+  height: 3px;
+  background: #2b3845;
+  border-radius: 0;
+}
+
+.range-engineered::-moz-range-thumb {
+  width: 12px;
+  height: 16px;
+  background: #72c9e8;
+  border: 1px solid #477dff;
+  border-radius: 0;
+  transition:
+    transform var(--duration-press) var(--ease-architect),
+    background-color var(--duration-hover) var(--ease-architect);
+}
+
+.range-engineered:hover::-moz-range-thumb {
+  background: #f0f2f4;
+  transform: scaleY(1.12);
 }
 
 @keyframes scrollPulse {
@@ -107,7 +209,7 @@
 }
 
 .animate-scroll-line {
-  animation: scrollPulse 2.8s cubic-bezier(0.16, 1, 0.3, 1) infinite;
+  animation: scrollPulse 2.8s var(--ease-architect) infinite;
 }
 
 @media (prefers-reduced-motion: reduce) {

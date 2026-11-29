@@ -1,6 +1,6 @@
-import { FormEvent, useState } from 'react';
+import { FormEvent, useEffect, useRef, useState } from 'react';
 import { AnimatePresence, motion, useReducedMotion } from 'motion/react';
-import { ArrowUpRight, CheckCircle2, Copy } from 'lucide-react';
+import { AlertCircle, ArrowUpRight, Check, CheckCircle2, Copy } from 'lucide-react';
 import { BRAND } from '../data/siteContent';
 import { ContactFormFields, validateContactForm } from '../utils/platformLogic';
 import { MOTION_TOKENS } from '../components/MotionPrimitives';
@@ -20,12 +20,23 @@ const TOPIC_OPTIONS: DropdownOption[] = [
   { value: 'Creative Lab', label: 'Creative Lab', hint: 'Motion curves, VFX & branding' },
 ];
 
+type CopyState = 'idle' | 'copied' | 'error';
+
 export function ContactPage() {
   const prefersReduced = useReducedMotion();
   const [fields, setFields] = useState<ContactFormFields>(INITIAL_FIELDS);
   const [errors, setErrors] = useState<Partial<Record<keyof ContactFormFields, string>>>({});
   const [submitted, setSubmitted] = useState(false);
-  const [copied, setCopied] = useState(false);
+  const [copyState, setCopyState] = useState<CopyState>('idle');
+  const copyTimerRef = useRef<number | null>(null);
+
+  useEffect(() => {
+    return () => {
+      if (copyTimerRef.current) {
+        window.clearTimeout(copyTimerRef.current);
+      }
+    };
+  }, []);
 
   const handleSubmit = (e: FormEvent) => {
     e.preventDefault();
@@ -36,17 +47,45 @@ export function ContactPage() {
     }
     setErrors({});
     setSubmitted(true);
-    setCopied(false);
+    setCopyState('idle');
   };
 
   const formattedNote = `Topic: ${fields.topic}\nFrom: ${fields.name.trim()} (${fields.email.trim()})\n\n${fields.message.trim()}`;
 
+  const scheduleCopyReset = () => {
+    if (copyTimerRef.current) {
+      window.clearTimeout(copyTimerRef.current);
+    }
+    copyTimerRef.current = window.setTimeout(() => {
+      setCopyState('idle');
+    }, 2200);
+  };
+
   const handleCopyDraft = async () => {
     try {
-      await navigator.clipboard.writeText(formattedNote);
-      setCopied(true);
+      if (navigator.clipboard?.writeText) {
+        await navigator.clipboard.writeText(formattedNote);
+      } else {
+        throw new Error('Clipboard API unavailable');
+      }
+      setCopyState('copied');
+      scheduleCopyReset();
     } catch {
-      setCopied(false);
+      try {
+        const temp = document.createElement('textarea');
+        temp.value = formattedNote;
+        temp.setAttribute('readonly', '');
+        temp.style.position = 'fixed';
+        temp.style.opacity = '0';
+        document.body.appendChild(temp);
+        temp.select();
+        const ok = document.execCommand('copy');
+        document.body.removeChild(temp);
+        setCopyState(ok ? 'copied' : 'error');
+      } catch {
+        setCopyState('error');
+      }
+      scheduleCopyReset();
     }
   };
 
@@ -87,12 +126,13 @@ export function ContactPage() {
               </p>
               <div className="divide-y divide-[#354452] border-y border-[#354452]">
                 {BRAND.socials.map((social) => (
-                  <a
+                  <motion.a
                     key={social.label}
                     href={social.href}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="interactive-press group py-4 flex items-center justify-between gap-4 text-sm text-[#F0F2F4] hover:text-[#72C9E8] transition-colors"
+                    whileTap={prefersReduced ? undefined : { scale: 0.99 }}
+                    className="group py-4 flex items-center justify-between gap-4 text-sm text-[#F0F2F4] hover:text-[#72C9E8] transition-colors"
                   >
                     <span className="link-underline font-semibold">{social.label}</span>
                     <span className="inline-flex items-center gap-1.5 font-mono text-xs text-[#A8B1BB] group-hover:text-[#72C9E8] transition-colors">
@@ -102,7 +142,7 @@ export function ContactPage() {
                         className="transition-transform duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
                       />
                     </span>
-                  </a>
+                  </motion.a>
                 ))}
               </div>
             </div>
@@ -132,24 +172,49 @@ export function ContactPage() {
                     {formattedNote}
                   </pre>
                   <div className="flex flex-wrap items-center gap-4 pt-2">
-                    <button
+                    <motion.button
                       type="button"
+                      whileHover={prefersReduced ? undefined : { y: -1 }}
+                      whileTap={prefersReduced ? undefined : { scale: 0.98, y: 1 }}
+                      transition={{ duration: MOTION_TOKENS.duration.press }}
                       onClick={handleCopyDraft}
-                      className="interactive-press inline-flex items-center gap-2 px-6 py-3 text-sm font-semibold bg-[#477DFF] text-[#F0F2F4] hover:bg-[#72C9E8] hover:text-[#101923] transition-colors whitespace-nowrap"
+                      className={`inline-flex items-center gap-2 px-6 py-3 text-sm font-semibold transition-colors whitespace-nowrap ${
+                        copyState === 'copied'
+                          ? 'bg-[#72C9E8] text-[#101923]'
+                          : copyState === 'error'
+                            ? 'bg-[#E5A94C] text-[#101923]'
+                            : 'bg-[#477DFF] text-[#F0F2F4] hover:bg-[#72C9E8] hover:text-[#101923]'
+                      }`}
                     >
-                      <Copy size={15} />
-                      <span>{copied ? 'Copied to Clipboard' : 'Copy Formatted Note'}</span>
-                    </button>
-                    <button
+                      {copyState === 'copied' ? (
+                        <Check size={15} />
+                      ) : copyState === 'error' ? (
+                        <AlertCircle size={15} />
+                      ) : (
+                        <Copy size={15} />
+                      )}
+                      <span>
+                        {copyState === 'copied'
+                          ? 'Copied to Clipboard'
+                          : copyState === 'error'
+                            ? 'Copy Unavailable'
+                            : 'Copy Formatted Note'}
+                      </span>
+                    </motion.button>
+                    <motion.button
                       type="button"
+                      whileHover={prefersReduced ? undefined : { y: -1 }}
+                      whileTap={prefersReduced ? undefined : { scale: 0.98, y: 1 }}
+                      transition={{ duration: MOTION_TOKENS.duration.press }}
                       onClick={() => {
                         setSubmitted(false);
                         setFields(INITIAL_FIELDS);
+                        setCopyState('idle');
                       }}
-                      className="interactive-press px-5 py-3 text-sm font-semibold border border-[#354452] text-[#F0F2F4] hover:border-[#477DFF] hover:text-[#72C9E8] transition-colors whitespace-nowrap"
+                      className="px-5 py-3 text-sm font-semibold border border-[#354452] text-[#F0F2F4] hover:border-[#477DFF] hover:text-[#72C9E8] transition-colors whitespace-nowrap"
                     >
                       Draft Another Note
-                    </button>
+                    </motion.button>
                   </div>
                 </motion.div>
               ) : (
@@ -178,16 +243,23 @@ export function ContactPage() {
                       <input
                         type="text"
                         value={fields.name}
+                        aria-invalid={Boolean(errors.name)}
+                        aria-describedby={errors.name ? 'contact-name-err' : undefined}
                         onChange={(e) => {
                           setFields((prev) => ({ ...prev, name: e.target.value }));
                           if (errors.name) setErrors((prev) => ({ ...prev, name: undefined }));
                         }}
                         placeholder="Your name"
-                        className="w-full px-3.5 py-2.5 text-sm bg-[#0B1118] border border-[#354452] text-[#F0F2F4] focus:border-[#477DFF] transition-colors"
+                        className={`w-full px-3.5 py-2.5 text-sm bg-[#0B1118] border text-[#F0F2F4] transition-colors ${
+                          errors.name
+                            ? 'border-[#E5A94C] focus:border-[#E5A94C]'
+                            : 'border-[#354452] hover:border-[#72C9E8]/60 focus:border-[#477DFF]'
+                        }`}
                       />
                       <AnimatePresence>
                         {errors.name && (
                           <motion.span
+                            id="contact-name-err"
                             initial={prefersReduced ? false : { opacity: 0, y: -4 }}
                             animate={{ opacity: 1, y: 0 }}
                             exit={{ opacity: 0, y: -4 }}
@@ -205,16 +277,23 @@ export function ContactPage() {
                       <input
                         type="email"
                         value={fields.email}
+                        aria-invalid={Boolean(errors.email)}
+                        aria-describedby={errors.email ? 'contact-email-err' : undefined}
                         onChange={(e) => {
                           setFields((prev) => ({ ...prev, email: e.target.value }));
                           if (errors.email) setErrors((prev) => ({ ...prev, email: undefined }));
                         }}
                         placeholder="you@domain.com"
-                        className="w-full px-3.5 py-2.5 text-sm bg-[#0B1118] border border-[#354452] text-[#F0F2F4] focus:border-[#477DFF] transition-colors"
+                        className={`w-full px-3.5 py-2.5 text-sm bg-[#0B1118] border text-[#F0F2F4] transition-colors ${
+                          errors.email
+                            ? 'border-[#E5A94C] focus:border-[#E5A94C]'
+                            : 'border-[#354452] hover:border-[#72C9E8]/60 focus:border-[#477DFF]'
+                        }`}
                       />
                       <AnimatePresence>
                         {errors.email && (
                           <motion.span
+                            id="contact-email-err"
                             initial={prefersReduced ? false : { opacity: 0, y: -4 }}
                             animate={{ opacity: 1, y: 0 }}
                             exit={{ opacity: 0, y: -4 }}
@@ -242,16 +321,23 @@ export function ContactPage() {
                     <textarea
                       rows={5}
                       value={fields.message}
+                      aria-invalid={Boolean(errors.message)}
+                      aria-describedby={errors.message ? 'contact-message-err' : undefined}
                       onChange={(e) => {
                         setFields((prev) => ({ ...prev, message: e.target.value }));
                         if (errors.message) setErrors((prev) => ({ ...prev, message: undefined }));
                       }}
                       placeholder="Share a note, feedback, or project idea..."
-                      className="w-full px-3.5 py-2.5 text-sm bg-[#0B1118] border border-[#354452] text-[#F0F2F4] focus:border-[#477DFF] resize-y transition-colors"
+                      className={`w-full px-3.5 py-2.5 text-sm bg-[#0B1118] border text-[#F0F2F4] resize-y transition-colors ${
+                        errors.message
+                          ? 'border-[#E5A94C] focus:border-[#E5A94C]'
+                          : 'border-[#354452] hover:border-[#72C9E8]/60 focus:border-[#477DFF]'
+                      }`}
                     />
                     <AnimatePresence>
                       {errors.message && (
                         <motion.span
+                          id="contact-message-err"
                           initial={prefersReduced ? false : { opacity: 0, y: -4 }}
                           animate={{ opacity: 1, y: 0 }}
                           exit={{ opacity: 0, y: -4 }}
@@ -268,12 +354,15 @@ export function ContactPage() {
                     <span className="font-mono text-[11px] text-[#A8B1BB]">
                       Client-side validation · Zero server storage
                     </span>
-                    <button
+                    <motion.button
                       type="submit"
-                      className="interactive-press px-7 py-3 text-sm font-semibold bg-[#477DFF] text-[#F0F2F4] hover:bg-[#72C9E8] hover:text-[#101923] transition-colors whitespace-nowrap"
+                      whileHover={prefersReduced ? undefined : { y: -1 }}
+                      whileTap={prefersReduced ? undefined : { scale: 0.98, y: 1 }}
+                      transition={{ duration: MOTION_TOKENS.duration.press }}
+                      className="px-7 py-3 text-sm font-semibold bg-[#477DFF] text-[#F0F2F4] hover:bg-[#72C9E8] hover:text-[#101923] transition-colors whitespace-nowrap"
                     >
                       Format Note
-                    </button>
+                    </motion.button>
                   </div>
                 </motion.form>
               )}

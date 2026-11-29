@@ -6,7 +6,6 @@ import {
   ArrowUpRight,
   Maximize2,
   Minimize2,
-  ZoomIn,
 } from 'lucide-react';
 import {
   filterVaultGames,
@@ -24,7 +23,6 @@ import {
   Reveal,
 } from '../components/MotionPrimitives';
 import { DirectionalSwap, SegmentedTabs, TabOption } from '../components/InteractiveUI';
-import { LightboxItem, LightboxModal } from '../components/LightboxModal';
 
 interface GameVaultPageProps {
   selectedSlug?: string;
@@ -56,7 +54,6 @@ export function GameVaultPage({ selectedSlug, onNavigate }: GameVaultPageProps) 
   const [detailTab, setDetailTab] = useState<DetailTab>('all');
   const [detailDirection, setDetailDirection] = useState(1);
   const [expandedStage, setExpandedStage] = useState(false);
-  const [lightboxIndex, setLightboxIndex] = useState<number | null>(null);
   const stageRef = useRef<HTMLDivElement | null>(null);
   const switcherRefs = useRef<Array<HTMLButtonElement | null>>([]);
 
@@ -76,7 +73,6 @@ export function GameVaultPage({ selectedSlug, onNavigate }: GameVaultPageProps) 
   );
 
   useEffect(() => {
-    setLightboxIndex(null);
     setDetailTab('all');
     setExpandedStage(false);
   }, [selectedSlug]);
@@ -124,16 +120,6 @@ export function GameVaultPage({ selectedSlug, onNavigate }: GameVaultPageProps) 
         </div>
       );
     }
-
-    const activeLightboxItem: LightboxItem | null =
-      lightboxIndex !== null && game.screenshots[lightboxIndex]
-        ? {
-            title: game.screenshots[lightboxIndex].label,
-            caption: game.screenshots[lightboxIndex].note,
-            src: game.screenshots[lightboxIndex].src,
-            alt: game.screenshots[lightboxIndex].label,
-          }
-        : null;
 
     const showControls = detailTab === 'all' || detailTab === 'controls';
     const showUpdates = detailTab === 'all' || detailTab === 'updates';
@@ -331,11 +317,9 @@ export function GameVaultPage({ selectedSlug, onNavigate }: GameVaultPageProps) 
                 Screenshots & Media Plates
               </p>
               {game.screenshots.map((shot, idx) => (
-                <button
+                <div
                   key={idx}
-                  type="button"
-                  onClick={() => setLightboxIndex(idx)}
-                  className="interactive-press w-full text-left block border border-[#354452] hover:border-[#477DFF] bg-[#0B1118] overflow-hidden group transition-colors"
+                  className="w-full block border border-[#354452] bg-[#0B1118] overflow-hidden"
                 >
                   <ImageClipReveal>
                     <div className="aspect-[16/10] w-full overflow-hidden">
@@ -345,50 +329,19 @@ export function GameVaultPage({ selectedSlug, onNavigate }: GameVaultPageProps) 
                         fallbackTitle={shot.label}
                         fallbackSubtitle={shot.note}
                         variant="dark"
-                        className="w-full h-full object-cover group-hover:scale-[1.02] transition-transform duration-700"
+                        className="w-full h-full object-cover"
                       />
                     </div>
                   </ImageClipReveal>
-                  <div className="p-4 bg-[#101923] border-t border-[#354452] flex items-center justify-between gap-4">
-                    <div>
-                      <p className="font-semibold text-sm text-[#F0F2F4]">{shot.label}</p>
-                      <p className="text-xs text-[#A8B1BB] mt-0.5">{shot.note}</p>
-                    </div>
-                    <ZoomIn size={15} className="text-[#72C9E8] shrink-0 transition-transform duration-200 group-hover:scale-110" />
+                  <div className="p-4 bg-[#101923] border-t border-[#354452]">
+                    <p className="font-semibold text-sm text-[#F0F2F4]">{shot.label}</p>
+                    <p className="text-xs text-[#A8B1BB] mt-0.5">{shot.note}</p>
                   </div>
-                </button>
+                </div>
               ))}
             </div>
           </div>
         </section>
-
-        <LightboxModal
-          item={activeLightboxItem}
-          onClose={() => setLightboxIndex(null)}
-          onPrev={
-            game.screenshots.length > 1
-              ? () =>
-                  setLightboxIndex((prev) =>
-                    prev === null
-                      ? 0
-                      : (prev - 1 + game.screenshots.length) % game.screenshots.length
-                  )
-              : undefined
-          }
-          onNext={
-            game.screenshots.length > 1
-              ? () =>
-                  setLightboxIndex((prev) =>
-                    prev === null ? 0 : (prev + 1) % game.screenshots.length
-                  )
-              : undefined
-          }
-          positionLabel={
-            lightboxIndex !== null && game.screenshots.length > 1
-              ? `0${lightboxIndex + 1} / 0${game.screenshots.length}`
-              : undefined
-          }
-        />
       </div>
     );
   }

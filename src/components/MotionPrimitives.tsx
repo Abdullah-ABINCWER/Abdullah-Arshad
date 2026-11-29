@@ -7,24 +7,36 @@ import {
   useTransform,
 } from 'motion/react';
 
+/* -------------------------------------------------------------------------- */
+/* Shared Motion Language Tokens                                              */
+/* -------------------------------------------------------------------------- */
 export const MOTION_TOKENS = {
   ease: [0.16, 1, 0.3, 1] as [number, number, number, number],
+  easeInOut: [0.65, 0, 0.35, 1] as [number, number, number, number],
   easeExit: [0.4, 0, 1, 1] as [number, number, number, number],
   spring: {
-    stiff: { type: 'spring' as const, stiffness: 440, damping: 34, mass: 0.8 },
-    smooth: { type: 'spring' as const, stiffness: 320, damping: 30, mass: 0.9 },
+    indicator: { type: 'spring' as const, stiffness: 460, damping: 36, mass: 0.8 },
+    stiff: { type: 'spring' as const, stiffness: 420, damping: 34, mass: 0.85 },
+    smooth: { type: 'spring' as const, stiffness: 300, damping: 30, mass: 0.9 },
   },
   duration: {
-    micro: 0.14,
+    press: 0.11,
+    micro: 0.15,
     fast: 0.18,
     ui: 0.24,
-    swap: 0.24,
+    swap: 0.26,
+    expand: 0.28,
     reveal: 0.48,
-    mask: 0.42,
-    page: 0.19,
+    mask: 0.44,
+    page: 0.22,
+    pageOut: 0.15,
+    pageIn: 0.26,
   },
 };
 
+/* -------------------------------------------------------------------------- */
+/* Scroll Entrance Primitives (Never block critical interaction or reading)   */
+/* -------------------------------------------------------------------------- */
 interface RevealProps {
   children: ReactNode;
   delay?: number;
@@ -61,6 +73,79 @@ export function Reveal({
   );
 }
 
+interface StaggerGroupProps {
+  children: ReactNode;
+  className?: string;
+  stagger?: number;
+}
+
+export function StaggerGroup({
+  children,
+  className = '',
+  stagger = 0.05,
+}: StaggerGroupProps) {
+  const prefersReduced = useReducedMotion();
+
+  if (prefersReduced) {
+    return <div className={className}>{children}</div>;
+  }
+
+  return (
+    <motion.div
+      initial="hidden"
+      whileInView="visible"
+      viewport={{ once: true, amount: 0.08 }}
+      variants={{
+        hidden: {},
+        visible: {
+          transition: {
+            staggerChildren: stagger,
+          },
+        },
+      }}
+      className={className}
+    >
+      {children}
+    </motion.div>
+  );
+}
+
+export function StaggerItem({
+  children,
+  className = '',
+}: {
+  children: ReactNode;
+  className?: string;
+}) {
+  const prefersReduced = useReducedMotion();
+
+  if (prefersReduced) {
+    return <div className={className}>{children}</div>;
+  }
+
+  return (
+    <motion.div
+      variants={{
+        hidden: { opacity: 0.01, y: 10 },
+        visible: {
+          opacity: 1,
+          y: 0,
+          transition: {
+            duration: MOTION_TOKENS.duration.reveal,
+            ease: MOTION_TOKENS.ease,
+          },
+        },
+      }}
+      className={className}
+    >
+      {children}
+    </motion.div>
+  );
+}
+
+/* -------------------------------------------------------------------------- */
+/* Typographic Mask Reveal                                                    */
+/* -------------------------------------------------------------------------- */
 interface MaskedTextRevealProps {
   lines: { text: string; accent?: boolean }[];
   delay?: number;
@@ -106,7 +191,7 @@ export function MaskedTextReveal({
             animate={active ? { y: '0%', opacity: 1 } : { y: '102%', opacity: 0 }}
             transition={{
               duration: MOTION_TOKENS.duration.mask,
-              delay: active ? delay + lineIdx * 0.08 : 0,
+              delay: active ? delay + lineIdx * 0.075 : 0,
               ease: MOTION_TOKENS.ease,
             }}
             className="block"
@@ -119,15 +204,32 @@ export function MaskedTextReveal({
   );
 }
 
+/* -------------------------------------------------------------------------- */
+/* Varied Image Clip-Path & Mask Reveals                                      */
+/* -------------------------------------------------------------------------- */
+export type ImageRevealVariant = 'curtain' | 'aperture' | 'horizontal' | 'pan';
+
 interface ImageClipRevealProps {
   children: ReactNode;
   delay?: number;
+  variant?: ImageRevealVariant;
   className?: string;
 }
+
+const IMAGE_CLIP_VARIANTS: Record<
+  ImageRevealVariant,
+  { initialClip: string; initialScale: number }
+> = {
+  curtain: { initialClip: 'inset(6% 0% 6% 0%)', initialScale: 1.02 },
+  aperture: { initialClip: 'inset(4% 4% 4% 4%)', initialScale: 1.03 },
+  horizontal: { initialClip: 'inset(0% 7% 0% 0%)', initialScale: 1.015 },
+  pan: { initialClip: 'inset(0% 0% 8% 0%)', initialScale: 1.02 },
+};
 
 export function ImageClipReveal({
   children,
   delay = 0,
+  variant = 'curtain',
   className = '',
 }: ImageClipRevealProps) {
   const prefersReduced = useReducedMotion();
@@ -136,19 +238,23 @@ export function ImageClipReveal({
     return <div className={className}>{children}</div>;
   }
 
+  const preset = IMAGE_CLIP_VARIANTS[variant];
+
   return (
     <motion.div
       initial={{
-        clipPath: 'inset(5% 0% 5% 0%)',
+        clipPath: preset.initialClip,
         opacity: 0.01,
+        scale: preset.initialScale,
       }}
       whileInView={{
         clipPath: 'inset(0% 0% 0% 0%)',
         opacity: 1,
+        scale: 1,
       }}
       viewport={{ once: true, margin: '-40px' }}
       transition={{
-        duration: 0.58,
+        duration: 0.56,
         delay,
         ease: MOTION_TOKENS.ease,
       }}
@@ -159,6 +265,9 @@ export function ImageClipReveal({
   );
 }
 
+/* -------------------------------------------------------------------------- */
+/* Animated Hairline Divider                                                  */
+/* -------------------------------------------------------------------------- */
 interface AnimatedDividerProps {
   className?: string;
   accentWidth?: string;
@@ -202,6 +311,9 @@ export function AnimatedDivider({
   );
 }
 
+/* -------------------------------------------------------------------------- */
+/* Controlled Scroll Parallax                                                 */
+/* -------------------------------------------------------------------------- */
 interface ParallaxLayerProps {
   children: ReactNode;
   offset?: number;
@@ -232,12 +344,47 @@ export function ParallaxLayer({
   );
 }
 
+/* -------------------------------------------------------------------------- */
+/* Unified Directional Page Transition System                                 */
+/* -------------------------------------------------------------------------- */
 interface PageTransitionProps {
   routeKey: string;
+  direction?: 1 | -1;
+  onExitComplete?: () => void;
   children: ReactNode;
 }
 
-export function PageTransition({ routeKey, children }: PageTransitionProps) {
+const pageVariants = {
+  initial: (dir: number) => ({
+    opacity: 0.02,
+    y: dir >= 0 ? 12 : -12,
+    clipPath: dir >= 0 ? 'inset(0% 0% 3% 0%)' : 'inset(3% 0% 0% 0%)',
+  }),
+  animate: {
+    opacity: 1,
+    y: 0,
+    clipPath: 'inset(0% 0% 0% 0%)',
+    transition: {
+      duration: MOTION_TOKENS.duration.pageIn,
+      ease: MOTION_TOKENS.ease,
+    },
+  },
+  exit: (dir: number) => ({
+    opacity: 0,
+    y: dir >= 0 ? -8 : 8,
+    transition: {
+      duration: MOTION_TOKENS.duration.pageOut,
+      ease: MOTION_TOKENS.easeExit,
+    },
+  }),
+};
+
+export function PageTransition({
+  routeKey,
+  direction = 1,
+  onExitComplete,
+  children,
+}: PageTransitionProps) {
   const prefersReduced = useReducedMotion();
 
   if (prefersReduced) {
@@ -245,16 +392,19 @@ export function PageTransition({ routeKey, children }: PageTransitionProps) {
   }
 
   return (
-    <AnimatePresence mode="wait" initial={false}>
+    <AnimatePresence
+      mode="wait"
+      initial={false}
+      custom={direction}
+      onExitComplete={onExitComplete}
+    >
       <motion.div
         key={routeKey}
-        initial={{ opacity: 0.02, y: 8 }}
-        animate={{ opacity: 1, y: 0 }}
-        exit={{ opacity: 0.02, y: -6 }}
-        transition={{
-          duration: MOTION_TOKENS.duration.page,
-          ease: MOTION_TOKENS.ease,
-        }}
+        custom={direction}
+        variants={pageVariants}
+        initial="initial"
+        animate="animate"
+        exit="exit"
       >
         {children}
       </motion.div>

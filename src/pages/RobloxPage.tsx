@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { AnimatePresence, motion, useReducedMotion } from 'motion/react';
-import { ArrowLeft, ArrowRight, ZoomIn } from 'lucide-react';
+import { ArrowLeft, ArrowRight } from 'lucide-react';
 import { ROBLOX_CONTENT } from '../data/roblox';
 import { ResilientImage } from '../components/ResilientImage';
 import {
@@ -15,7 +15,6 @@ import {
   SegmentedTabs,
   TabOption,
 } from '../components/InteractiveUI';
-import { LightboxItem, LightboxModal } from '../components/LightboxModal';
 
 interface RobloxPageProps {
   selectedSlug?: string;
@@ -57,15 +56,6 @@ export function RobloxPage({ selectedSlug, onNavigate }: RobloxPageProps) {
   const [activePipelineNode, setActivePipelineNode] = useState<number>(1);
   const [selectedAreaIdx, setSelectedAreaIdx] = useState(0);
   const [areaDirection, setAreaDirection] = useState(1);
-  const [lightboxQueue, setLightboxQueue] = useState<{ items: LightboxItem[]; index: number } | null>(null);
-
-  const openLightbox = (items: LightboxItem[], index: number) => {
-    setLightboxQueue({ items, index });
-  };
-
-  const activeLightboxItem = lightboxQueue
-    ? lightboxQueue.items[lightboxQueue.index] ?? null
-    : null;
 
   if (selectedSlug) {
     const entry = ROBLOX_CONTENT.gallery.find((item) => item.slug === selectedSlug);
@@ -121,23 +111,7 @@ export function RobloxPage({ selectedSlug, onNavigate }: RobloxPageProps) {
         <section className="py-16 sm:py-20">
           <div className="max-w-6xl mx-auto px-5 sm:px-8 grid grid-cols-1 lg:grid-cols-12 gap-10 items-start">
             <div className="lg:col-span-7">
-              <button
-                type="button"
-                onClick={() =>
-                  openLightbox(
-                    [
-                      {
-                        title: entry.title,
-                        caption: entry.placeholderSlot,
-                        src: entry.image ?? '',
-                        alt: entry.imageAlt,
-                      },
-                    ],
-                    0
-                  )
-                }
-                className="interactive-press w-full text-left group relative block border border-[#354452] hover:border-[#477DFF] bg-[#0B1118] overflow-hidden transition-colors"
-              >
+              <div className="relative block border border-[#354452] bg-[#0B1118] overflow-hidden">
                 <ImageClipReveal>
                   <div className="aspect-[16/10] w-full overflow-hidden">
                     <ResilientImage
@@ -146,15 +120,11 @@ export function RobloxPage({ selectedSlug, onNavigate }: RobloxPageProps) {
                       fallbackTitle={entry.title}
                       fallbackSubtitle={entry.placeholderSlot}
                       variant="dark"
-                      className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-[1.02]"
+                      className="w-full h-full object-cover"
                     />
                   </div>
                 </ImageClipReveal>
-                <span className="absolute bottom-3 right-3 inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium bg-[#101923]/95 border border-[#354452] text-[#F0F2F4]">
-                  <ZoomIn size={13} />
-                  <span>Inspect</span>
-                </span>
-              </button>
+              </div>
             </div>
 
             <div className="lg:col-span-5 space-y-6 pt-2">
@@ -171,11 +141,6 @@ export function RobloxPage({ selectedSlug, onNavigate }: RobloxPageProps) {
             </div>
           </div>
         </section>
-
-        <LightboxModal
-          item={activeLightboxItem}
-          onClose={() => setLightboxQueue(null)}
-        />
       </div>
     );
   }
@@ -442,49 +407,28 @@ export function RobloxPage({ selectedSlug, onNavigate }: RobloxPageProps) {
 
           {/* Studio Screenshot Plates */}
           <div className="grid grid-cols-1 md:grid-cols-2 gap-8 pt-4">
-            {ROBLOX_CONTENT.tacticalFps.screenshotSlots.map((slot, idx) => {
-              const plateItems: LightboxItem[] = ROBLOX_CONTENT.tacticalFps.screenshotSlots.map(
-                (s) => ({
-                  title: s.label,
-                  caption: s.caption,
-                  src: s.src,
-                  alt: s.caption,
-                })
-              );
-              return (
-                <div key={slot.id} className="group space-y-3">
-                  <button
-                    type="button"
-                    onClick={() => openLightbox(plateItems, idx)}
-                    className="interactive-press w-full text-left block relative aspect-[16/9] border border-[#354452] group-hover:border-[#477DFF] bg-[#0B1118] overflow-hidden transition-colors"
-                  >
-                    <ImageClipReveal>
-                      <div className="aspect-[16/9] w-full overflow-hidden">
-                        <ResilientImage
-                          src={slot.src}
-                          alt={slot.caption}
-                          fallbackTitle={slot.label}
-                          fallbackSubtitle={slot.caption}
-                          variant="dark"
-                          className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-[1.02]"
-                        />
-                      </div>
-                    </ImageClipReveal>
-                    <span className="absolute bottom-3 right-3 inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium bg-[#101923]/95 border border-[#354452] text-[#F0F2F4] group-hover:border-[#477DFF] transition-colors">
-                      <ZoomIn size={13} />
-                      <span>Inspect</span>
-                    </span>
-                  </button>
-                  <div className="flex items-center justify-between gap-4 border-b border-[#354452] pb-3">
-                    <div className="space-y-0.5">
-                      <p className="text-xs font-semibold text-[#72C9E8]">{slot.label}</p>
-                      <p className="text-xs text-[#A8B1BB]">{slot.caption}</p>
+            {ROBLOX_CONTENT.tacticalFps.screenshotSlots.map((slot) => (
+              <div key={slot.id} className="space-y-3">
+                <div className="relative aspect-[16/9] border border-[#354452] bg-[#0B1118] overflow-hidden">
+                  <ImageClipReveal>
+                    <div className="aspect-[16/9] w-full overflow-hidden">
+                      <ResilientImage
+                        src={slot.src}
+                        alt={slot.caption}
+                        fallbackTitle={slot.label}
+                        fallbackSubtitle={slot.caption}
+                        variant="dark"
+                        className="w-full h-full object-cover"
+                      />
                     </div>
-                    <ZoomIn size={14} className="text-[#477DFF] shrink-0" />
-                  </div>
+                  </ImageClipReveal>
                 </div>
-              );
-            })}
+                <div className="border-b border-[#354452] pb-3 space-y-0.5">
+                  <p className="text-xs font-semibold text-[#72C9E8]">{slot.label}</p>
+                  <p className="text-xs text-[#A8B1BB]">{slot.caption}</p>
+                </div>
+              </div>
+            ))}
           </div>
         </div>
       </section>
@@ -675,116 +619,65 @@ export function RobloxPage({ selectedSlug, onNavigate }: RobloxPageProps) {
           </Reveal>
 
           <div className="divide-y divide-[#354452] border-b border-[#354452]">
-            {ROBLOX_CONTENT.gallery.map((item, idx) => {
-              const galleryItems: LightboxItem[] = ROBLOX_CONTENT.gallery.map((g) => ({
-                title: g.title,
-                caption: g.placeholderSlot,
-                src: g.image ?? '',
-                alt: g.imageAlt,
-              }));
-              return (
-                <article
-                  key={item.slug}
-                  className="py-10 grid grid-cols-1 lg:grid-cols-12 gap-8 items-center group"
-                >
-                  <div className="lg:col-span-5">
+            {ROBLOX_CONTENT.gallery.map((item) => (
+              <article
+                key={item.slug}
+                className="py-10 grid grid-cols-1 lg:grid-cols-12 gap-8 items-center group"
+              >
+                <div className="lg:col-span-5">
+                  <button
+                    type="button"
+                    onClick={() => onNavigate(`/roblox/${item.slug}`)}
+                    className="interactive-press block w-full text-left aspect-[16/10] border border-[#354452] group-hover:border-[#477DFF] bg-[#0B1118] overflow-hidden transition-colors"
+                  >
+                    <ImageClipReveal>
+                      <div className="aspect-[16/10] w-full overflow-hidden">
+                        <ResilientImage
+                          src={item.image ?? ''}
+                          alt={item.imageAlt}
+                          fallbackTitle={item.title}
+                          fallbackSubtitle={item.placeholderSlot}
+                          variant="dark"
+                          className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-[1.02]"
+                        />
+                      </div>
+                    </ImageClipReveal>
+                  </button>
+                </div>
+
+                <div className="lg:col-span-7 space-y-4">
+                  <div className="flex flex-wrap items-center gap-3 text-xs font-medium text-[#A8B1BB]">
+                    <span className="text-[#477DFF] tabular-nums">{item.index}</span>
+                    <span aria-hidden="true">·</span>
+                    <span>{item.category}</span>
+                    <span aria-hidden="true">·</span>
+                    <span className="text-[#72C9E8]">{item.status}</span>
+                  </div>
+                  <h3 className="font-display text-3xl font-bold text-[#F0F2F4]">
+                    {item.title}
+                  </h3>
+                  <p className="text-sm sm:text-base leading-relaxed text-[#A8B1BB]">
+                    {item.summary}
+                  </p>
+                  <div className="pt-2">
                     <button
                       type="button"
                       onClick={() => onNavigate(`/roblox/${item.slug}`)}
-                      className="interactive-press block w-full text-left aspect-[16/10] border border-[#354452] group-hover:border-[#477DFF] bg-[#0B1118] overflow-hidden transition-colors"
+                      className="interactive-press group/btn inline-flex items-center gap-2 text-sm font-semibold text-[#477DFF] hover:text-[#72C9E8]"
                     >
-                      <ImageClipReveal>
-                        <div className="aspect-[16/10] w-full overflow-hidden">
-                          <ResilientImage
-                            src={item.image ?? ''}
-                            alt={item.imageAlt}
-                            fallbackTitle={item.title}
-                            fallbackSubtitle={item.placeholderSlot}
-                            variant="dark"
-                            className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-[1.02]"
-                          />
-                        </div>
-                      </ImageClipReveal>
+                      <span className="link-underline">Open Project Notes</span>
+                      <ArrowRight
+                        size={15}
+                        className="transition-transform duration-200 group-hover/btn:translate-x-1"
+                      />
                     </button>
                   </div>
-
-                  <div className="lg:col-span-7 space-y-4">
-                    <div className="flex flex-wrap items-center gap-3 text-xs font-medium text-[#A8B1BB]">
-                      <span className="text-[#477DFF] tabular-nums">{item.index}</span>
-                      <span aria-hidden="true">·</span>
-                      <span>{item.category}</span>
-                      <span aria-hidden="true">·</span>
-                      <span className="text-[#72C9E8]">{item.status}</span>
-                    </div>
-                    <h3 className="font-display text-3xl font-bold text-[#F0F2F4]">
-                      {item.title}
-                    </h3>
-                    <p className="text-sm sm:text-base leading-relaxed text-[#A8B1BB]">
-                      {item.summary}
-                    </p>
-                    <div className="pt-2 flex flex-wrap items-center gap-5">
-                      <button
-                        type="button"
-                        onClick={() => onNavigate(`/roblox/${item.slug}`)}
-                        className="interactive-press group/btn inline-flex items-center gap-2 text-sm font-semibold text-[#477DFF] hover:text-[#72C9E8]"
-                      >
-                        <span className="link-underline">Open Project Notes</span>
-                        <ArrowRight
-                          size={15}
-                          className="transition-transform duration-200 group-hover/btn:translate-x-1"
-                        />
-                      </button>
-                      <button
-                        type="button"
-                        onClick={() => openLightbox(galleryItems, idx)}
-                        className="interactive-press inline-flex items-center gap-1.5 text-xs font-medium text-[#A8B1BB] hover:text-[#F0F2F4]"
-                      >
-                        <ZoomIn size={13} />
-                        <span>Preview Frame</span>
-                      </button>
-                    </div>
-                  </div>
-                </article>
-              );
-            })}
+                </div>
+              </article>
+            ))}
           </div>
         </div>
       </section>
-
-      <LightboxModal
-        item={activeLightboxItem}
-        onClose={() => setLightboxQueue(null)}
-        positionLabel={
-          lightboxQueue && lightboxQueue.items.length > 1
-            ? `${String(lightboxQueue.index + 1).padStart(2, '0')} / ${String(
-                lightboxQueue.items.length
-              ).padStart(2, '0')}`
-            : undefined
-        }
-        onPrev={
-          lightboxQueue && lightboxQueue.items.length > 1
-            ? () =>
-                setLightboxQueue((prev) =>
-                  prev
-                    ? {
-                        ...prev,
-                        index: (prev.index - 1 + prev.items.length) % prev.items.length,
-                      }
-                    : null
-                )
-            : undefined
-        }
-        onNext={
-          lightboxQueue && lightboxQueue.items.length > 1
-            ? () =>
-                setLightboxQueue((prev) =>
-                  prev
-                    ? { ...prev, index: (prev.index + 1) % prev.items.length }
-                    : null
-                )
-            : undefined
-        }
-      />
     </div>
   );
 }

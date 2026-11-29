@@ -1,6 +1,6 @@
 import { useMemo, useState } from 'react';
 import { AnimatePresence, motion, useReducedMotion } from 'motion/react';
-import { ChevronDown, ZoomIn } from 'lucide-react';
+import { ChevronDown } from 'lucide-react';
 import { CREATIVE_LAB_CONTENT } from '../data/creativeLab';
 import { ResilientImage } from '../components/ResilientImage';
 import {
@@ -17,7 +17,6 @@ import {
   VectorWaveCanvas,
   VelocityCurveStudy,
 } from '../components/InteractiveExperiments';
-import { LightboxItem, LightboxModal } from '../components/LightboxModal';
 
 type LabFilter = 'All' | 'Visual Effects' | 'Digital Branding' | 'Typography';
 
@@ -34,7 +33,6 @@ export function CreativeLabPage() {
   const [expandedStudyId, setExpandedStudyId] = useState<string | null>(
     CREATIVE_LAB_CONTENT.visualDesign.items[0].id
   );
-  const [lightboxIndex, setLightboxIndex] = useState<number | null>(null);
 
   const visibleStudies = useMemo(() => {
     const items = CREATIVE_LAB_CONTENT.visualDesign.items;
@@ -56,16 +54,6 @@ export function CreativeLabPage() {
       })),
     []
   );
-
-  const activeLightboxItem: LightboxItem | null =
-    lightboxIndex !== null && visibleStudies[lightboxIndex]
-      ? {
-          title: visibleStudies[lightboxIndex].title,
-          caption: visibleStudies[lightboxIndex].editableNote,
-          src: visibleStudies[lightboxIndex].image,
-          alt: visibleStudies[lightboxIndex].imageAlt,
-        }
-      : null;
 
   return (
     <div className="bg-[#151B22] text-[#F0F2F4]">
@@ -120,10 +108,7 @@ export function CreativeLabPage() {
             <SegmentedTabs
               options={filterTabs}
               value={selectedFilter}
-              onChange={(next) => {
-                setSelectedFilter(next);
-                setLightboxIndex(null);
-              }}
+              onChange={(next) => setSelectedFilter(next)}
               layoutId="creative-lab-filter"
               ariaLabel="Filter visual design studies"
             />
@@ -164,11 +149,7 @@ export function CreativeLabPage() {
                         }`}
                       >
                         <div className={isLead ? 'lg:col-span-7' : ''}>
-                          <button
-                            type="button"
-                            onClick={() => setLightboxIndex(idx)}
-                            className="interactive-press w-full text-left block relative bg-[#0B1118] border border-[#354452] group-hover:border-[#477DFF] overflow-hidden transition-colors"
-                          >
+                          <div className="relative bg-[#0B1118] border border-[#354452] overflow-hidden">
                             <ImageClipReveal delay={idx * 0.05}>
                               <div
                                 className={`${
@@ -181,15 +162,11 @@ export function CreativeLabPage() {
                                   fallbackTitle={item.title}
                                   fallbackSubtitle={item.editableNote}
                                   variant="dark"
-                                  className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-[1.03]"
+                                  className="w-full h-full object-cover"
                                 />
                               </div>
                             </ImageClipReveal>
-                            <span className="absolute bottom-3 right-3 inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-mono bg-[#101923]/95 border border-[#354452] text-[#F0F2F4] group-hover:border-[#477DFF] transition-colors">
-                              <ZoomIn size={13} />
-                              <span>Inspect</span>
-                            </span>
-                          </button>
+                          </div>
                         </div>
 
                         <div
@@ -339,34 +316,6 @@ export function CreativeLabPage() {
           </div>
         </div>
       </section>
-
-      <LightboxModal
-        item={activeLightboxItem}
-        onClose={() => setLightboxIndex(null)}
-        onPrev={
-          visibleStudies.length > 1
-            ? () =>
-                setLightboxIndex((prev) =>
-                  prev === null
-                    ? 0
-                    : (prev - 1 + visibleStudies.length) % visibleStudies.length
-                )
-            : undefined
-        }
-        onNext={
-          visibleStudies.length > 1
-            ? () =>
-                setLightboxIndex((prev) =>
-                  prev === null ? 0 : (prev + 1) % visibleStudies.length
-                )
-            : undefined
-        }
-        positionLabel={
-          lightboxIndex !== null
-            ? `0${lightboxIndex + 1} / 0${visibleStudies.length}`
-            : undefined
-        }
-      />
     </div>
   );
 }

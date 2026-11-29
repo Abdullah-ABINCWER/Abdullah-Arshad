@@ -1,8 +1,9 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { useReducedMotion } from 'motion/react';
+import { motion, useReducedMotion } from 'motion/react';
 import { Pause, Play, RotateCcw } from 'lucide-react';
 import { computeCyclotronMetrics } from '../utils/platformLogic';
 import { detectSoftwareRenderer } from '../utils/canvasRuntime';
+import { MOTION_TOKENS } from './MotionPrimitives';
 
 /* -------------------------------------------------------------------------- */
 /* EXP-01: Cyclotron Orbit & Magnetic Field Simulator                         */
@@ -208,21 +209,32 @@ export function CyclotronSimulator() {
               Math.abs(magneticField - preset.b) < 0.05 &&
               Math.abs(deeVoltage - preset.v) < 0.05;
             return (
-              <button
+              <motion.button
                 key={preset.label}
                 type="button"
+                whileTap={prefersReduced ? undefined : { scale: 0.97 }}
                 onClick={() => {
                   setMagneticField(preset.b);
                   setDeeVoltage(preset.v);
                 }}
-                className={`interactive-press px-3 py-1.5 text-xs font-mono border transition-colors whitespace-nowrap ${
+                className={`relative px-3 py-1.5 text-xs font-mono border transition-colors whitespace-nowrap ${
                   isActive
-                    ? 'bg-[#477DFF] text-[#F0F2F4] border-[#477DFF]'
+                    ? 'text-[#F0F2F4] border-[#477DFF]'
                     : 'bg-[#151B22] text-[#A8B1BB] border-[#354452] hover:border-[#72C9E8] hover:text-[#F0F2F4]'
                 }`}
               >
-                {preset.label}
-              </button>
+                {isActive && (
+                  <motion.span
+                    layoutId="cyclotron-preset-active"
+                    transition={
+                      prefersReduced ? { duration: 0.01 } : MOTION_TOKENS.spring.indicator
+                    }
+                    aria-hidden="true"
+                    className="absolute inset-0 bg-[#477DFF]"
+                  />
+                )}
+                <span className="relative z-10">{preset.label}</span>
+              </motion.button>
             );
           })}
         </div>
@@ -241,7 +253,7 @@ export function CyclotronSimulator() {
             step={0.1}
             value={magneticField}
             onChange={(e) => setMagneticField(Number(e.target.value))}
-            className="w-full accent-[#477DFF]"
+            className="range-engineered"
           />
         </label>
 
@@ -257,27 +269,37 @@ export function CyclotronSimulator() {
             step={0.1}
             value={deeVoltage}
             onChange={(e) => setDeeVoltage(Number(e.target.value))}
-            className="w-full accent-[#477DFF]"
+            className="range-engineered"
           />
         </label>
 
         <div className="sm:col-span-4 flex items-center justify-end gap-2">
-          <button
+          <motion.button
             type="button"
+            whileTap={prefersReduced ? undefined : { scale: 0.97 }}
             onClick={() => setRunning((prev) => !prev)}
-            className="interactive-press inline-flex items-center gap-1.5 px-4 py-2 text-xs font-semibold bg-[#477DFF] text-[#F0F2F4] hover:bg-[#72C9E8] hover:text-[#101923] transition-colors whitespace-nowrap shrink-0"
+            className="inline-flex items-center gap-1.5 px-4 py-2 text-xs font-semibold bg-[#477DFF] text-[#F0F2F4] hover:bg-[#72C9E8] hover:text-[#101923] transition-colors whitespace-nowrap shrink-0"
           >
             {running ? <Pause size={13} /> : <Play size={13} />}
             <span>{running ? 'Pause' : 'Resume'}</span>
-          </button>
-          <button
+          </motion.button>
+          <motion.button
             type="button"
+            whileTap={prefersReduced ? undefined : { scale: 0.94 }}
             onClick={() => setResetNonce((n) => n + 1)}
             aria-label="Reset particle orbit"
-            className="interactive-press inline-flex items-center justify-center w-9 h-9 border border-[#354452] text-[#F0F2F4] hover:border-[#477DFF] hover:text-[#72C9E8] transition-colors"
+            className="inline-flex items-center justify-center w-9 h-9 border border-[#354452] text-[#F0F2F4] hover:border-[#477DFF] hover:text-[#72C9E8] transition-colors"
           >
-            <RotateCcw size={13} />
-          </button>
+            <motion.span
+              key={resetNonce}
+              initial={prefersReduced || resetNonce === 0 ? false : { rotate: -180 }}
+              animate={{ rotate: 0 }}
+              transition={{ duration: 0.32, ease: MOTION_TOKENS.ease }}
+              className="inline-flex"
+            >
+              <RotateCcw size={13} />
+            </motion.span>
+          </motion.button>
         </div>
       </div>
     </div>
@@ -293,9 +315,40 @@ function cubicBezierY(t: number, y1: number, y2: number): number {
 }
 
 export function VelocityCurveStudy() {
+  const prefersReduced = useReducedMotion();
   const [peakTension, setPeakTension] = useState(0.88);
   const [tailSettle, setTailSettle] = useState(0.98);
   const [scrub, setScrub] = useState(0.45);
+  const [playing, setPlaying] = useState(false);
+
+  useEffect(() => {
+    if (!playing) return;
+    if (prefersReduced) {
+      setScrub(1);
+      setPlaying(false);
+      return;
+    }
+
+    let rafId = 0;
+    const durationMs = 1400;
+    const startTime = performance.now();
+
+    const tick = (now: number) => {
+      const elapsed = now - startTime;
+      const progress = Math.min(1, elapsed / durationMs);
+      setScrub(Number(progress.toFixed(3)));
+      if (progress < 1) {
+        rafId = window.requestAnimationFrame(tick);
+      } else {
+        setPlaying(false);
+      }
+    };
+
+    rafId = window.requestAnimationFrame(tick);
+    return () => {
+      if (rafId) window.cancelAnimationFrame(rafId);
+    };
+  }, [playing, prefersReduced]);
 
   const curvePoints = useMemo(() => {
     const pts: string[] = [];
@@ -322,28 +375,57 @@ export function VelocityCurveStudy() {
     <div className="space-y-4">
       <div className="bg-[#101923] border border-[#354452] p-5 sm:p-6 text-[#F0F2F4] space-y-5">
         <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[#354452] pb-4">
-          <span className="font-mono text-xs text-[#72C9E8]">Curve Presets</span>
+          <div className="flex items-center gap-3">
+            <span className="font-mono text-xs text-[#72C9E8]">Curve Presets</span>
+            <motion.button
+              type="button"
+              whileTap={prefersReduced ? undefined : { scale: 0.96 }}
+              onClick={() => {
+                if (playing) {
+                  setPlaying(false);
+                } else {
+                  setScrub(0);
+                  setPlaying(true);
+                }
+              }}
+              className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold bg-[#477DFF] text-[#F0F2F4] hover:bg-[#72C9E8] hover:text-[#101923] transition-colors whitespace-nowrap"
+            >
+              {playing ? <Pause size={12} /> : <Play size={12} />}
+              <span>{playing ? 'Stop Ramp' : 'Play Speed Ramp'}</span>
+            </motion.button>
+          </div>
           <div className="flex flex-wrap items-center gap-2">
             {CURVE_PRESETS.map((preset) => {
               const isActive =
                 Math.abs(peakTension - preset.snap) < 0.03 &&
                 Math.abs(tailSettle - preset.settle) < 0.03;
               return (
-                <button
+                <motion.button
                   key={preset.label}
                   type="button"
+                  whileTap={prefersReduced ? undefined : { scale: 0.97 }}
                   onClick={() => {
                     setPeakTension(preset.snap);
                     setTailSettle(preset.settle);
                   }}
-                  className={`interactive-press px-3 py-1.5 text-xs font-mono border transition-colors whitespace-nowrap ${
+                  className={`relative px-3 py-1.5 text-xs font-mono border transition-colors whitespace-nowrap ${
                     isActive
-                      ? 'bg-[#477DFF] text-[#F0F2F4] border-[#477DFF]'
+                      ? 'text-[#F0F2F4] border-[#477DFF]'
                       : 'bg-[#151B22] text-[#A8B1BB] border-[#354452] hover:border-[#72C9E8] hover:text-[#F0F2F4]'
                   }`}
                 >
-                  {preset.label}
-                </button>
+                  {isActive && (
+                    <motion.span
+                      layoutId="velocity-preset-active"
+                      transition={
+                        prefersReduced ? { duration: 0.01 } : MOTION_TOKENS.spring.indicator
+                      }
+                      aria-hidden="true"
+                      className="absolute inset-0 bg-[#477DFF]"
+                    />
+                  )}
+                  <span className="relative z-10">{preset.label}</span>
+                </motion.button>
               );
             })}
           </div>
@@ -388,19 +470,21 @@ export function VelocityCurveStudy() {
             <div className="space-y-3 pt-1">
               <div className="space-y-1">
                 <span className="font-mono text-[10px] text-[#A8B1BB]">Linear</span>
-                <div className="h-2 bg-[#0B1118] relative">
+                <div className="h-2 bg-[#0B1118] relative overflow-hidden">
                   <div
-                    className="w-3 h-2 bg-[#A8B1BB] absolute top-0 transition-[left] duration-75"
-                    style={{ left: `calc(${scrub * 100}% - 6px)` }}
+                    className="h-2 w-full bg-[#A8B1BB]/75 origin-left"
+                    style={{ transform: `scaleX(${Math.max(0.02, scrub)})` }}
                   />
                 </div>
               </div>
               <div className="space-y-1">
                 <span className="font-mono text-[10px] text-[#72C9E8]">Velocity Ramp</span>
-                <div className="h-2 bg-[#0B1118] relative">
+                <div className="h-2 bg-[#0B1118] relative overflow-hidden">
                   <div
-                    className="w-3 h-2 bg-[#477DFF] absolute top-0 transition-[left] duration-75"
-                    style={{ left: `calc(${Math.min(1, Math.max(0, activeProgress)) * 100}% - 6px)` }}
+                    className="h-2 w-full bg-[#477DFF] origin-left"
+                    style={{
+                      transform: `scaleX(${Math.max(0.02, Math.min(1, activeProgress))})`,
+                    }}
                   />
                 </div>
               </div>
@@ -421,8 +505,11 @@ export function VelocityCurveStudy() {
             max={1}
             step={0.01}
             value={scrub}
-            onChange={(e) => setScrub(Number(e.target.value))}
-            className="w-full accent-[#477DFF]"
+            onChange={(e) => {
+              setPlaying(false);
+              setScrub(Number(e.target.value));
+            }}
+            className="range-engineered"
           />
         </label>
 
@@ -438,7 +525,7 @@ export function VelocityCurveStudy() {
             step={0.02}
             value={peakTension}
             onChange={(e) => setPeakTension(Number(e.target.value))}
-            className="w-full accent-[#477DFF]"
+            className="range-engineered"
           />
         </label>
 
@@ -454,7 +541,7 @@ export function VelocityCurveStudy() {
             step={0.02}
             value={tailSettle}
             onChange={(e) => setTailSettle(Number(e.target.value))}
-            className="w-full accent-[#477DFF]"
+            className="range-engineered"
           />
         </label>
       </div>
@@ -639,7 +726,7 @@ export function VectorWaveCanvas() {
             max={24}
             value={lineCount}
             onChange={(e) => setLineCount(Number(e.target.value))}
-            className="w-full accent-[#477DFF]"
+            className="range-engineered"
           />
         </label>
 
@@ -654,7 +741,7 @@ export function VectorWaveCanvas() {
             max={50}
             value={amplitude}
             onChange={(e) => setAmplitude(Number(e.target.value))}
-            className="w-full accent-[#477DFF]"
+            className="range-engineered"
           />
         </label>
       </div>
@@ -666,9 +753,11 @@ export function VectorWaveCanvas() {
 /* EXP-04: Lissajous & Harmonic Phase Interference Matrix                     */
 /* -------------------------------------------------------------------------- */
 export function HarmonicPhaseMatrix() {
+  const prefersReduced = useReducedMotion();
   const [freqRatioX, setFreqRatioX] = useState(3);
   const [freqRatioY, setFreqRatioY] = useState(4);
   const [phaseShiftDeg, setPhaseShiftDeg] = useState(45);
+  const [resetCount, setResetCount] = useState(0);
 
   const pathData = useMemo(() => {
     const delta = (phaseShiftDeg * Math.PI) / 180;
@@ -725,22 +814,33 @@ export function HarmonicPhaseMatrix() {
               freqRatioY === preset.y &&
               phaseShiftDeg === preset.phi;
             return (
-              <button
+              <motion.button
                 key={preset.label}
                 type="button"
+                whileTap={prefersReduced ? undefined : { scale: 0.97 }}
                 onClick={() => {
                   setFreqRatioX(preset.x);
                   setFreqRatioY(preset.y);
                   setPhaseShiftDeg(preset.phi);
                 }}
-                className={`interactive-press px-3 py-1.5 text-xs font-mono border transition-colors whitespace-nowrap ${
+                className={`relative px-3 py-1.5 text-xs font-mono border transition-colors whitespace-nowrap ${
                   isActive
-                    ? 'bg-[#477DFF] text-[#F0F2F4] border-[#477DFF]'
+                    ? 'text-[#F0F2F4] border-[#477DFF]'
                     : 'bg-[#151B22] text-[#A8B1BB] border-[#354452] hover:border-[#72C9E8] hover:text-[#F0F2F4]'
                 }`}
               >
-                {preset.label}
-              </button>
+                {isActive && (
+                  <motion.span
+                    layoutId="harmonic-preset-active"
+                    transition={
+                      prefersReduced ? { duration: 0.01 } : MOTION_TOKENS.spring.indicator
+                    }
+                    aria-hidden="true"
+                    className="absolute inset-0 bg-[#477DFF]"
+                  />
+                )}
+                <span className="relative z-10">{preset.label}</span>
+              </motion.button>
             );
           })}
         </div>
@@ -757,7 +857,7 @@ export function HarmonicPhaseMatrix() {
             step={1}
             value={freqRatioX}
             onChange={(e) => setFreqRatioX(Number(e.target.value))}
-            className="w-full accent-[#477DFF]"
+            className="range-engineered"
           />
         </label>
 
@@ -773,7 +873,7 @@ export function HarmonicPhaseMatrix() {
             step={1}
             value={freqRatioY}
             onChange={(e) => setFreqRatioY(Number(e.target.value))}
-            className="w-full accent-[#477DFF]"
+            className="range-engineered"
           />
         </label>
 
@@ -789,22 +889,32 @@ export function HarmonicPhaseMatrix() {
             step={5}
             value={phaseShiftDeg}
             onChange={(e) => setPhaseShiftDeg(Number(e.target.value))}
-            className="w-full accent-[#477DFF]"
+            className="range-engineered"
           />
         </label>
 
-        <button
+        <motion.button
           type="button"
+          whileTap={prefersReduced ? undefined : { scale: 0.97 }}
           onClick={() => {
             setFreqRatioX(3);
             setFreqRatioY(4);
             setPhaseShiftDeg(45);
+            setResetCount((n) => n + 1);
           }}
-          className="interactive-press inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-medium text-[#F0F2F4] border border-[#354452] hover:border-[#477DFF] hover:text-[#72C9E8] transition-colors whitespace-nowrap shrink-0"
+          className="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-medium text-[#F0F2F4] border border-[#354452] hover:border-[#477DFF] hover:text-[#72C9E8] transition-colors whitespace-nowrap shrink-0"
         >
-          <RotateCcw size={13} />
+          <motion.span
+            key={resetCount}
+            initial={prefersReduced || resetCount === 0 ? false : { rotate: -180 }}
+            animate={{ rotate: 0 }}
+            transition={{ duration: 0.32, ease: MOTION_TOKENS.ease }}
+            className="inline-flex"
+          >
+            <RotateCcw size={13} />
+          </motion.span>
           <span>Reset Harmonic 3:4</span>
-        </button>
+        </motion.button>
       </div>
     </div>
   );

@@ -3,6 +3,7 @@ import test from 'node:test';
 import {
   computeCyclotronMetrics,
   filterVaultEntries,
+  getRouteTransitionDirection,
   parseHashRoute,
   validateContactForm,
 } from './platformLogic.ts';
@@ -63,4 +64,16 @@ test('filterVaultEntries filters by category accurately', () => {
   assert.equal(filterVaultEntries(sample, 'All').length, 2);
   assert.equal(filterVaultEntries(sample, 'Browser Playable').length, 1);
   assert.equal(filterVaultEntries(sample, 'Roblox Experiences')[0].slug, 'b');
+});
+
+test('getRouteTransitionDirection reflects spatial order and drill-in depth', () => {
+  const home = parseHashRoute('#/');
+  const roblox = parseHashRoute('#/roblox');
+  const robloxSlug = parseHashRoute('#/roblox/tactical-fps');
+  const lab = parseHashRoute('#/creative-lab');
+
+  assert.equal(getRouteTransitionDirection(home, roblox), 1);
+  assert.equal(getRouteTransitionDirection(lab, roblox), -1);
+  assert.equal(getRouteTransitionDirection(roblox, robloxSlug), 1);
+  assert.equal(getRouteTransitionDirection(robloxSlug, roblox), -1);
 });

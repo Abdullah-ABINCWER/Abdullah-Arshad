@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { motion, useReducedMotion } from 'motion/react';
-import { ArrowRight, ChevronDown, ShieldAlert, ZoomIn } from 'lucide-react';
+import { ArrowRight, ChevronDown, ShieldAlert } from 'lucide-react';
 import { INNOVATION_CONTENT } from '../data/innovation';
 import { ResilientImage } from '../components/ResilientImage';
 import {
@@ -12,7 +12,6 @@ import {
 } from '../components/MotionPrimitives';
 import { DirectionalSwap, ExpandablePanel } from '../components/InteractiveUI';
 import { CyclotronSimulator } from '../components/InteractiveExperiments';
-import { LightboxItem, LightboxModal } from '../components/LightboxModal';
 
 interface InnovationPageProps {
   onNavigate: (path: string) => void;
@@ -23,7 +22,6 @@ export function InnovationPage({ onNavigate }: InnovationPageProps) {
   const [selectedTopicIdx, setSelectedTopicIdx] = useState(1);
   const [topicDirection, setTopicDirection] = useState(1);
   const [showContextNote, setShowContextNote] = useState(false);
-  const [lightbox, setLightbox] = useState<LightboxItem | null>(null);
 
   const activeTopic =
     INNOVATION_CONTENT.physicsSection.topics[selectedTopicIdx] ??
@@ -57,18 +55,7 @@ export function InnovationPage({ onNavigate }: InnovationPageProps) {
           </div>
 
           <div className="lg:col-span-6 space-y-2.5">
-            <button
-              type="button"
-              onClick={() =>
-                setLightbox({
-                  title: 'Cyclotron Laboratory Reference',
-                  caption: INNOVATION_CONTENT.heroCaption,
-                  src: INNOVATION_CONTENT.heroImage,
-                  alt: INNOVATION_CONTENT.heroImageAlt,
-                })
-              }
-              className="w-full text-left block group relative border border-[#354452] hover:border-[#477DFF] bg-[#0B1118] overflow-hidden transition-colors"
-            >
+            <div className="relative border border-[#354452] bg-[#0B1118] overflow-hidden">
               <ImageClipReveal>
                 <div className="aspect-[5/4] w-full overflow-hidden">
                   <ResilientImage
@@ -76,15 +63,11 @@ export function InnovationPage({ onNavigate }: InnovationPageProps) {
                     alt={INNOVATION_CONTENT.heroImageAlt}
                     fallbackTitle="Cyclotron Reference"
                     variant="dark"
-                    className="w-full h-full object-cover object-center transition-transform duration-700 ease-out group-hover:scale-[1.02]"
+                    className="w-full h-full object-cover object-center"
                   />
                 </div>
               </ImageClipReveal>
-              <span className="absolute bottom-3 right-3 inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium bg-[#101923]/95 text-[#F0F2F4] border border-[#354452] group-hover:border-[#477DFF] transition-colors">
-                <ZoomIn size={13} />
-                <span>Inspect Plate</span>
-              </span>
-            </button>
+            </div>
             <p className="text-xs text-[#A8B1BB]">
               {INNOVATION_CONTENT.heroCaption}
             </p>
@@ -451,8 +434,6 @@ export function InnovationPage({ onNavigate }: InnovationPageProps) {
           </div>
         </div>
       </section>
-
-      <LightboxModal item={lightbox} onClose={() => setLightbox(null)} />
     </div>
   );
 }

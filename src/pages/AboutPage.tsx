@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react';
-import { motion, useReducedMotion } from 'motion/react';
+import { AnimatePresence, motion, useReducedMotion } from 'motion/react';
 import { ArrowRight } from 'lucide-react';
 import { ABOUT_CONTENT, BRAND } from '../data/siteContent';
 import { ResilientImage } from '../components/ResilientImage';
@@ -66,7 +66,7 @@ export function AboutPage({ onNavigate }: AboutPageProps) {
 
           <div className="lg:col-span-5">
             <div className="aspect-[16/10] border border-[#354452] bg-[#0B1118] overflow-hidden">
-              <ImageClipReveal>
+              <ImageClipReveal variant="aperture">
                 <div className="aspect-[16/10] w-full overflow-hidden">
                   <ResilientImage
                     src={ABOUT_CONTENT.studioVisual}
@@ -101,7 +101,7 @@ export function AboutPage({ onNavigate }: AboutPageProps) {
             </span>
           </div>
 
-          <DirectionalSwap itemKey={selectedChapter} direction={chapterDirection}>
+          <DirectionalSwap itemKey={selectedChapter} direction={chapterDirection} variant="ledger">
             <div className="divide-y divide-[#CFD7E2] border-y border-[#CFD7E2]">
               {visibleChapters.map((chapter) => (
                 <article
@@ -137,17 +137,27 @@ export function AboutPage({ onNavigate }: AboutPageProps) {
         <div className="max-w-7xl mx-auto px-5 sm:px-8 grid grid-cols-1 lg:grid-cols-12 gap-12 items-center">
           <div className="lg:col-span-5">
             <Reveal>
-              <button
+              <motion.button
                 type="button"
+                whileTap={prefersReduced ? undefined : { scale: 0.99 }}
                 onClick={() => setLatticeRotated((prev) => !prev)}
                 aria-pressed={latticeRotated}
-                className="interactive-press group w-full text-left aspect-square max-w-md border border-[#354452] hover:border-[#477DFF]/80 bg-[#0B1118] p-6 sm:p-8 flex flex-col justify-between transition-colors duration-300"
+                className="group w-full text-left aspect-square max-w-md border border-[#354452] hover:border-[#477DFF]/90 bg-[#0B1118] p-6 sm:p-8 flex flex-col justify-between transition-colors duration-300"
               >
                 <div className="flex items-center justify-between font-mono text-[11px] text-[#72C9E8]">
                   <span>{BRAND.name}</span>
-                  <span className="tabular-nums">
-                    {latticeRotated ? 'AXIS · 30°' : 'AA · 01'}
-                  </span>
+                  <AnimatePresence mode="wait">
+                    <motion.span
+                      key={latticeRotated ? 'rotated' : 'resting'}
+                      initial={prefersReduced ? false : { opacity: 0, y: -4 }}
+                      animate={{ opacity: 1, y: 0 }}
+                      exit={prefersReduced ? undefined : { opacity: 0, y: 4 }}
+                      transition={{ duration: MOTION_TOKENS.duration.micro }}
+                      className="tabular-nums"
+                    >
+                      {latticeRotated ? 'AXIS · 30°' : 'AA · 01'}
+                    </motion.span>
+                  </AnimatePresence>
                 </div>
 
                 <div className="relative flex items-center justify-center py-6">
@@ -229,11 +239,11 @@ export function AboutPage({ onNavigate }: AboutPageProps) {
                   <span className="font-display font-semibold text-[#F0F2F4]">
                     Systems · Physics · Design
                   </span>
-                  <span className="font-mono text-[11px] text-[#72C9E8]">
-                    {BRAND.tagline}
+                  <span className="font-mono text-[11px] text-[#72C9E8] group-hover:text-[#F0F2F4] transition-colors">
+                    Toggle Axis
                   </span>
                 </div>
-              </button>
+              </motion.button>
             </Reveal>
           </div>
 
@@ -252,7 +262,7 @@ export function AboutPage({ onNavigate }: AboutPageProps) {
               {ABOUT_CONTENT.principles.map((principle, idx) => (
                 <li
                   key={idx}
-                  className="py-4 flex items-baseline gap-5 text-sm sm:text-base text-[#F0F2F4]"
+                  className="py-4 px-2 -mx-2 flex items-baseline gap-5 text-sm sm:text-base text-[#F0F2F4] transition-colors hover:bg-[#151B22]"
                 >
                   <span className="font-mono text-xs text-[#477DFF] tabular-nums">
                     0{idx + 1}
@@ -263,24 +273,30 @@ export function AboutPage({ onNavigate }: AboutPageProps) {
             </ul>
 
             <div className="flex flex-wrap gap-4 pt-2">
-              <button
+              <motion.button
                 type="button"
+                whileHover={prefersReduced ? undefined : { y: -1 }}
+                whileTap={prefersReduced ? undefined : { scale: 0.98, y: 1 }}
+                transition={{ duration: MOTION_TOKENS.duration.press }}
                 onClick={() => onNavigate('/roblox')}
-                className="interactive-press group inline-flex items-center gap-2 px-6 py-3 text-sm font-semibold bg-[#477DFF] text-[#F0F2F4] hover:bg-[#72C9E8] hover:text-[#101923] transition-colors whitespace-nowrap"
+                className="group inline-flex items-center gap-2 px-6 py-3 text-sm font-semibold bg-[#477DFF] text-[#F0F2F4] hover:bg-[#72C9E8] hover:text-[#101923] transition-colors whitespace-nowrap"
               >
                 <span>Explore Roblox Work</span>
                 <ArrowRight
                   size={15}
                   className="transition-transform duration-200 group-hover:translate-x-1"
                 />
-              </button>
-              <button
+              </motion.button>
+              <motion.button
                 type="button"
+                whileHover={prefersReduced ? undefined : { y: -1 }}
+                whileTap={prefersReduced ? undefined : { scale: 0.98, y: 1 }}
+                transition={{ duration: MOTION_TOKENS.duration.press }}
                 onClick={() => onNavigate('/game-vault')}
-                className="interactive-press inline-flex items-center gap-2 px-6 py-3 text-sm font-semibold border border-[#354452] text-[#F0F2F4] hover:border-[#477DFF] hover:text-[#72C9E8] transition-colors whitespace-nowrap"
+                className="inline-flex items-center gap-2 px-6 py-3 text-sm font-semibold border border-[#354452] text-[#F0F2F4] hover:border-[#477DFF] hover:text-[#72C9E8] transition-colors whitespace-nowrap"
               >
                 <span>Visit The Game Vault</span>
-              </button>
+              </motion.button>
             </div>
           </div>
         </div>
