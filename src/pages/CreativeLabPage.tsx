@@ -199,12 +199,12 @@ export function CreativeLabPage() {
                                 className={`${
                                   item.id === 'vd-branding-system'
                                     ? 'aspect-[1672/941] h-auto bg-[#06090F]'
-                                    : isLead
-                                      ? 'aspect-[16/10]'
-                                      : 'aspect-[4/3]'
-                                } w-full overflow-hidden ${
-                                  item.id === 'vd-vfx-geometry' ? 'bg-black' : ''
-                                }`}
+                                    : item.id === 'vd-environmental-story'
+                                      ? 'aspect-[16/9] bg-[#0B1118]'
+                                      : isLead
+                                        ? 'aspect-[4/3] sm:aspect-[16/10] bg-black p-4 sm:p-8'
+                                        : 'aspect-[4/3] bg-black p-4 sm:p-6'
+                                } w-full overflow-hidden`}
                               >
                                 <ResilientImage
                                   src={item.image}
@@ -212,12 +212,9 @@ export function CreativeLabPage() {
                                   fallbackTitle={item.title}
                                   fallbackSubtitle={item.editableNote}
                                   variant="dark"
-                                  className={`w-full h-full ${
-                                    item.id === 'vd-vfx-geometry' ||
-                                    item.id === 'vd-branding-system'
-                                      ? 'object-contain object-center'
-                                      : 'object-cover object-center'
-                                  } transition-transform duration-500 ease-[cubic-bezier(0.16,1,0.3,1)] group-hover:scale-[1.025]`}
+                                  fit="contain"
+                                  paddingClassName="p-0"
+                                  className="group-hover:scale-[1.02]"
                                 />
                               </div>
                             </ImageClipReveal>

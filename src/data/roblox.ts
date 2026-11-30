@@ -6,8 +6,8 @@ export interface RobloxGalleryItem {
   slug: string;
   index: string;
   title: string;
-  category: 'Current Build' | 'Archive Concept' | 'Workflow Study';
-  status: string;
+  category: 'System Showcase' | 'Archive Concept' | 'Workflow Study';
+  status?: string;
   image?: string;
   imageAlt: string;
   placeholderSlot: string;
@@ -62,13 +62,12 @@ export const ROBLOX_CONTENT = {
   },
 
   tacticalFps: {
-    eyebrow: 'Section B · Featured Project',
+    eyebrow: 'Section B · Technical System Showcase',
     title: 'TACTICAL FPS — GAME SYSTEMS',
-    status: 'In Development',
     summary:
-      'An active tactical first-person shooter project built around prepared map geometry and spawn placements inside Roblox Studio. While I direct map layout, spawn architecture, and gameplay structure, modular Lua / Luau systems are actively explored and iterated using AI-assisted workflows.',
+      'A modular tactical first-person shooter system architecture built around prepared map geometry and spawn placements inside Roblox Studio. Map layout, spawn architecture, and gameplay structure coordinate directly with Lua / Luau combat, mobility, and match-loop modules.',
     ownershipNote:
-      'Current status: In Development — all systems below represent active mechanics in exploration and prototyping, not a finished commercial release.',
+      'Technical System Showcase — documenting the weapon switching, movement mobility, and match-loop modules operating across the Studio workspace.',
     systemGroups: [
       {
         id: 'combat',
@@ -179,17 +178,16 @@ export const ROBLOX_CONTENT = {
       slug: 'tactical-fps-systems',
       index: '01',
       title: 'Tactical FPS — Combat & Movement Architecture',
-      category: 'Current Build',
-      status: 'In Development',
+      category: 'System Showcase',
       image: tacticalArenaImg,
       imageAlt: '3D tactical greybox arena environment with spatial cover blocks',
       placeholderSlot: 'Tactical arena geometry & sightline planning study',
       summary:
-        'Prepared Studio map geometry and spawn setup paired with 12 planned combat, mobility, and match-loop systems under active prototyping.',
+        'Prepared Studio map geometry and spawn architecture integrated with 12 documented combat, mobility, and match-loop Luau modules.',
       notes: [
-        'Prepared map layout and spawn locations built directly inside Roblox Studio.',
-        'Combat, fist-mode conditional double jump, dash, and match systems actively in development.',
-        'Built around Rojo + VS Code modular code organization.',
+        'Prepared map layout and spawn architecture configured inside Roblox Studio.',
+        'Documented gameplay mechanisms covering weapon switching, fist-mode conditional double jump, directional dash, and match-loop coordination.',
+        'Structured with Rojo + VS Code modular Lua / Luau organization.',
       ],
     },
     {

@@ -174,8 +174,12 @@ export function GameVaultPage({ selectedSlug, onNavigate }: GameVaultPageProps) 
                 <span className="tabular-nums">{game.index}</span>
                 <span aria-hidden="true">·</span>
                 <span>{game.category}</span>
-                <span aria-hidden="true">·</span>
-                <span className="text-[#A8B1BB]">{game.status}</span>
+                {game.status && (
+                  <>
+                    <span aria-hidden="true">·</span>
+                    <span className="text-[#A8B1BB]">{game.status}</span>
+                  </>
+                )}
               </div>
               <h1 className="font-display text-4xl sm:text-5xl font-bold tracking-tight">
                 {game.title}
@@ -226,7 +230,7 @@ export function GameVaultPage({ selectedSlug, onNavigate }: GameVaultPageProps) 
                 </div>
               </div>
 
-              <div className={expandedStage ? 'flex-1 min-h-0' : 'aspect-video w-full'}>
+              <div className={expandedStage ? 'flex-1 min-h-0' : 'min-h-[280px] sm:min-h-[340px] lg:aspect-video w-full'}>
                 {game.embedUrl ? (
                   <iframe
                     src={game.embedUrl}
@@ -238,34 +242,34 @@ export function GameVaultPage({ selectedSlug, onNavigate }: GameVaultPageProps) 
                 ) : (
                   <div className="w-full h-full bg-mat-recessed flex flex-col items-center justify-center p-6 sm:p-10 text-center gap-5">
                     {usesRobloxEmblem ? (
-                      <div className="w-32 h-32 rounded-[22%] overflow-hidden shadow-[0_16px_38px_rgba(0,0,0,0.52)] ring-1 ring-[#354452]/70">
+                      <div className="w-24 h-24 sm:w-32 sm:h-32 rounded-[22%] overflow-hidden shadow-[0_16px_38px_rgba(0,0,0,0.52)] ring-1 ring-[#354452]/70">
                         <ResilientImage
                           src={game.coverImage}
                           alt={game.coverAlt}
                           fallbackTitle={game.title}
                           variant="dark"
-                          className="w-full h-full object-contain scale-[1.01]"
+                          fit="contain"
                         />
                       </div>
                     ) : (
-                      <div className="w-full max-w-md min-h-[190px] aspect-[16/9] border border-[#354452] overflow-hidden">
+                      <div className="w-full max-w-md border border-[#354452] overflow-hidden">
                         <ResilientImage
                           src={game.coverImage}
                           alt={game.coverAlt}
                           fallbackTitle={game.title}
                           fallbackSubtitle={game.placeholderNote}
                           variant="dark"
-                          className="w-full h-full object-cover"
+                          framed
                         />
                       </div>
                     )}
                     <div className="space-y-1.5 max-w-lg">
                       <p className="text-xs font-semibold uppercase tracking-wider text-[#72C9E8]">
-                        {game.status}
+                        {game.status ?? 'Technical System Showcase'}
                       </p>
                       <p className="text-sm text-[#A8B1BB] leading-relaxed">
                         {game.category === 'Roblox Experiences'
-                          ? 'Roblox builds run natively inside the Roblox Client rather than embedded HTML5 iframes. Use the Studio link above or review system progress below.'
+                          ? 'Roblox builds run natively inside the Roblox Client rather than embedded HTML5 iframes. Use the Studio link above or review system architecture and documented mechanics below.'
                           : 'HTML5 / WebGL embed container is ready. Attaching an embedUrl mounts the playable build directly inside this stage.'}
                       </p>
                     </div>
@@ -351,14 +355,15 @@ export function GameVaultPage({ selectedSlug, onNavigate }: GameVaultPageProps) 
                   className="group surface-architect w-full block border border-[#354452] hover:border-[#477DFF] bg-[#0B1118] overflow-hidden transition-colors duration-200"
                 >
                   <ImageClipReveal>
-                    <div className="aspect-[16/10] w-full overflow-hidden">
+                    <div className="aspect-[16/10] w-full bg-[#0B1118] overflow-hidden">
                       <ResilientImage
                         src={shot.src}
                         alt={shot.label}
                         fallbackTitle={shot.label}
                         fallbackSubtitle={shot.note}
                         variant="dark"
-                        className="w-full h-full object-cover transition-transform duration-500 ease-[cubic-bezier(0.16,1,0.3,1)] group-hover:scale-[1.025]"
+                        fit="contain"
+                        className="group-hover:scale-[1.02]"
                       />
                     </div>
                   </ImageClipReveal>
@@ -553,9 +558,9 @@ export function GameVaultPage({ selectedSlug, onNavigate }: GameVaultPageProps) 
                       className="absolute inset-0 bg-[#202B36] border-b-2 border-[#477DFF] shadow-[inset_0_1px_0_rgba(240,242,244,0.06)]"
                     />
                   )}
-                  <div className="relative z-10 flex items-center justify-between text-xs font-medium">
+                  <div className="relative z-10 flex items-center justify-between gap-2 text-xs font-medium">
                     <span className="text-[#477DFF] tabular-nums">{game.index} · {game.category}</span>
-                    <span className="text-[#72C9E8]">{game.status}</span>
+                    {game.status && <span className="text-[#72C9E8]">{game.status}</span>}
                   </div>
                   <h2
                     className={`relative z-10 font-display text-xl sm:text-2xl font-bold tracking-tight transition-colors ${
@@ -584,26 +589,26 @@ export function GameVaultPage({ selectedSlug, onNavigate }: GameVaultPageProps) 
                     className="interactive-press block w-full h-full text-left group"
                   >
                     {isRobloxEmblemAsset(activeGame.slug, activeGame.coverImage) ? (
-                      <div className="aspect-[16/10] lg:h-full bg-mat-recessed flex items-center justify-center p-10">
-                        <div className="w-32 h-32 rounded-[22%] overflow-hidden shadow-[0_16px_38px_rgba(0,0,0,0.52)] ring-1 ring-[#354452]/70 transition-transform duration-300 group-hover:scale-[1.03]">
+                      <div className="aspect-[4/3] sm:aspect-[16/10] lg:aspect-auto lg:min-h-[340px] lg:h-full bg-mat-recessed flex items-center justify-center p-8 sm:p-10">
+                        <div className="w-28 h-28 sm:w-32 sm:h-32 rounded-[22%] overflow-hidden shadow-[0_16px_38px_rgba(0,0,0,0.52)] ring-1 ring-[#354452]/70 transition-transform duration-300 group-hover:scale-[1.03]">
                           <ResilientImage
                             src={activeGame.coverImage}
                             alt={activeGame.coverAlt}
                             fallbackTitle={activeGame.title}
                             variant="dark"
-                            className="w-full h-full object-contain scale-[1.01]"
+                            fit="contain"
                           />
                         </div>
                       </div>
                     ) : (
-                      <div className="aspect-[16/10] lg:h-full w-full overflow-hidden">
+                      <div className="aspect-[16/10] lg:aspect-auto lg:min-h-[340px] lg:h-full w-full overflow-hidden">
                         <ResilientImage
                           src={activeGame.coverImage}
                           alt={activeGame.coverAlt}
                           fallbackTitle={activeGame.title}
                           fallbackSubtitle={activeGame.placeholderNote}
                           variant="dark"
-                          className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-[1.02]"
+                          className="group-hover:scale-[1.02]"
                         />
                       </div>
                     )}
@@ -614,7 +619,9 @@ export function GameVaultPage({ selectedSlug, onNavigate }: GameVaultPageProps) 
                   <div className="space-y-4">
                     <div className="flex flex-wrap items-center justify-between gap-2 text-xs font-medium">
                       <span className="text-[#72C9E8]">{activeGame.platformNote}</span>
-                      <span className="text-[#477DFF]">{activeGame.status}</span>
+                      {activeGame.status && (
+                        <span className="text-[#477DFF]">{activeGame.status}</span>
+                      )}
                     </div>
 
                     <h3 className="font-display text-2xl sm:text-3xl font-bold text-[#F0F2F4]">

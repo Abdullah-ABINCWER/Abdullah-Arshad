@@ -1,4 +1,3 @@
-import vfxMotionImg from '../assets/images/v4_vfx_motion_1795799827220.jpg';
 import vaultStageImg from '../assets/images/vault_stage_preview_1795804597989.jpg';
 import { MEDIA_ASSETS } from './mediaAssets';
 
@@ -160,9 +159,9 @@ export const HOME_CONTENT = {
         index: '01',
         title: 'Tactical FPS — Game Systems',
         category: 'Roblox Development',
-        status: 'In Development',
+        status: 'Technical System Showcase',
         summary:
-          'First-person combat foundation featuring prepared Studio map geometry, assault rifle & handgun switching, fist-mode double jump, dash utility, and match HUD.',
+          'First-person combat system architecture featuring prepared Studio map geometry, assault rifle & handgun switching, fist-mode conditional double jump, dash utility, and match HUD.',
         image: MEDIA_ASSETS.robloxLogo,
         imageAlt: 'Roblox Studio emblem',
         imageKind: 'squircle' as const,
@@ -202,8 +201,8 @@ export const HOME_CONTENT = {
         status: 'Interactive Studies',
         summary:
           'Live speed-ramp timing curves, pointer-reactive vector interference fields, harmonic phase matrices, and graphic layout studies.',
-        image: vfxMotionImg,
-        imageAlt: 'Abstract electric blue and cyan geometric VFX visual study',
+        image: MEDIA_ASSETS.vfxLogo,
+        imageAlt: 'Gold metallic VFX monogram on black background',
         imageKind: 'editorial' as const,
         route: '/creative-lab',
         cta: 'Visit Creative Lab',
@@ -221,7 +220,7 @@ export const HOME_CONTENT = {
         code: 'TRACK 01',
         title: 'Tactical FPS Mechanics & Arena Flow',
         detail:
-          'Connecting prepared map spawns with responsive fist-mode double jump, dash bursts, weapon handling, and combat HUD clarity.',
+          'Connecting prepared Studio map spawns with fist-mode conditional double jump, dash impulses, weapon switching, and combat HUD clarity.',
       },
       {
         code: 'TRACK 02',
@@ -262,7 +261,7 @@ export const ABOUT_CONTENT = {
   headline: 'BEHIND THE IDEAS.',
   quote:
     'I enjoy looking past the surface of technology and games — figuring out how systems work, testing what happens when rules change, and building ideas into interactive form.',
-  studioVisual: '/assets/aistudio/IMG_20261012_062817_695_ee003a33.jpg',
+  studioVisual: MEDIA_ASSETS.coastalPortrait,
   studioVisualAlt: 'Abdullah Arshad standing by the ocean shoreline at sunrise beneath an open coastal sky',
   chapters: [
     {
@@ -293,7 +292,7 @@ export const ABOUT_CONTENT = {
       index: '05',
       label: 'Forward Path',
       title: 'Built to evolve with upcoming releases',
-      body: 'As Tactical FPS advances, physics experiments expand, and original browser builds land inside The Game Vault, this platform serves as the live hub for everything built next.',
+      body: 'Alongside documented Tactical FPS systems, expanding physics experiments, and original browser builds inside The Game Vault, this platform serves as the central hub for interactive engineering work.',
     },
   ],
   principles: [

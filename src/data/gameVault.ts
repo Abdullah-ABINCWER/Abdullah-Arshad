@@ -17,7 +17,7 @@ export interface VaultGameEntry {
   index: string;
   title: string;
   category: Exclude<VaultCategory, 'All'>;
-  status: VaultStatus;
+  status?: VaultStatus;
   featured?: boolean;
   platformNote: string;
   coverImage: string;
@@ -108,14 +108,13 @@ export const VAULT_GAMES: VaultGameEntry[] = [
     index: '02',
     title: 'Tactical FPS — Game Systems',
     category: 'Roblox Experiences',
-    status: 'In Development',
-    platformNote: 'Roblox Studio Experience · Native Roblox Client',
+    platformNote: 'Roblox Studio Experience · Technical System Showcase',
     coverImage: MEDIA_ASSETS.robloxLogo,
     coverAlt: 'Roblox Studio emblem for Tactical FPS',
     summary:
       'First-person tactical shooter architecture built around prepared Studio map spawns, assault rifle & handgun switching, fist-mode conditional double jump, dashes, and match UI.',
     description:
-      'Developed inside Roblox Studio with Rojo and VS Code synchronization. Because Roblox experiences run natively inside the Roblox Client rather than embedded HTML5 iframes, this Vault entry documents the live controls, arena visuals, and systems progression.',
+      'Developed inside Roblox Studio with Rojo and VS Code synchronization. Because Roblox experiences run natively inside the Roblox Client rather than embedded HTML5 iframes, this Vault entry documents the live controls, arena visuals, and system interactions.',
     controls: [
       { key: 'W A S D', action: 'Movement & sprint flow' },
       { key: 'Double Space (Fists)', action: 'Conditional double jump while unarmed' },
@@ -133,9 +132,9 @@ export const VAULT_GAMES: VaultGameEntry[] = [
     ],
     updateLog: [
       {
-        version: 'Active Exploration',
-        dateLabel: 'In Development',
-        note: 'Map layout and spawn placements prepared; exploring weapon switching, movement mobility, and match loop UI.',
+        version: 'System Architecture',
+        dateLabel: 'Documented Systems',
+        note: 'Prepared Studio map spawns coordinated with assault rifle and handgun switching, fist-mode conditional double jump, directional dash, and match-loop HUD.',
       },
     ],
   },

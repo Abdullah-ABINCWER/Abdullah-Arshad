@@ -105,8 +105,12 @@ export function RobloxPage({ selectedSlug, onNavigate }: RobloxPageProps) {
                 <span className="tabular-nums">{entry.index}</span>
                 <span aria-hidden="true">·</span>
                 <span>{entry.category}</span>
-                <span aria-hidden="true">·</span>
-                <span className="text-[#A8B1BB]">{entry.status}</span>
+                {entry.status && (
+                  <>
+                    <span aria-hidden="true">·</span>
+                    <span className="text-[#A8B1BB]">{entry.status}</span>
+                  </>
+                )}
               </div>
               <h1 className="font-display text-4xl sm:text-5xl font-bold tracking-tight">
                 {entry.title}
@@ -124,16 +128,31 @@ export function RobloxPage({ selectedSlug, onNavigate }: RobloxPageProps) {
               <div className="lg:col-span-7">
                 <div className="group relative block border border-[#354452] bg-[#0B1118] surface-architect overflow-hidden">
                   <ImageClipReveal>
-                    <div className="aspect-[16/10] w-full overflow-hidden">
+                    {entry.slug === 'rojo-studio-workflow' ? (
+                      <div className="aspect-[16/10] w-full bg-mat-recessed flex items-center justify-center p-8 sm:p-10">
+                        <div className="w-32 h-32 sm:w-40 sm:h-40 rounded-[22%] overflow-hidden shadow-[0_16px_38px_rgba(0,0,0,0.52)] ring-1 ring-[#354452]/70 transition-transform duration-500 ease-out group-hover:scale-[1.03]">
+                          <ResilientImage
+                            src={entry.image ?? ''}
+                            alt={entry.imageAlt}
+                            fallbackTitle={entry.title}
+                            fallbackSubtitle={entry.placeholderSlot}
+                            variant="dark"
+                            fit="contain"
+                          />
+                        </div>
+                      </div>
+                    ) : (
                       <ResilientImage
                         src={entry.image ?? ''}
                         alt={entry.imageAlt}
                         fallbackTitle={entry.title}
                         fallbackSubtitle={entry.placeholderSlot}
                         variant="dark"
-                        className="w-full h-full object-cover transition-transform duration-700 ease-out group-hover:scale-[1.02]"
+                        framed
+                        fit="contain"
+                        className="group-hover:scale-[1.02]"
                       />
-                    </div>
+                    )}
                   </ImageClipReveal>
                 </div>
               </div>
@@ -256,14 +275,14 @@ export function RobloxPage({ selectedSlug, onNavigate }: RobloxPageProps) {
           <div className="lg:col-span-4 flex lg:justify-end">
             <Reveal className="group relative p-6 sm:p-8 bg-mat-recessed border border-[#354452] hover:border-[#477DFF] surface-architect transition-colors duration-200 inline-flex flex-col items-center gap-4">
               <FrameTicks />
-              <div className="w-32 h-32 sm:w-40 sm:h-40 rounded-[22%] overflow-hidden shadow-[0_16px_38px_rgba(0,0,0,0.55)] ring-1 ring-[#354452]/70 transition-transform duration-500 ease-out group-hover:scale-[1.03]">
+              <div className="w-28 h-28 sm:w-36 sm:h-36 md:w-40 md:h-40 rounded-[22%] overflow-hidden shadow-[0_16px_38px_rgba(0,0,0,0.55)] ring-1 ring-[#354452]/70 transition-transform duration-500 ease-out group-hover:scale-[1.03]">
                 <ResilientImage
                   src={ROBLOX_CONTENT.logo}
                   alt={ROBLOX_CONTENT.logoAlt}
                   fallbackTitle="Roblox Studio"
                   variant="dark"
-                  loading="eager"
-                  className="w-full h-full object-contain scale-[1.01]"
+                  priority
+                  fit="contain"
                 />
               </div>
               <span className="font-mono text-[11px] font-medium text-[#72C9E8] transition-colors group-hover:text-[#F0F2F4]">
@@ -335,8 +354,6 @@ export function RobloxPage({ selectedSlug, onNavigate }: RobloxPageProps) {
                 <span className="text-[#72C9E8] uppercase tracking-wider">
                   {ROBLOX_CONTENT.tacticalFps.eyebrow}
                 </span>
-                <span aria-hidden="true" className="text-[#A8B1BB]">·</span>
-                <span className="text-[#477DFF]">{ROBLOX_CONTENT.tacticalFps.status}</span>
               </div>
               <h2 className="font-display text-3xl sm:text-5xl font-bold tracking-tight">
                 {ROBLOX_CONTENT.tacticalFps.title}
@@ -401,7 +418,7 @@ export function RobloxPage({ selectedSlug, onNavigate }: RobloxPageProps) {
                 <div className="flex flex-wrap items-center gap-2 text-xs font-medium text-[#72C9E8]">
                   <span>{selectedSystem.groupLabel}</span>
                   <span aria-hidden="true" className="text-[#354452]">·</span>
-                  <span className="text-[#A8B1BB]">In Development</span>
+                  <span className="text-[#A8B1BB]">Luau System Module</span>
                 </div>
                 <h3 className="font-display text-2xl sm:text-3xl font-bold text-[#F0F2F4]">
                   {selectedSystem.name}
@@ -534,17 +551,18 @@ export function RobloxPage({ selectedSlug, onNavigate }: RobloxPageProps) {
           <div className="grid grid-cols-1 md:grid-cols-2 gap-8 pt-4">
             {ROBLOX_CONTENT.tacticalFps.screenshotSlots.map((slot) => (
               <div key={slot.id} className="group space-y-3">
-                <div className="relative aspect-[16/9] border border-[#354452] group-hover:border-[#477DFF] bg-[#0B1118] surface-architect overflow-hidden transition-colors duration-200">
+                <div className="relative aspect-[16/10] border border-[#354452] group-hover:border-[#477DFF] bg-[#0B1118] surface-architect overflow-hidden transition-colors duration-200">
                   <FrameTicks />
-                  <ImageClipReveal>
-                    <div className="aspect-[16/9] w-full overflow-hidden">
+                  <ImageClipReveal className="w-full h-full">
+                    <div className="aspect-[16/10] w-full bg-[#0B1118] overflow-hidden">
                       <ResilientImage
                         src={slot.src}
                         alt={slot.caption}
                         fallbackTitle={slot.label}
                         fallbackSubtitle={slot.caption}
                         variant="dark"
-                        className="w-full h-full object-cover transition-transform duration-700 ease-out group-hover:scale-[1.025]"
+                        fit="contain"
+                        className="group-hover:scale-[1.02]"
                       />
                     </div>
                   </ImageClipReveal>
@@ -807,17 +825,33 @@ export function RobloxPage({ selectedSlug, onNavigate }: RobloxPageProps) {
                     onClick={() => onNavigate(`/roblox/${item.slug}`)}
                     className="interactive-press block w-full text-left aspect-[16/10] border border-[#354452] group-hover:border-[#477DFF] bg-[#0B1118] surface-architect overflow-hidden transition-colors"
                   >
-                    <ImageClipReveal>
-                      <div className="aspect-[16/10] w-full overflow-hidden">
-                        <ResilientImage
-                          src={item.image ?? ''}
-                          alt={item.imageAlt}
-                          fallbackTitle={item.title}
-                          fallbackSubtitle={item.placeholderSlot}
-                          variant="dark"
-                          className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-[1.03]"
-                        />
-                      </div>
+                    <ImageClipReveal className="w-full h-full">
+                      {item.slug === 'rojo-studio-workflow' ? (
+                        <div className="aspect-[16/10] w-full bg-mat-recessed flex items-center justify-center p-6 sm:p-8">
+                          <div className="w-28 h-28 sm:w-32 sm:h-32 rounded-[22%] overflow-hidden shadow-[0_16px_38px_rgba(0,0,0,0.52)] ring-1 ring-[#354452]/70 transition-transform duration-500 group-hover:scale-[1.03]">
+                            <ResilientImage
+                              src={item.image ?? ''}
+                              alt={item.imageAlt}
+                              fallbackTitle={item.title}
+                              fallbackSubtitle={item.placeholderSlot}
+                              variant="dark"
+                              fit="contain"
+                            />
+                          </div>
+                        </div>
+                      ) : (
+                        <div className="aspect-[16/10] w-full bg-[#0B1118] overflow-hidden">
+                          <ResilientImage
+                            src={item.image ?? ''}
+                            alt={item.imageAlt}
+                            fallbackTitle={item.title}
+                            fallbackSubtitle={item.placeholderSlot}
+                            variant="dark"
+                            fit="contain"
+                            className="group-hover:scale-[1.02]"
+                          />
+                        </div>
+                      )}
                     </ImageClipReveal>
                   </button>
                 </div>
@@ -827,8 +861,12 @@ export function RobloxPage({ selectedSlug, onNavigate }: RobloxPageProps) {
                     <span className="text-[#477DFF] tabular-nums">{item.index}</span>
                     <span aria-hidden="true">·</span>
                     <span>{item.category}</span>
-                    <span aria-hidden="true">·</span>
-                    <span className="text-[#72C9E8]">{item.status}</span>
+                    {item.status && (
+                      <>
+                        <span aria-hidden="true">·</span>
+                        <span className="text-[#72C9E8]">{item.status}</span>
+                      </>
+                    )}
                   </div>
                   <h3 className="font-display text-3xl font-bold text-[#F0F2F4] transition-colors duration-200 group-hover:text-[#72C9E8]">
                     {item.title}

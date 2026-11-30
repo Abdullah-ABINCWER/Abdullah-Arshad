@@ -67,16 +67,16 @@ export function InnovationPage({ onNavigate }: InnovationPageProps) {
             <div className="group relative border border-[#354452] hover:border-[#477DFF] bg-[#0B1118] surface-architect overflow-hidden transition-colors duration-200">
               <FrameTicks />
               <ImageClipReveal>
-                <div className="aspect-[5/4] w-full overflow-hidden">
-                  <ResilientImage
-                    src={INNOVATION_CONTENT.heroImage}
-                    alt={INNOVATION_CONTENT.heroImageAlt}
-                    fallbackTitle="Cyclotron Reference"
-                    variant="dark"
-                    loading="eager"
-                    className="w-full h-full object-cover object-center transition-transform duration-700 ease-out group-hover:scale-[1.02]"
-                  />
-                </div>
+                <ResilientImage
+                  src={INNOVATION_CONTENT.heroImage}
+                  alt={INNOVATION_CONTENT.heroImageAlt}
+                  fallbackTitle="Cyclotron Reference"
+                  variant="dark"
+                  priority
+                  framed
+                  aspectClassName="aspect-[5/4]"
+                  className="group-hover:scale-[1.02]"
+                />
               </ImageClipReveal>
             </div>
             <div className="flex items-baseline justify-between gap-4 text-xs text-[#A8B1BB]">

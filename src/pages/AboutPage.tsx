@@ -64,20 +64,20 @@ export function AboutPage({ onNavigate }: AboutPageProps) {
             </blockquote>
           </div>
 
-          <div className="lg:col-span-5 space-y-2.5">
-            <div className="relative group surface-architect aspect-[16/10] border border-[#354452] hover:border-[#477DFF] bg-[#0B1118] overflow-hidden transition-colors duration-200">
+          <div className="lg:col-span-5 space-y-2.5 w-full max-w-[320px] sm:max-w-[380px] lg:max-w-[420px] mx-auto lg:mr-0">
+            <div className="relative group surface-architect aspect-[3/4] border border-[#354452] hover:border-[#477DFF] bg-[#0B1118] overflow-hidden transition-colors duration-200">
               <FrameTicks />
-              <ImageClipReveal variant="aperture">
-                <div className="aspect-[16/10] w-full overflow-hidden">
-                  <ResilientImage
-                    src={ABOUT_CONTENT.studioVisual}
-                    alt={ABOUT_CONTENT.studioVisualAlt}
-                    fallbackTitle={BRAND.name}
-                    variant="dark"
-                    loading="eager"
-                    className="w-full h-full object-cover object-[50%_44%] transition-transform duration-500 ease-[cubic-bezier(0.16,1,0.3,1)] group-hover:scale-[1.025]"
-                  />
-                </div>
+              <ImageClipReveal variant="aperture" className="w-full h-full">
+                <ResilientImage
+                  src={ABOUT_CONTENT.studioVisual}
+                  alt={ABOUT_CONTENT.studioVisualAlt}
+                  fallbackTitle={BRAND.name}
+                  variant="dark"
+                  priority
+                  framed
+                  aspectClassName="aspect-[3/4]"
+                  className="group-hover:scale-[1.02]"
+                />
               </ImageClipReveal>
             </div>
             <div className="flex items-center justify-between font-mono text-[11px] text-[#A8B1BB]">

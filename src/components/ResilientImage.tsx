@@ -1,41 +1,72 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
+import {
+  type ImageFitMode,
+  resolveImagePresentation,
+} from '../data/mediaAssets';
 
 interface ResilientImageProps {
   src: string;
   alt: string;
   className?: string;
+  frameClassName?: string;
+  aspectClassName?: string;
+  fit?: ImageFitMode;
+  positionClassName?: string;
+  backdropClassName?: string;
+  paddingClassName?: string;
+  framed?: boolean;
   fallbackTitle?: string;
   fallbackSubtitle?: string;
   variant?: 'light' | 'dark';
   loading?: 'lazy' | 'eager';
+  priority?: boolean;
 }
 
 export function ResilientImage({
   src,
   alt,
   className = '',
+  frameClassName = '',
+  aspectClassName,
+  fit,
+  positionClassName,
+  backdropClassName,
+  paddingClassName,
+  framed = false,
   fallbackTitle,
   fallbackSubtitle,
   variant = 'dark',
   loading = 'lazy',
+  priority = false,
 }: ResilientImageProps) {
+  const spec = resolveImagePresentation(src);
+  const resolvedFit = fit ?? spec.fit;
+  const resolvedPosition = positionClassName ?? spec.positionClassName;
+  const resolvedAspect = aspectClassName ?? spec.aspectClassName;
+  const resolvedBackdrop = backdropClassName ?? spec.backdropClassName;
+  const resolvedPadding = paddingClassName ?? spec.paddingClassName ?? '';
+  const resolvedLoading = priority ? 'eager' : loading;
+
+  const imgRef = useRef<HTMLImageElement | null>(null);
   const [hasError, setHasError] = useState(false);
+  const [isLoaded, setIsLoaded] = useState(false);
 
   useEffect(() => {
     setHasError(false);
+    setIsLoaded(Boolean(imgRef.current?.complete && imgRef.current.naturalWidth > 0));
   }, [src]);
 
   if (hasError || !src) {
     const isDark = variant === 'dark';
-    return (
+    const fallbackBox = (
       <div
         role="img"
         aria-label={alt}
-        className={`flex flex-col items-center justify-center p-5 sm:p-6 text-center overflow-hidden ${
+        className={`flex flex-col items-center justify-center p-5 sm:p-6 text-center overflow-hidden w-full h-full ${
           isDark
             ? 'bg-[#0B1118] text-[#A8B1BB]'
             : 'bg-[#E3E7EC] text-[#3B4652]'
-        } ${className}`}
+        } ${!framed ? className : ''}`}
       >
         <div
           className={`w-10 h-10 border flex items-center justify-center mb-3 shrink-0 ${
@@ -76,17 +107,66 @@ export function ResilientImage({
         )}
       </div>
     );
+
+    if (framed) {
+      return (
+        <div className={`relative w-full overflow-hidden ${resolvedAspect} ${frameClassName}`}>
+          {fallbackBox}
+        </div>
+      );
+    }
+
+    return fallbackBox;
+  }
+
+  const fitClass = resolvedFit === 'contain' ? 'object-contain' : 'object-cover';
+
+  const imgElement = (
+    <img
+      ref={imgRef}
+      src={src}
+      alt={alt}
+      loading={resolvedLoading}
+      fetchPriority={priority ? 'high' : undefined}
+      decoding="async"
+      referrerPolicy="no-referrer"
+      onLoad={() => setIsLoaded(true)}
+      onError={() => setHasError(true)}
+      className={`w-full h-full ${fitClass} ${resolvedPosition} transition-[opacity,transform] duration-500 ease-out ${
+        isLoaded ? 'opacity-100' : 'opacity-0'
+      } ${className}`}
+    />
+  );
+
+  if (framed) {
+    return (
+      <div
+        className={`relative w-full overflow-hidden ${resolvedAspect} ${resolvedBackdrop} ${resolvedPadding} ${frameClassName}`}
+      >
+        {!isLoaded && (
+          <div
+            aria-hidden="true"
+            className={`absolute inset-0 animate-pulse ${
+              variant === 'dark' ? 'bg-[#151B22]/75' : 'bg-[#DFE4EC]'
+            }`}
+          />
+        )}
+        {imgElement}
+      </div>
+    );
   }
 
   return (
-    <img
-      src={src}
-      alt={alt}
-      loading={loading}
-      decoding="async"
-      referrerPolicy="no-referrer"
-      onError={() => setHasError(true)}
-      className={className}
-    />
+    <div className={`relative w-full h-full overflow-hidden ${resolvedBackdrop} ${resolvedPadding}`}>
+      {!isLoaded && (
+        <div
+          aria-hidden="true"
+          className={`absolute inset-0 animate-pulse ${
+            variant === 'dark' ? 'bg-[#151B22]/75' : 'bg-[#DFE4EC]'
+          }`}
+        />
+      )}
+      {imgElement}
+    </div>
   );
 }

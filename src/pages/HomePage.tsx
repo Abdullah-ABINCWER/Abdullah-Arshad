@@ -358,25 +358,25 @@ export function HomePage({ onNavigate, introStage = 'done' }: HomePageProps) {
                   <FrameTicks />
                   <ImageClipReveal variant="aperture">
                     {areaGames.id === 'game-development' ? (
-                      <div className="aspect-[16/10] w-full bg-mat-recessed flex items-center justify-center p-10">
-                        <div className="w-36 h-36 sm:w-40 sm:h-40 rounded-[22%] overflow-hidden shadow-[0_18px_42px_rgba(0,0,0,0.55)] ring-1 ring-[#354452]/70 transition-transform duration-500 ease-out group-hover:scale-[1.04]">
+                      <div className="aspect-[4/3] sm:aspect-[16/10] w-full bg-mat-recessed flex items-center justify-center px-6 pt-6 pb-14 sm:px-10 sm:pt-8 sm:pb-16">
+                        <div className="w-28 h-28 sm:w-36 sm:h-36 md:w-40 md:h-40 rounded-[22%] overflow-hidden shadow-[0_18px_42px_rgba(0,0,0,0.55)] ring-1 ring-[#354452]/70 transition-transform duration-500 ease-out group-hover:scale-[1.03]">
                           <ResilientImage
                             src={areaGames.image}
                             alt={areaGames.imageAlt}
                             fallbackTitle={areaGames.title}
                             variant="dark"
-                            className="w-full h-full object-contain scale-[1.01]"
+                            fit="contain"
                           />
                         </div>
                       </div>
                     ) : (
-                      <div className="aspect-[16/10] w-full overflow-hidden">
+                      <div className="aspect-[4/3] sm:aspect-[16/10] w-full overflow-hidden">
                         <ResilientImage
                           src={areaGames.image}
                           alt={areaGames.imageAlt}
                           fallbackTitle={areaGames.title}
                           variant="dark"
-                          className="w-full h-full object-cover transition-transform duration-700 ease-out group-hover:scale-[1.03]"
+                          className="group-hover:scale-[1.03]"
                         />
                       </div>
                     )}
@@ -421,25 +421,25 @@ export function HomePage({ onNavigate, introStage = 'done' }: HomePageProps) {
                       variant={idx === 0 ? 'horizontal' : 'aperture'}
                     >
                       {area.id === 'technology-experimentation' ? (
-                        <div className="aspect-[16/10] w-full bg-mat-recessed flex items-center justify-center p-10">
-                          <div className="w-32 h-32 sm:w-36 sm:h-36 rounded-[22%] overflow-hidden shadow-[0_16px_38px_rgba(0,0,0,0.5)] ring-1 ring-[#354452]/70 transition-transform duration-500 ease-out group-hover:scale-[1.04]">
+                        <div className="aspect-[4/3] sm:aspect-[16/10] w-full bg-mat-recessed flex items-center justify-center px-6 pt-6 pb-14 sm:px-10 sm:pt-8 sm:pb-16">
+                          <div className="w-28 h-28 sm:w-36 sm:h-36 rounded-2xl overflow-hidden bg-[#0F1722]/90 shadow-[0_16px_38px_rgba(0,0,0,0.5)] ring-1 ring-[#354452]/70 transition-transform duration-500 ease-out group-hover:scale-[1.03]">
                             <ResilientImage
                               src={area.image}
                               alt={area.imageAlt}
                               fallbackTitle={area.title}
                               variant="dark"
-                              className="w-full h-full object-contain scale-[1.01]"
+                              fit="contain"
                             />
                           </div>
                         </div>
                       ) : (
-                        <div className="aspect-[16/10] overflow-hidden">
+                        <div className="aspect-[4/3] sm:aspect-[16/10] w-full overflow-hidden">
                           <ResilientImage
                             src={area.image}
                             alt={area.imageAlt}
                             fallbackTitle={area.title}
                             variant="dark"
-                            className="w-full h-full object-cover transition-transform duration-700 ease-out group-hover:scale-[1.03]"
+                            className="group-hover:scale-[1.03]"
                           />
                         </div>
                       )}
@@ -509,13 +509,15 @@ export function HomePage({ onNavigate, introStage = 'done' }: HomePageProps) {
               >
                 <FrameTicks />
                 <ImageClipReveal variant="pan">
-                  <div className="aspect-[16/9] w-full bg-black overflow-hidden">
+                  <div className="aspect-[4/3] sm:aspect-[16/10] w-full bg-black px-6 pt-6 pb-14 sm:px-10 sm:pt-8 sm:pb-16 flex items-center justify-center overflow-hidden">
                     <ResilientImage
                       src={areaCreative.image}
                       alt={areaCreative.imageAlt}
                       fallbackTitle={areaCreative.title}
                       variant="dark"
-                      className="w-full h-full object-contain object-center transition-transform duration-700 ease-out group-hover:scale-[1.03]"
+                      fit="contain"
+                      paddingClassName="p-0"
+                      className="group-hover:scale-[1.02]"
                     />
                   </div>
                 </ImageClipReveal>
@@ -695,25 +697,25 @@ export function HomePage({ onNavigate, introStage = 'done' }: HomePageProps) {
                   className="block w-full h-full text-left group"
                 >
                   {activeWorkEntry.imageKind === 'squircle' ? (
-                    <div className="aspect-[16/10] lg:h-full bg-mat-recessed flex items-center justify-center p-10">
-                      <div className="w-32 h-32 rounded-[22%] overflow-hidden shadow-[0_16px_38px_rgba(0,0,0,0.52)] ring-1 ring-[#354452]/70 transition-transform duration-300 group-hover:scale-[1.04]">
+                    <div className="aspect-[4/3] sm:aspect-[16/10] lg:aspect-auto lg:min-h-[360px] lg:h-full bg-mat-recessed flex items-center justify-center p-8 sm:p-10">
+                      <div className="w-28 h-28 sm:w-36 sm:h-36 rounded-[22%] overflow-hidden shadow-[0_16px_38px_rgba(0,0,0,0.52)] ring-1 ring-[#354452]/70 transition-transform duration-300 group-hover:scale-[1.03]">
                         <ResilientImage
                           src={activeWorkEntry.image}
                           alt={activeWorkEntry.imageAlt}
                           fallbackTitle={activeWorkEntry.title}
                           variant="dark"
-                          className="w-full h-full object-contain scale-[1.01]"
+                          fit="contain"
                         />
                       </div>
                     </div>
                   ) : (
-                    <div className="aspect-[16/10] lg:h-full w-full overflow-hidden">
+                    <div className="aspect-[5/4] sm:aspect-[16/10] lg:aspect-auto lg:min-h-[360px] lg:h-full w-full overflow-hidden">
                       <ResilientImage
                         src={activeWorkEntry.image}
                         alt={activeWorkEntry.imageAlt}
                         fallbackTitle={activeWorkEntry.title}
                         variant="dark"
-                        className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-[1.03]"
+                        className="group-hover:scale-[1.025]"
                       />
                     </div>
                   )}
