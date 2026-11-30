@@ -139,19 +139,19 @@ export function Navbar({
                   whileTap={prefersReduced ? undefined : { scale: 0.97, y: 1 }}
                   transition={{ duration: MOTION_TOKENS.duration.press }}
                   aria-current={isActive ? 'page' : undefined}
-                  className={`group relative px-2.5 py-2.5 inline-flex items-baseline gap-1.5 whitespace-nowrap shrink-0 transition-colors duration-150 ${
+                  className={`group relative px-3 py-2.5 inline-flex items-baseline gap-1.5 whitespace-nowrap shrink-0 transition-colors duration-150 ${
                     isActive
-                      ? 'text-[#F0F2F4]'
+                      ? 'text-[#F0F2F4] font-semibold'
                       : 'text-[#A8B1BB] hover:text-[#F0F2F4]'
                   }`}
                 >
-                  {/* Subtle sliding hover underline track for inactive destinations */}
+                  {/* Subtle sliding hover surface wash & rail for inactive destinations */}
                   {isHovered && !prefersReduced && (
                     <motion.span
                       layoutId="nav-hover-indicator"
                       transition={MOTION_TOKENS.spring.indicator}
                       aria-hidden="true"
-                      className="absolute inset-x-1 bottom-0 h-[1px] bg-[#72C9E8]/65"
+                      className="absolute inset-0 bg-[#202B36]/55 border-b border-[#72C9E8]/50"
                     />
                   )}
 
@@ -165,7 +165,7 @@ export function Navbar({
                           : MOTION_TOKENS.spring.indicator
                       }
                       aria-hidden="true"
-                      className="absolute inset-x-1 bottom-0 h-[2px] bg-[#477DFF]"
+                      className="absolute inset-x-0.5 bottom-0 h-[2px] bg-[#477DFF]"
                     >
                       <span className="absolute right-0 top-0 bottom-0 w-3 bg-[#72C9E8]" />
                     </motion.span>
@@ -180,7 +180,9 @@ export function Navbar({
                   >
                     {item.index}
                   </span>
-                  <span className="relative z-10">{item.label}</span>
+                  <span className="relative z-10 transition-transform duration-150 group-hover:translate-x-[1px]">
+                    {item.label}
+                  </span>
                 </motion.a>
               );
             })}
@@ -193,6 +195,7 @@ export function Navbar({
             onClick={() => setMobileOpen(true)}
             aria-label="Open navigation menu"
             aria-expanded={mobileOpen}
+            aria-controls="mobile-navigation-drawer"
             whileTap={prefersReduced ? undefined : { scale: 0.96 }}
             transition={{ duration: MOTION_TOKENS.duration.press }}
             className="lg:hidden inline-flex items-center justify-center gap-2 px-3.5 h-10 border border-[#354452] bg-[#151B22] text-[#F0F2F4] hover:border-[#477DFF] transition-colors shrink-0"
@@ -245,6 +248,7 @@ export function Navbar({
                 : { opacity: 0, clipPath: 'inset(0% 0% 100% 0%)' }
             }
             transition={{ duration: 0.28, ease: MOTION_TOKENS.ease }}
+            id="mobile-navigation-drawer"
             className="fixed inset-0 z-50 bg-[#0B1118] text-[#F0F2F4] flex flex-col justify-between p-6 sm:p-8 lg:hidden overflow-y-auto"
             role="dialog"
             aria-modal="true"
@@ -294,10 +298,10 @@ export function Navbar({
                         e.preventDefault();
                         handleNav(item.path);
                       }}
-                      className={`py-4 flex items-center justify-between transition-colors ${
+                      className={`py-4 px-2 flex items-center justify-between transition-colors ${
                         isActive
-                          ? 'text-[#72C9E8]'
-                          : 'text-[#F0F2F4] active:text-[#72C9E8]'
+                          ? 'text-[#72C9E8] bg-[#151B22]/85'
+                          : 'text-[#F0F2F4] hover:bg-[#151B22]/45 active:text-[#72C9E8]'
                       }`}
                     >
                       <div className="flex items-baseline gap-4">
@@ -314,7 +318,7 @@ export function Navbar({
                       </div>
                       <div className="inline-flex items-center gap-2.5">
                         {isActive && (
-                          <span className="text-[11px] uppercase tracking-wider text-[#72C9E8]">
+                          <span className="text-[11px] uppercase tracking-wider text-[#72C9E8] font-semibold">
                             Active
                           </span>
                         )}
@@ -329,9 +333,18 @@ export function Navbar({
               })}
             </nav>
 
-            <div className="pt-5 border-t border-[#354452] flex flex-wrap items-center justify-between gap-2 text-xs text-[#A8B1BB] shrink-0">
+            <div className="pt-5 border-t border-[#354452] flex flex-wrap items-center justify-between gap-3 text-xs text-[#A8B1BB] shrink-0">
               <span>{BRAND.tagline}</span>
-              <span className="text-[#72C9E8]">{BRAND.name}</span>
+              <a
+                href="#/contact"
+                onClick={(e) => {
+                  e.preventDefault();
+                  handleNav('/contact');
+                }}
+                className="font-medium text-[#72C9E8] hover:text-[#F0F2F4] transition-colors"
+              >
+                Contact / Feedback Note
+              </a>
             </div>
           </motion.div>
         )}

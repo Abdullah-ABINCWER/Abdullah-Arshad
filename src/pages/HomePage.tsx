@@ -10,6 +10,7 @@ import {
   MOTION_TOKENS,
   ParallaxLayer,
   Reveal,
+  SectionEyebrow,
   StaggerGroup,
   StaggerItem,
 } from '../components/MotionPrimitives';
@@ -141,7 +142,7 @@ export function HomePage({ onNavigate, introStage = 'done' }: HomePageProps) {
                 whileHover={prefersReduced ? undefined : { y: -1 }}
                 whileTap={prefersReduced ? undefined : { scale: 0.98, y: 1 }}
                 transition={{ duration: MOTION_TOKENS.duration.press }}
-                className="group inline-flex items-center justify-center gap-2 px-6 py-3.5 text-sm font-semibold tracking-wide text-[#F0F2F4] bg-[#151B22]/85 border border-[#354452] hover:border-[#72C9E8] hover:text-[#72C9E8] transition-colors whitespace-nowrap shrink-0"
+                className="group inline-flex items-center justify-center gap-2 px-6 py-3.5 text-sm font-semibold tracking-wide text-[#F0F2F4] bg-[#151B22]/90 border border-[#354452] shadow-[inset_0_1px_0_rgba(240,242,244,0.06)] hover:border-[#72C9E8] hover:text-[#72C9E8] transition-colors whitespace-nowrap shrink-0"
               >
                 <span>{HOME_CONTENT.secondaryCta}</span>
                 <ArrowRight
@@ -167,10 +168,10 @@ export function HomePage({ onNavigate, introStage = 'done' }: HomePageProps) {
                 .getElementById('overview')
                 ?.scrollIntoView({ behavior: 'smooth' });
             }}
-            className="inline-flex items-center gap-2.5 hover:text-[#F0F2F4] transition-colors"
+            className="group inline-flex items-center gap-2.5 py-1 hover:text-[#F0F2F4] transition-colors"
           >
-            <ArrowDown size={14} className="animate-scroll-line text-[#477DFF]" />
-            <span>Scroll to explore</span>
+            <ArrowDown size={14} className="animate-scroll-line text-[#477DFF] group-hover:text-[#72C9E8] transition-colors" />
+            <span className="link-underline">Scroll to explore</span>
           </a>
           <span className="hidden sm:inline text-xs text-[#A8B1BB]">
             {BRAND.tagline}
@@ -188,9 +189,9 @@ export function HomePage({ onNavigate, introStage = 'done' }: HomePageProps) {
         <div className="max-w-7xl mx-auto px-5 sm:px-8">
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-14 items-start">
             <Reveal className="lg:col-span-6 space-y-5">
-              <p className="text-xs font-semibold tracking-wider uppercase text-[#2563EB]">
+              <SectionEyebrow tone="light">
                 {HOME_CONTENT.introduction.eyebrow}
-              </p>
+              </SectionEyebrow>
               <h2 className="font-display text-3xl sm:text-5xl font-bold leading-[1.06] tracking-tight text-[#101923]">
                 {HOME_CONTENT.introduction.heading}
               </h2>
@@ -216,8 +217,10 @@ export function HomePage({ onNavigate, introStage = 'done' }: HomePageProps) {
                         layoutId="home-pillar-active"
                         transition={MOTION_TOKENS.spring.indicator}
                         aria-hidden="true"
-                        className="absolute inset-0 bg-white pointer-events-none"
-                      />
+                        className="absolute inset-0 bg-white surface-archival pointer-events-none"
+                      >
+                        <span className="absolute inset-x-0 top-0 h-[2px] bg-[#2563EB]" />
+                      </motion.div>
                     )}
                     <button
                       type="button"
@@ -226,12 +229,12 @@ export function HomePage({ onNavigate, introStage = 'done' }: HomePageProps) {
                       }
                       aria-expanded={isOpen}
                       aria-controls={panelId}
-                      className={`interactive-press relative z-10 w-full text-left py-6 px-4 transition-colors duration-200 ${
+                      className={`group interactive-press relative z-10 w-full text-left py-6 px-4 transition-colors duration-200 ${
                         isOpen
                           ? prefersReduced
-                            ? 'bg-white'
+                            ? 'bg-white border-t-2 border-[#2563EB]'
                             : 'bg-transparent'
-                          : 'hover:bg-[#E4E9EF]'
+                          : 'hover:bg-[#E4E9EF]/85'
                       }`}
                     >
                       <div className="flex items-center justify-between gap-4">
@@ -239,7 +242,13 @@ export function HomePage({ onNavigate, introStage = 'done' }: HomePageProps) {
                           <span className="text-xs font-semibold text-[#2563EB] tabular-nums">
                             {pillar.index}
                           </span>
-                          <h3 className="font-display text-2xl sm:text-3xl font-bold tracking-tight text-[#101923]">
+                          <h3
+                            className={`font-display text-2xl sm:text-3xl font-bold tracking-tight transition-transform duration-200 ${
+                              isOpen
+                                ? 'text-[#101923]'
+                                : 'text-[#101923] group-hover:translate-x-0.5'
+                            }`}
+                          >
                             {pillar.title}
                           </h3>
                         </div>
@@ -249,8 +258,8 @@ export function HomePage({ onNavigate, introStage = 'done' }: HomePageProps) {
                             duration: MOTION_TOKENS.duration.ui,
                             ease: MOTION_TOKENS.ease,
                           }}
-                          className={`text-sm inline-block ${
-                            isOpen ? 'text-[#2563EB]' : 'text-[#455261]'
+                          className={`text-sm inline-block transition-colors ${
+                            isOpen ? 'text-[#2563EB]' : 'text-[#455261] group-hover:text-[#2563EB]'
                           }`}
                           aria-hidden="true"
                         >
@@ -284,9 +293,9 @@ export function HomePage({ onNavigate, introStage = 'done' }: HomePageProps) {
         <div className="max-w-7xl mx-auto px-5 sm:px-8 space-y-20">
           <Reveal className="flex flex-col md:flex-row md:items-end justify-between gap-6">
             <div className="space-y-2 max-w-2xl">
-              <p className="text-xs font-semibold tracking-wider uppercase text-[#72C9E8]">
+              <SectionEyebrow>
                 {HOME_CONTENT.areasOfExploration.eyebrow}
-              </p>
+              </SectionEyebrow>
               <h2 className="font-display text-3xl sm:text-5xl font-bold tracking-tight">
                 {HOME_CONTENT.areasOfExploration.heading}
               </h2>
@@ -314,7 +323,10 @@ export function HomePage({ onNavigate, introStage = 'done' }: HomePageProps) {
               </p>
               <ul className="divide-y divide-[#354452] border-y border-[#354452] text-sm text-[#C4CCD4]">
                 {areaGames.focusPoints.map((point) => (
-                  <li key={point} className="py-2.5">
+                  <li
+                    key={point}
+                    className="py-2.5 transition-all duration-150 hover:text-[#F0F2F4] hover:pl-1.5"
+                  >
                     {point}
                   </li>
                 ))}
@@ -340,7 +352,7 @@ export function HomePage({ onNavigate, introStage = 'done' }: HomePageProps) {
                   onClick={() => onNavigate(areaGames.route)}
                   whileTap={prefersReduced ? undefined : { scale: 0.992 }}
                   transition={{ duration: MOTION_TOKENS.duration.press }}
-                  className="group relative block w-full text-left border border-[#354452] hover:border-[#477DFF] bg-[#0B1118] overflow-hidden transition-colors duration-200"
+                  className="group relative block w-full text-left border border-[#354452] hover:border-[#477DFF] bg-[#0B1118] surface-architect overflow-hidden transition-colors duration-200"
                 >
                   <ImageClipReveal variant="aperture">
                     {areaGames.id === 'game-development' ? (
@@ -369,10 +381,12 @@ export function HomePage({ onNavigate, introStage = 'done' }: HomePageProps) {
                   </ImageClipReveal>
                   <div
                     aria-hidden="true"
-                    className="absolute inset-x-0 bottom-0 h-20 bg-gradient-to-t from-[#0B1118]/90 via-[#0B1118]/40 to-transparent pointer-events-none"
+                    className="absolute inset-x-0 bottom-0 h-20 bg-gradient-to-t from-[#0B1118]/92 via-[#0B1118]/45 to-transparent pointer-events-none"
                   />
                   <div className="absolute bottom-4 left-5 right-5 flex items-center justify-between text-xs font-medium text-[#F0F2F4]">
-                    <span className="text-[#72C9E8]">Studio Environment · Tactical FPS</span>
+                    <span className="text-[#72C9E8] transition-colors group-hover:text-[#F0F2F4]">
+                      Studio Environment · Tactical FPS
+                    </span>
                     <ArrowUpRight
                       size={15}
                       className="text-[#72C9E8] transition-transform duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
@@ -397,7 +411,7 @@ export function HomePage({ onNavigate, introStage = 'done' }: HomePageProps) {
                     onClick={() => onNavigate(area.route)}
                     whileTap={prefersReduced ? undefined : { scale: 0.99 }}
                     transition={{ duration: MOTION_TOKENS.duration.press }}
-                    className="block w-full text-left overflow-hidden border border-[#354452] group-hover:border-[#477DFF] bg-[#0B1118] transition-colors duration-200"
+                    className="relative block w-full text-left overflow-hidden border border-[#354452] group-hover:border-[#477DFF] bg-[#0B1118] surface-architect transition-colors duration-200"
                   >
                     <ImageClipReveal
                       delay={idx * 0.06}
@@ -427,6 +441,21 @@ export function HomePage({ onNavigate, introStage = 'done' }: HomePageProps) {
                         </div>
                       )}
                     </ImageClipReveal>
+                    <div
+                      aria-hidden="true"
+                      className="absolute inset-x-0 bottom-0 h-20 bg-gradient-to-t from-[#0B1118]/92 via-[#0B1118]/45 to-transparent pointer-events-none"
+                    />
+                    <div className="absolute bottom-4 left-5 right-5 flex items-center justify-between text-xs font-medium text-[#F0F2F4]">
+                      <span className="text-[#72C9E8] transition-colors group-hover:text-[#F0F2F4]">
+                        {idx === 0
+                          ? 'Cyclotron Archive · Electromagnetic Study'
+                          : 'Rojo + VS Code · Browser Stage'}
+                      </span>
+                      <ArrowUpRight
+                        size={15}
+                        className="text-[#72C9E8] transition-transform duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
+                      />
+                    </div>
                   </motion.button>
 
                   <div className="space-y-3">
@@ -435,7 +464,7 @@ export function HomePage({ onNavigate, introStage = 'done' }: HomePageProps) {
                       <span aria-hidden="true">·</span>
                       <span>{area.subtitle}</span>
                     </div>
-                    <h3 className="font-display text-2xl sm:text-3xl font-bold tracking-tight text-[#F0F2F4]">
+                    <h3 className="font-display text-2xl sm:text-3xl font-bold tracking-tight text-[#F0F2F4] transition-colors duration-200 group-hover:text-[#72C9E8]">
                       {area.title}
                     </h3>
                     <p className="text-sm sm:text-[15px] leading-relaxed text-[#A8B1BB]">
@@ -473,7 +502,7 @@ export function HomePage({ onNavigate, introStage = 'done' }: HomePageProps) {
                 onClick={() => onNavigate(areaCreative.route)}
                 whileTap={prefersReduced ? undefined : { scale: 0.992 }}
                 transition={{ duration: MOTION_TOKENS.duration.press }}
-                className="group relative block w-full text-left border border-[#354452] hover:border-[#477DFF] bg-[#0B1118] overflow-hidden transition-colors duration-200"
+                className="group relative block w-full text-left border border-[#354452] hover:border-[#477DFF] bg-[#0B1118] surface-architect overflow-hidden transition-colors duration-200"
               >
                 <ImageClipReveal variant="pan">
                   <div className="aspect-[16/9] w-full overflow-hidden">
@@ -488,10 +517,12 @@ export function HomePage({ onNavigate, introStage = 'done' }: HomePageProps) {
                 </ImageClipReveal>
                 <div
                   aria-hidden="true"
-                  className="absolute inset-0 bg-gradient-to-t from-[#0B1118]/85 via-transparent to-transparent pointer-events-none"
+                  className="absolute inset-0 bg-gradient-to-t from-[#0B1118]/90 via-transparent to-transparent pointer-events-none"
                 />
                 <div className="absolute bottom-4 left-5 right-5 flex items-center justify-between text-xs font-medium text-[#F0F2F4]">
-                  <span className="text-[#72C9E8]">Motion Curves · Vector Studies</span>
+                  <span className="text-[#72C9E8] transition-colors group-hover:text-[#F0F2F4]">
+                    Motion Curves · Vector Studies
+                  </span>
                   <ArrowUpRight
                     size={15}
                     className="text-[#72C9E8] transition-transform duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
@@ -542,9 +573,9 @@ export function HomePage({ onNavigate, introStage = 'done' }: HomePageProps) {
         <div className="max-w-7xl mx-auto px-5 sm:px-8 space-y-10">
           <Reveal className="flex flex-col md:flex-row md:items-end justify-between gap-6">
             <div className="space-y-2 max-w-2xl">
-              <p className="text-xs font-semibold tracking-wider uppercase text-[#72C9E8]">
+              <SectionEyebrow>
                 {HOME_CONTENT.featuredWork.eyebrow}
-              </p>
+              </SectionEyebrow>
               <h2 className="font-display text-3xl sm:text-5xl font-bold tracking-tight">
                 {HOME_CONTENT.featuredWork.heading}
               </h2>
@@ -561,7 +592,7 @@ export function HomePage({ onNavigate, introStage = 'done' }: HomePageProps) {
             role="tablist"
             aria-label="Featured work entries"
             onMouseLeave={() => setHoveredWorkIdx(null)}
-            className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 border border-[#354452] divide-y sm:divide-y-0 sm:divide-x divide-[#354452] bg-[#101923]"
+            className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 border border-[#354452] divide-y sm:divide-y-0 sm:divide-x divide-[#354452] bg-[#101923] surface-architect"
           >
             {HOME_CONTENT.featuredWork.entries.map((entry, idx) => {
               const isSelected = idx === activeWorkIdx;
@@ -581,12 +612,12 @@ export function HomePage({ onNavigate, introStage = 'done' }: HomePageProps) {
                   onClick={() => selectWorkTab(idx)}
                   whileTap={prefersReduced ? undefined : { scale: 0.985 }}
                   onKeyDown={(e) => {
-                    if (e.key === 'ArrowRight') {
+                    if (e.key === 'ArrowRight' || e.key === 'ArrowDown') {
                       e.preventDefault();
                       const next = (idx + 1) % HOME_CONTENT.featuredWork.entries.length;
                       selectWorkTab(next);
                       workTabRefs.current[next]?.focus();
-                    } else if (e.key === 'ArrowLeft') {
+                    } else if (e.key === 'ArrowLeft' || e.key === 'ArrowUp') {
                       e.preventDefault();
                       const prev =
                         (idx - 1 + HOME_CONTENT.featuredWork.entries.length) %
@@ -632,7 +663,11 @@ export function HomePage({ onNavigate, introStage = 'done' }: HomePageProps) {
                     </span>
                     <span className="text-[11px] text-[#A8B1BB]">{entry.category}</span>
                   </div>
-                  <p className="relative z-10 font-display text-base sm:text-lg font-semibold text-[#F0F2F4]">
+                  <p
+                    className={`relative z-10 font-display text-base sm:text-lg font-semibold transition-colors ${
+                      isSelected ? 'text-[#F0F2F4]' : 'text-[#E1E6EC]'
+                    }`}
+                  >
                     {entry.title}
                   </p>
                 </motion.button>
@@ -646,7 +681,7 @@ export function HomePage({ onNavigate, introStage = 'done' }: HomePageProps) {
             direction={workDirection}
             variant="showcase"
           >
-            <div className="grid grid-cols-1 lg:grid-cols-12 border border-[#354452] bg-[#0B1118] items-stretch">
+            <div className="grid grid-cols-1 lg:grid-cols-12 border border-[#354452] bg-[#0B1118] surface-architect items-stretch">
               <div className="lg:col-span-7 overflow-hidden border-b lg:border-b-0 lg:border-r border-[#354452]">
                 <motion.button
                   type="button"
@@ -729,9 +764,9 @@ export function HomePage({ onNavigate, introStage = 'done' }: HomePageProps) {
         <div className="max-w-7xl mx-auto px-5 sm:px-8 space-y-12">
           <Reveal className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-end">
             <div className="lg:col-span-6 space-y-2">
-              <p className="text-xs font-semibold tracking-wider uppercase text-[#72C9E8]">
+              <SectionEyebrow>
                 {HOME_CONTENT.currentDirection.eyebrow}
-              </p>
+              </SectionEyebrow>
               <h2 className="font-display text-3xl sm:text-5xl font-bold tracking-tight">
                 {HOME_CONTENT.currentDirection.heading}
               </h2>
@@ -747,9 +782,15 @@ export function HomePage({ onNavigate, introStage = 'done' }: HomePageProps) {
             {HOME_CONTENT.currentDirection.tracks.map((track) => (
               <StaggerItem
                 key={track.code}
-                className="py-7 md:px-6 first:md:pl-0 last:md:pr-0 space-y-3"
+                className="group relative py-7 px-4 md:px-6 first:md:pl-4 last:md:pr-4 space-y-3 transition-colors duration-200 hover:bg-[#151B22]/80"
               >
-                <p className="text-xs font-semibold text-[#477DFF] tabular-nums">{track.code}</p>
+                <span
+                  aria-hidden="true"
+                  className="absolute inset-x-0 top-0 h-[2px] bg-[#477DFF] scale-x-0 group-hover:scale-x-100 transition-transform duration-300 origin-left"
+                />
+                <p className="text-xs font-semibold text-[#477DFF] group-hover:text-[#72C9E8] transition-colors tabular-nums">
+                  {track.code}
+                </p>
                 <h3 className="font-display text-xl font-bold text-[#F0F2F4]">
                   {track.title}
                 </h3>
@@ -766,9 +807,9 @@ export function HomePage({ onNavigate, introStage = 'done' }: HomePageProps) {
       <section className="bg-[#0B1118] text-[#F0F2F4] py-20 sm:py-24">
         <div className="max-w-7xl mx-auto px-5 sm:px-8 grid grid-cols-1 lg:grid-cols-12 gap-12 items-start">
           <Reveal className="lg:col-span-6 space-y-5">
-            <p className="text-xs font-semibold uppercase tracking-[0.2em] text-[#72C9E8]">
+            <SectionEyebrow>
               Platform Index
-            </p>
+            </SectionEyebrow>
             <h2 className="font-display text-4xl sm:text-6xl font-bold leading-[1.03] tracking-tight">
               {HOME_CONTENT.closing.headline}
             </h2>

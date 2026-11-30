@@ -187,14 +187,20 @@ export function CyclotronSimulator() {
 
   return (
     <div className="space-y-4">
-      <div className="overflow-hidden border border-[#354452] bg-[#0B1118]">
+      <div className="overflow-hidden border border-[#354452] bg-[#0B1118] surface-architect">
         <canvas
           ref={canvasRef}
           aria-label="Interactive Cyclotron particle acceleration simulation"
           className="w-full h-64 sm:h-72 block"
         />
         <div className="px-4 py-3 border-t border-[#354452] flex flex-wrap items-center justify-between gap-3 text-xs text-[#A8B1BB]">
-          <span>Theoretical Lorentz Orbit Model · f = qB / 2πm</span>
+          <span className="inline-flex items-center gap-2">
+            <span>Theoretical Lorentz Orbit Model · f = qB / 2πm</span>
+            <span aria-hidden="true" className="text-[#354452]">·</span>
+            <span className={running ? 'text-[#72C9E8] font-medium' : 'text-[#E5A94C] font-medium'}>
+              {running ? 'Orbit Active' : 'Paused'}
+            </span>
+          </span>
           <span className="font-mono tabular-nums text-[#72C9E8]">
             f = {metrics.cyclotronFreqMHz.toFixed(2)} MHz · T = {metrics.orbitalPeriodNs.toFixed(1)} ns · E(0.28m) = {metrics.maxKineticEnergyMeV.toFixed(2)} MeV
           </span>
@@ -217,7 +223,7 @@ export function CyclotronSimulator() {
                   setMagneticField(preset.b);
                   setDeeVoltage(preset.v);
                 }}
-                className={`relative px-3 py-1.5 text-xs font-mono border transition-colors whitespace-nowrap ${
+                className={`relative min-h-[36px] px-3 py-1.5 text-xs font-mono border transition-colors whitespace-nowrap inline-flex items-center ${
                   isActive
                     ? 'text-[#F0F2F4] border-[#477DFF]'
                     : 'bg-[#151B22] text-[#A8B1BB] border-[#354452] hover:border-[#72C9E8] hover:text-[#F0F2F4]'
@@ -278,7 +284,7 @@ export function CyclotronSimulator() {
             type="button"
             whileTap={prefersReduced ? undefined : { scale: 0.97 }}
             onClick={() => setRunning((prev) => !prev)}
-            className="inline-flex items-center gap-1.5 px-4 py-2 text-xs font-semibold bg-[#477DFF] text-[#F0F2F4] hover:bg-[#72C9E8] hover:text-[#101923] transition-colors whitespace-nowrap shrink-0"
+            className="inline-flex items-center justify-center gap-1.5 min-h-[38px] px-4 py-2 text-xs font-semibold bg-[#477DFF] text-[#F0F2F4] hover:bg-[#72C9E8] hover:text-[#101923] transition-colors whitespace-nowrap shrink-0"
           >
             {running ? <Pause size={13} /> : <Play size={13} />}
             <span>{running ? 'Pause' : 'Resume'}</span>
@@ -288,7 +294,7 @@ export function CyclotronSimulator() {
             whileTap={prefersReduced ? undefined : { scale: 0.94 }}
             onClick={() => setResetNonce((n) => n + 1)}
             aria-label="Reset particle orbit"
-            className="inline-flex items-center justify-center w-9 h-9 border border-[#354452] text-[#F0F2F4] hover:border-[#477DFF] hover:text-[#72C9E8] transition-colors"
+            className="inline-flex items-center justify-center w-[38px] h-[38px] border border-[#354452] text-[#F0F2F4] hover:border-[#477DFF] hover:text-[#72C9E8] transition-colors"
           >
             <motion.span
               key={resetNonce}
@@ -373,7 +379,7 @@ export function VelocityCurveStudy() {
 
   return (
     <div className="space-y-4">
-      <div className="bg-[#101923] border border-[#354452] p-5 sm:p-6 text-[#F0F2F4] space-y-5">
+      <div className="bg-[#101923] border border-[#354452] surface-architect p-5 sm:p-6 text-[#F0F2F4] space-y-5">
         <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[#354452] pb-4">
           <div className="flex items-center gap-3">
             <span className="font-mono text-xs text-[#72C9E8]">Curve Presets</span>
@@ -388,7 +394,7 @@ export function VelocityCurveStudy() {
                   setPlaying(true);
                 }
               }}
-              className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold bg-[#477DFF] text-[#F0F2F4] hover:bg-[#72C9E8] hover:text-[#101923] transition-colors whitespace-nowrap"
+              className="inline-flex items-center justify-center gap-1.5 min-h-[36px] px-3.5 py-1.5 text-xs font-semibold bg-[#477DFF] text-[#F0F2F4] hover:bg-[#72C9E8] hover:text-[#101923] transition-colors whitespace-nowrap"
             >
               {playing ? <Pause size={12} /> : <Play size={12} />}
               <span>{playing ? 'Stop Ramp' : 'Play Speed Ramp'}</span>
@@ -408,7 +414,7 @@ export function VelocityCurveStudy() {
                     setPeakTension(preset.snap);
                     setTailSettle(preset.settle);
                   }}
-                  className={`relative px-3 py-1.5 text-xs font-mono border transition-colors whitespace-nowrap ${
+                  className={`relative min-h-[36px] px-3 py-1.5 text-xs font-mono border transition-colors whitespace-nowrap inline-flex items-center ${
                     isActive
                       ? 'text-[#F0F2F4] border-[#477DFF]'
                       : 'bg-[#151B22] text-[#A8B1BB] border-[#354452] hover:border-[#72C9E8] hover:text-[#F0F2F4]'
@@ -442,6 +448,26 @@ export function VelocityCurveStudy() {
             <line x1="24" y1="32" x2="296" y2="32" stroke="rgba(168,177,187,0.14)" strokeDasharray="3 4" strokeWidth="1" />
             <line x1="24" y1="156" x2="296" y2="32" stroke="rgba(168,177,187,0.2)" strokeDasharray="2 4" strokeWidth="1" />
 
+            {/* Live scrub crosshair */}
+            <line
+              x1={(24 + scrub * 272).toFixed(1)}
+              y1="32"
+              x2={(24 + scrub * 272).toFixed(1)}
+              y2="156"
+              stroke="rgba(114,201,232,0.28)"
+              strokeDasharray="2 3"
+              strokeWidth="1"
+            />
+            <line
+              x1="24"
+              y1={(156 - activeProgress * 124).toFixed(1)}
+              x2={(24 + scrub * 272).toFixed(1)}
+              y2={(156 - activeProgress * 124).toFixed(1)}
+              stroke="rgba(71,125,255,0.35)"
+              strokeDasharray="2 3"
+              strokeWidth="1"
+            />
+
             <polyline
               fill="none"
               stroke="#477DFF"
@@ -452,7 +478,13 @@ export function VelocityCurveStudy() {
             <circle
               cx={(24 + scrub * 272).toFixed(1)}
               cy={(156 - activeProgress * 124).toFixed(1)}
-              r="4.5"
+              r="7"
+              fill="rgba(114, 201, 232, 0.16)"
+            />
+            <circle
+              cx={(24 + scrub * 272).toFixed(1)}
+              cy={(156 - activeProgress * 124).toFixed(1)}
+              r="4.2"
               fill="#72C9E8"
             />
           </svg>
@@ -689,7 +721,7 @@ export function VectorWaveCanvas() {
 
   return (
     <div className="space-y-4">
-      <div className="relative overflow-hidden border border-[#354452] bg-[#0B1118]">
+      <div className="relative overflow-hidden border border-[#354452] bg-[#0B1118] surface-architect">
         <canvas
           ref={canvasRef}
           onPointerMove={(e) => {
@@ -779,7 +811,7 @@ export function HarmonicPhaseMatrix() {
   ];
 
   return (
-    <div className="flex flex-col sm:flex-row items-center gap-6 bg-[#101923] border border-[#354452] p-6 text-[#F0F2F4]">
+    <div className="flex flex-col sm:flex-row items-center gap-6 bg-[#101923] border border-[#354452] surface-architect p-6 text-[#F0F2F4]">
       <svg
         viewBox="0 0 320 320"
         className="w-56 h-56 sm:w-64 sm:h-64 shrink-0 bg-[#0B1118] border border-[#354452]"
@@ -823,7 +855,7 @@ export function HarmonicPhaseMatrix() {
                   setFreqRatioY(preset.y);
                   setPhaseShiftDeg(preset.phi);
                 }}
-                className={`relative px-3 py-1.5 text-xs font-mono border transition-colors whitespace-nowrap ${
+                className={`relative min-h-[36px] px-3 py-1.5 text-xs font-mono border transition-colors whitespace-nowrap inline-flex items-center ${
                   isActive
                     ? 'text-[#F0F2F4] border-[#477DFF]'
                     : 'bg-[#151B22] text-[#A8B1BB] border-[#354452] hover:border-[#72C9E8] hover:text-[#F0F2F4]'
@@ -902,7 +934,7 @@ export function HarmonicPhaseMatrix() {
             setPhaseShiftDeg(45);
             setResetCount((n) => n + 1);
           }}
-          className="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-medium text-[#F0F2F4] border border-[#354452] hover:border-[#477DFF] hover:text-[#72C9E8] transition-colors whitespace-nowrap shrink-0"
+          className="inline-flex items-center justify-center gap-1.5 min-h-[38px] px-3.5 py-2 text-xs font-medium text-[#F0F2F4] border border-[#354452] hover:border-[#477DFF] hover:text-[#72C9E8] transition-colors whitespace-nowrap shrink-0"
         >
           <motion.span
             key={resetCount}

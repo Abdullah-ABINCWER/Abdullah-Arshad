@@ -3,7 +3,7 @@ import { AnimatePresence, motion, useReducedMotion } from 'motion/react';
 import { AlertCircle, ArrowUpRight, Check, CheckCircle2, Copy } from 'lucide-react';
 import { BRAND } from '../data/siteContent';
 import { ContactFormFields, validateContactForm } from '../utils/platformLogic';
-import { MOTION_TOKENS } from '../components/MotionPrimitives';
+import { MOTION_TOKENS, SectionEyebrow } from '../components/MotionPrimitives';
 import { DropdownOption, InteractiveDropdown } from '../components/InteractiveUI';
 
 const INITIAL_FIELDS: ContactFormFields = {
@@ -93,9 +93,7 @@ export function ContactPage() {
     <div className="bg-[#151B22] text-[#F0F2F4]">
       <section className="bg-[#101923] pt-28 pb-16 sm:pb-20 border-b border-[#354452]">
         <div className="max-w-7xl mx-auto px-5 sm:px-8 space-y-4">
-          <p className="font-mono text-xs tracking-wider uppercase text-[#72C9E8]">
-            Notes & Collaboration
-          </p>
+          <SectionEyebrow>Notes &amp; Collaboration</SectionEyebrow>
           <h1 className="font-display text-4xl sm:text-6xl font-bold leading-[1.04] tracking-tight max-w-3xl">
             Draft a note or reach linked platforms.
           </h1>
@@ -125,30 +123,37 @@ export function ContactPage() {
                 Platform Destinations
               </p>
               <div className="divide-y divide-[#354452] border-y border-[#354452]">
-                {BRAND.socials.map((social) => (
-                  <motion.a
-                    key={social.label}
-                    href={social.href}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    whileTap={prefersReduced ? undefined : { scale: 0.99 }}
-                    className="group py-4 flex items-center justify-between gap-4 text-sm text-[#F0F2F4] hover:text-[#72C9E8] transition-colors"
-                  >
-                    <span className="link-underline font-semibold">{social.label}</span>
-                    <span className="inline-flex items-center gap-1.5 font-mono text-xs text-[#A8B1BB] group-hover:text-[#72C9E8] transition-colors">
-                      <span>{social.handle}</span>
-                      <ArrowUpRight
-                        size={13}
-                        className="transition-transform duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
-                      />
-                    </span>
-                  </motion.a>
-                ))}
+                {BRAND.socials.map((social) => {
+                  const isRoblox = social.label === 'Roblox Creator';
+                  const href = isRoblox
+                    ? 'https://www.roblox.com/users/8327708510/profile'
+                    : social.href;
+                  const handle = isRoblox ? 'ABINCWER' : social.handle;
+                  return (
+                    <motion.a
+                      key={social.label}
+                      href={href}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      whileTap={prefersReduced ? undefined : { scale: 0.99 }}
+                      className="group py-4 px-2 -mx-2 flex items-center justify-between gap-4 text-sm text-[#F0F2F4] hover:bg-[#101923]/60 hover:text-[#72C9E8] transition-colors"
+                    >
+                      <span className="link-underline font-semibold">{social.label}</span>
+                      <span className="inline-flex items-center gap-1.5 font-mono text-xs text-[#A8B1BB] group-hover:text-[#72C9E8] transition-colors">
+                        <span>{handle}</span>
+                        <ArrowUpRight
+                          size={13}
+                          className="transition-transform duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
+                        />
+                      </span>
+                    </motion.a>
+                  );
+                })}
               </div>
             </div>
           </div>
 
-          <div className="lg:col-span-7 bg-[#101923] border border-[#354452] p-6 sm:p-10">
+          <div className="surface-architect lg:col-span-7 bg-[#101923] border border-[#354452] p-6 sm:p-10">
             <AnimatePresence mode="wait">
               {submitted ? (
                 <motion.div
@@ -157,7 +162,7 @@ export function ContactPage() {
                   animate={{ opacity: 1, y: 0 }}
                   exit={prefersReduced ? undefined : { opacity: 0, y: -6 }}
                   transition={{ duration: MOTION_TOKENS.duration.ui, ease: MOTION_TOKENS.ease }}
-                  className="bg-[#0B1118] border border-[#354452] p-7 sm:p-9 space-y-5"
+                  className="surface-architect bg-[#0B1118] border border-[#354452] p-7 sm:p-9 space-y-5"
                 >
                   <div className="inline-flex items-center gap-2.5 text-[#72C9E8]">
                     <CheckCircle2 size={20} />
@@ -178,7 +183,7 @@ export function ContactPage() {
                       whileTap={prefersReduced ? undefined : { scale: 0.98, y: 1 }}
                       transition={{ duration: MOTION_TOKENS.duration.press }}
                       onClick={handleCopyDraft}
-                      className={`inline-flex items-center gap-2 px-6 py-3 text-sm font-semibold transition-colors whitespace-nowrap ${
+                      className={`interactive-press inline-flex items-center gap-2 min-h-[44px] px-6 py-3 text-sm font-semibold transition-colors whitespace-nowrap ${
                         copyState === 'copied'
                           ? 'bg-[#72C9E8] text-[#101923]'
                           : copyState === 'error'
@@ -211,7 +216,7 @@ export function ContactPage() {
                         setFields(INITIAL_FIELDS);
                         setCopyState('idle');
                       }}
-                      className="px-5 py-3 text-sm font-semibold border border-[#354452] text-[#F0F2F4] hover:border-[#477DFF] hover:text-[#72C9E8] transition-colors whitespace-nowrap"
+                      className="interactive-press min-h-[44px] px-5 py-3 text-sm font-semibold border border-[#354452] bg-[#151B22] text-[#F0F2F4] hover:border-[#477DFF] hover:bg-[#202B36] hover:text-[#72C9E8] transition-colors whitespace-nowrap"
                     >
                       Draft Another Note
                     </motion.button>
@@ -317,7 +322,12 @@ export function ContactPage() {
                   />
 
                   <label className="block space-y-1.5">
-                    <span className="text-xs font-medium text-[#F0F2F4]">Message</span>
+                    <div className="flex items-center justify-between">
+                      <span className="text-xs font-medium text-[#F0F2F4]">Message</span>
+                      <span className="text-[11px] text-[#A8B1BB] tabular-nums">
+                        {fields.message.trim().length} chars
+                      </span>
+                    </div>
                     <textarea
                       rows={5}
                       value={fields.message}
@@ -359,7 +369,7 @@ export function ContactPage() {
                       whileHover={prefersReduced ? undefined : { y: -1 }}
                       whileTap={prefersReduced ? undefined : { scale: 0.98, y: 1 }}
                       transition={{ duration: MOTION_TOKENS.duration.press }}
-                      className="px-7 py-3 text-sm font-semibold bg-[#477DFF] text-[#F0F2F4] hover:bg-[#72C9E8] hover:text-[#101923] transition-colors whitespace-nowrap"
+                      className="interactive-press min-h-[44px] px-7 py-3 text-sm font-semibold bg-[#477DFF] text-[#F0F2F4] hover:bg-[#72C9E8] hover:text-[#101923] transition-colors whitespace-nowrap"
                     >
                       Format Note
                     </motion.button>

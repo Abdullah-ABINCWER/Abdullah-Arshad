@@ -10,6 +10,7 @@ import {
   MOTION_TOKENS,
   ParallaxLayer,
   Reveal,
+  SectionEyebrow,
 } from '../components/MotionPrimitives';
 import { ExpandablePanel, SegmentedTabs, TabOption } from '../components/InteractiveUI';
 import {
@@ -63,9 +64,7 @@ export function CreativeLabPage() {
       <section className="bg-[#101923] pt-28 pb-18 sm:pb-22 border-b border-[#354452]">
         <div className="max-w-7xl mx-auto px-5 sm:px-8 space-y-8">
           <div className="space-y-4 max-w-3xl">
-            <p className="font-mono text-xs tracking-wider uppercase text-[#72C9E8]">
-              {CREATIVE_LAB_CONTENT.eyebrow}
-            </p>
+            <SectionEyebrow>{CREATIVE_LAB_CONTENT.eyebrow}</SectionEyebrow>
             <h1 className="font-display text-4xl sm:text-6xl font-bold leading-[1.03] tracking-tight">
               <MaskedTextReveal lines={[{ text: CREATIVE_LAB_CONTENT.title }]} />
             </h1>
@@ -78,7 +77,7 @@ export function CreativeLabPage() {
             {CREATIVE_LAB_CONTENT.disciplines.map((item, idx) => (
               <span key={item} className="inline-flex items-center gap-5">
                 {idx > 0 && <span className="text-[#354452]" aria-hidden="true">/</span>}
-                <span>{item}</span>
+                <span className="transition-colors duration-150 hover:text-[#F0F2F4]">{item}</span>
               </span>
             ))}
           </div>
@@ -92,9 +91,7 @@ export function CreativeLabPage() {
         <div className="max-w-7xl mx-auto px-5 sm:px-8 space-y-10">
           <Reveal className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-end">
             <div className="lg:col-span-6 space-y-2">
-              <p className="font-mono text-xs tracking-wider uppercase text-[#72C9E8]">
-                {CREATIVE_LAB_CONTENT.visualDesign.eyebrow}
-              </p>
+              <SectionEyebrow>{CREATIVE_LAB_CONTENT.visualDesign.eyebrow}</SectionEyebrow>
               <h2 className="font-display text-3xl sm:text-5xl font-bold tracking-tight">
                 {CREATIVE_LAB_CONTENT.visualDesign.heading}
               </h2>
@@ -149,7 +146,7 @@ export function CreativeLabPage() {
                         }`}
                       >
                         <div className={isLead ? 'lg:col-span-7' : ''}>
-                          <div className="relative bg-[#0B1118] border border-[#354452] overflow-hidden">
+                          <div className="surface-architect relative bg-[#0B1118] border border-[#354452] transition-colors duration-200 group-hover:border-[#477DFF] overflow-hidden">
                             <ImageClipReveal delay={idx * 0.05}>
                               <div
                                 className={`${
@@ -162,7 +159,7 @@ export function CreativeLabPage() {
                                   fallbackTitle={item.title}
                                   fallbackSubtitle={item.editableNote}
                                   variant="dark"
-                                  className="w-full h-full object-cover"
+                                  className="w-full h-full object-cover transition-transform duration-500 ease-[cubic-bezier(0.16,1,0.3,1)] group-hover:scale-[1.025]"
                                 />
                               </div>
                             </ImageClipReveal>
@@ -181,7 +178,7 @@ export function CreativeLabPage() {
                             <span aria-hidden="true">·</span>
                             <span className="text-[#72C9E8]">{item.status}</span>
                           </div>
-                          <h3 className="font-display text-2xl sm:text-3xl font-bold text-[#F0F2F4]">
+                          <h3 className="font-display text-2xl sm:text-3xl font-bold text-[#F0F2F4] transition-colors duration-200 group-hover:text-[#72C9E8]">
                             {item.title}
                           </h3>
                           <p className="text-sm sm:text-base leading-relaxed text-[#A8B1BB]">
@@ -234,9 +231,7 @@ export function CreativeLabPage() {
         <div className="max-w-7xl mx-auto px-5 sm:px-8 space-y-12">
           <Reveal className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-end">
             <div className="lg:col-span-6 space-y-2">
-              <p className="font-mono text-xs tracking-wider uppercase text-[#2563EB]">
-                {CREATIVE_LAB_CONTENT.videoMotion.eyebrow}
-              </p>
+              <SectionEyebrow tone="light">{CREATIVE_LAB_CONTENT.videoMotion.eyebrow}</SectionEyebrow>
               <h2 className="font-display text-3xl sm:text-5xl font-bold tracking-tight text-[#101923]">
                 {CREATIVE_LAB_CONTENT.videoMotion.heading}
               </h2>
@@ -253,7 +248,7 @@ export function CreativeLabPage() {
               <Reveal
                 key={note.index}
                 delay={idx * 0.05}
-                className="py-7 md:px-7 first:md:pl-0 last:md:pr-0 space-y-2"
+                className="py-7 md:px-7 first:md:pl-4 last:md:pr-4 space-y-2 transition-colors duration-200 hover:bg-white/65"
               >
                 <p className="font-mono text-xs text-[#2563EB] tabular-nums">{note.index}</p>
                 <h3 className="font-display text-xl font-bold text-[#101923]">
@@ -275,9 +270,7 @@ export function CreativeLabPage() {
         <div className="max-w-7xl mx-auto px-5 sm:px-8 space-y-14">
           <Reveal className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-end">
             <div className="lg:col-span-6 space-y-2">
-              <p className="font-mono text-xs tracking-wider uppercase text-[#72C9E8]">
-                {CREATIVE_LAB_CONTENT.digitalExperiments.eyebrow}
-              </p>
+              <SectionEyebrow>{CREATIVE_LAB_CONTENT.digitalExperiments.eyebrow}</SectionEyebrow>
               <h2 className="font-display text-3xl sm:text-5xl font-bold tracking-tight">
                 {CREATIVE_LAB_CONTENT.digitalExperiments.heading}
               </h2>

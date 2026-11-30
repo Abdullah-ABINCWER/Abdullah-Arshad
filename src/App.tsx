@@ -80,7 +80,7 @@ export default function App() {
           </PageTransition>
         </main>
 
-        <Footer onNavigate={navigate} />
+        <Footer currentBase={route.base} onNavigate={navigate} />
       </div>
     </MotionConfig>
   );

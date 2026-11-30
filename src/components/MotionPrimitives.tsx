@@ -29,10 +29,45 @@ export const MOTION_TOKENS = {
     reveal: 0.48,
     mask: 0.44,
     page: 0.22,
-    pageOut: 0.15,
-    pageIn: 0.26,
+    pageOut: 0.13,
+    pageIn: 0.24,
   },
 };
+
+/* -------------------------------------------------------------------------- */
+/* Section Eyebrow Micro-Accent                                               */
+/* -------------------------------------------------------------------------- */
+export function SectionEyebrow({
+  children,
+  tone = 'dark',
+  className = '',
+}: {
+  children: ReactNode;
+  tone?: 'dark' | 'light';
+  className?: string;
+}) {
+  const prefersReduced = useReducedMotion();
+  const textTone = tone === 'light' ? 'text-[#2563EB]' : 'text-[#72C9E8]';
+  const lineTone = tone === 'light' ? 'bg-[#2563EB]' : 'bg-[#477DFF]';
+
+  return (
+    <div className={`inline-flex items-center gap-2.5 text-xs font-semibold tracking-wider uppercase ${textTone} ${className}`}>
+      {prefersReduced ? (
+        <span aria-hidden="true" className={`inline-block w-4 h-[1.5px] ${lineTone}`} />
+      ) : (
+        <motion.span
+          aria-hidden="true"
+          initial={{ scaleX: 0 }}
+          whileInView={{ scaleX: 1 }}
+          viewport={{ once: true, amount: 0.2 }}
+          transition={{ duration: 0.42, ease: MOTION_TOKENS.ease }}
+          className={`inline-block w-4 h-[1.5px] ${lineTone} origin-left`}
+        />
+      )}
+      <span>{children}</span>
+    </div>
+  );
+}
 
 /* -------------------------------------------------------------------------- */
 /* Scroll Entrance Primitives (Never block critical interaction or reading)   */
@@ -252,7 +287,7 @@ export function ImageClipReveal({
         opacity: 1,
         scale: 1,
       }}
-      viewport={{ once: true, margin: '-40px' }}
+      viewport={{ once: true, amount: 0.08 }}
       transition={{
         duration: 0.56,
         delay,
@@ -356,14 +391,12 @@ interface PageTransitionProps {
 
 const pageVariants = {
   initial: (dir: number) => ({
-    opacity: 0.02,
-    y: dir >= 0 ? 12 : -12,
-    clipPath: dir >= 0 ? 'inset(0% 0% 3% 0%)' : 'inset(3% 0% 0% 0%)',
+    opacity: 0,
+    y: dir >= 0 ? 10 : -10,
   }),
   animate: {
     opacity: 1,
     y: 0,
-    clipPath: 'inset(0% 0% 0% 0%)',
     transition: {
       duration: MOTION_TOKENS.duration.pageIn,
       ease: MOTION_TOKENS.ease,
@@ -371,7 +404,7 @@ const pageVariants = {
   },
   exit: (dir: number) => ({
     opacity: 0,
-    y: dir >= 0 ? -8 : 8,
+    y: dir >= 0 ? -6 : 6,
     transition: {
       duration: MOTION_TOKENS.duration.pageOut,
       ease: MOTION_TOKENS.easeExit,

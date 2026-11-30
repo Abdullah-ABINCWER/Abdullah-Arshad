@@ -78,14 +78,32 @@ export function CinematicIntro({
           transition={{ duration: 0.56, ease: MOTION_TOKENS.ease }}
           className="fixed inset-0 z-50 flex flex-col justify-between bg-[#101923] text-[#F0F2F4] p-6 sm:p-10 overflow-hidden"
         >
-          {/* Subtle Architectural Horizon Line */}
+          {/* Subtle Architectural Horizon Line with Coordinated Stage Progress */}
           <motion.div
             aria-hidden="true"
             initial={{ scaleX: 0, opacity: 0.4 }}
             animate={{ scaleX: 1, opacity: 1 }}
             transition={{ duration: 0.85, ease: MOTION_TOKENS.ease }}
             className="pointer-events-none absolute inset-x-0 bottom-20 sm:bottom-24 h-px bg-[#354452]/60 origin-center"
-          />
+          >
+            <motion.div
+              initial={{ scaleX: 0.15 }}
+              animate={{
+                scaleX:
+                  stage === 1
+                    ? 0.2
+                    : stage === 2
+                      ? 0.45
+                      : stage === 3
+                        ? 0.72
+                        : stage === 4
+                          ? 0.92
+                          : 1,
+              }}
+              transition={{ duration: 0.55, ease: MOTION_TOKENS.ease }}
+              className="h-full w-full bg-gradient-to-r from-[#477DFF]/80 via-[#72C9E8] to-[#477DFF]/80 origin-left"
+            />
+          </motion.div>
 
           {/* Top Bar */}
           <div className="relative z-10 flex items-center gap-3">
@@ -98,7 +116,11 @@ export function CinematicIntro({
           </div>
 
           {/* Central Identity Reveal (Zero portraits, avatars, or decorative shapes) */}
-          <div className="relative z-10 max-w-3xl mx-auto w-full text-center space-y-5 my-auto px-2">
+          <motion.div
+            animate={stage === 5 ? { y: -8, opacity: 0.2 } : { y: 0, opacity: 1 }}
+            transition={{ duration: 0.52, ease: MOTION_TOKENS.ease }}
+            className="relative z-10 max-w-3xl mx-auto w-full text-center space-y-5 my-auto px-2"
+          >
             <div className="overflow-hidden">
               <motion.p
                 initial={{ y: '105%', opacity: 0 }}
@@ -138,18 +160,19 @@ export function CinematicIntro({
                 {INTRO_SEQUENCE.supportingLine}
               </motion.p>
             </div>
-          </div>
+          </motion.div>
 
           {/* Bottom Bar */}
           <div className="relative z-10 flex items-center justify-between text-xs text-[#A8B1BB]">
             <span>{BRAND.tagline}</span>
-            <button
+            <motion.button
               type="button"
+              whileTap={{ scale: 0.97 }}
               onClick={() => onStageChange(5)}
-              className="font-medium text-[#72C9E8] hover:text-[#F0F2F4] transition-colors whitespace-nowrap"
+              className="group font-medium text-[#72C9E8] hover:text-[#F0F2F4] transition-colors whitespace-nowrap"
             >
-              {INTRO_SEQUENCE.enterLabel}
-            </button>
+              <span className="link-underline">{INTRO_SEQUENCE.enterLabel}</span>
+            </motion.button>
           </div>
         </motion.div>
       )}

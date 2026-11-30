@@ -85,11 +85,11 @@ export function SegmentedTabs<T extends string>({
             onKeyDown={(e) => handleKeyDown(e, idx)}
             whileTap={prefersReduced ? undefined : { scale: 0.975, y: 1 }}
             transition={{ duration: MOTION_TOKENS.duration.press }}
-            className={`relative px-4 py-2 text-xs font-semibold border transition-colors whitespace-nowrap shrink-0 overflow-hidden ${
+            className={`relative min-h-[40px] px-4 py-2 text-xs font-semibold border transition-colors whitespace-nowrap shrink-0 overflow-hidden inline-flex items-center ${
               active
                 ? isLight
-                  ? 'text-[#F0F2F4] border-[#101923]'
-                  : 'text-[#F0F2F4] border-[#477DFF]'
+                  ? 'text-[#F0F2F4] border-[#101923] shadow-[0_4px_12px_rgba(16,25,35,0.14)]'
+                  : 'text-[#F0F2F4] border-[#477DFF] shadow-[inset_0_1px_0_rgba(240,242,244,0.12)]'
                 : isLight
                   ? 'bg-[#EEF1F5] text-[#455261] border-[#CFD7E2] hover:border-[#2563EB] hover:text-[#101923]'
                   : 'bg-[#151B22] text-[#A8B1BB] border-[#354452] hover:text-[#F0F2F4] hover:border-[#72C9E8]'
@@ -101,7 +101,7 @@ export function SegmentedTabs<T extends string>({
                 transition={MOTION_TOKENS.spring.indicator}
                 aria-hidden="true"
                 className={`absolute inset-0 ${
-                  isLight ? 'bg-[#E2E7EE]' : 'bg-[#202B36]/80'
+                  isLight ? 'bg-[#E2E7EE]' : 'bg-[#202B36]/85'
                 }`}
               />
             )}
@@ -406,10 +406,10 @@ export function InteractiveDropdown({
           else openMenu();
         }}
         onKeyDown={handleKeyDown}
-        className={`w-full px-3.5 py-2.5 text-sm bg-[#0B1118] border flex items-center justify-between gap-3 text-left transition-colors ${
+        className={`w-full min-h-[42px] px-3.5 py-2.5 text-sm bg-[#0B1118] border flex items-center justify-between gap-3 text-left transition-all duration-150 ${
           open
-            ? 'border-[#477DFF] text-[#F0F2F4] bg-[#101923]'
-            : 'border-[#354452] text-[#F0F2F4] hover:border-[#72C9E8]'
+            ? 'border-[#477DFF] text-[#F0F2F4] bg-[#101923] shadow-[inset_0_1px_0_rgba(240,242,244,0.06)]'
+            : 'border-[#354452] text-[#F0F2F4] hover:border-[#72C9E8] hover:bg-[#101923]/60'
         }`}
       >
         <span className="truncate">{activeOption?.label}</span>

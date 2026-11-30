@@ -1,4 +1,3 @@
-import consoleVisualImg from '../assets/images/v4_studio_console_1795799848985.jpg';
 import vfxMotionImg from '../assets/images/v4_vfx_motion_1795799827220.jpg';
 import vaultStageImg from '../assets/images/vault_stage_preview_1795804597989.jpg';
 import { MEDIA_ASSETS } from './mediaAssets';
@@ -263,8 +262,8 @@ export const ABOUT_CONTENT = {
   headline: 'BEHIND THE IDEAS.',
   quote:
     'I enjoy looking past the surface of technology and games — figuring out how systems work, testing what happens when rules change, and building ideas into interactive form.',
-  studioVisual: consoleVisualImg,
-  studioVisualAlt: 'Dark developer workstation displaying 3D wireframe mesh on monitor',
+  studioVisual: '/assets/aistudio/IMG_20261012_062817_695_ee003a33.jpg',
+  studioVisualAlt: 'Abdullah Arshad standing by the ocean shoreline at sunrise beneath an open coastal sky',
   chapters: [
     {
       index: '01',

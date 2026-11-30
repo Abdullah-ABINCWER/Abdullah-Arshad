@@ -21,6 +21,7 @@ import {
   MaskedTextReveal,
   MOTION_TOKENS,
   Reveal,
+  SectionEyebrow,
 } from '../components/MotionPrimitives';
 import { DirectionalSwap, SegmentedTabs, TabOption } from '../components/InteractiveUI';
 
@@ -54,6 +55,7 @@ export function GameVaultPage({ selectedSlug, onNavigate }: GameVaultPageProps) 
   const [detailTab, setDetailTab] = useState<DetailTab>('all');
   const [detailDirection, setDetailDirection] = useState(1);
   const [expandedStage, setExpandedStage] = useState(false);
+  const [hoveredEntrySlug, setHoveredEntrySlug] = useState<string | null>(null);
   const stageRef = useRef<HTMLDivElement | null>(null);
   const switcherRefs = useRef<Array<HTMLButtonElement | null>>([]);
 
@@ -76,6 +78,17 @@ export function GameVaultPage({ selectedSlug, onNavigate }: GameVaultPageProps) 
     setDetailTab('all');
     setExpandedStage(false);
   }, [selectedSlug]);
+
+  useEffect(() => {
+    if (!expandedStage) return;
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape' && !document.fullscreenElement) {
+        setExpandedStage(false);
+      }
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [expandedStage]);
 
   useEffect(() => {
     if (!visibleGames.some((g) => g.slug === selectedGameSlug) && visibleGames.length > 0) {
@@ -170,28 +183,31 @@ export function GameVaultPage({ selectedSlug, onNavigate }: GameVaultPageProps) 
               ref={stageRef}
               layout={!prefersReduced}
               transition={MOTION_TOKENS.spring.smooth}
-              className={`border border-[#354452] bg-[#101923] text-[#F0F2F4] ${
+              className={`surface-architect border border-[#354452] bg-[#101923] text-[#F0F2F4] ${
                 expandedStage ? 'fixed inset-4 z-50 flex flex-col shadow-[0_24px_64px_rgba(0,0,0,0.75)]' : ''
               }`}
             >
               <div className="px-4 py-3 border-b border-[#354452] flex flex-wrap items-center justify-between gap-3">
                 <span className="text-xs text-[#A8B1BB]">{game.platformNote}</span>
-                <div className="flex items-center gap-3">
+                <div className="flex flex-wrap items-center gap-3">
                   {game.externalUrl && (
                     <a
                       href={game.externalUrl}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="interactive-press inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold bg-[#477DFF] text-[#F0F2F4] hover:bg-[#72C9E8] hover:text-[#101923] transition-colors whitespace-nowrap"
+                      className="interactive-press group inline-flex items-center gap-1.5 min-h-[36px] px-3.5 py-1.5 text-xs font-semibold bg-[#477DFF] text-[#F0F2F4] hover:bg-[#72C9E8] hover:text-[#101923] transition-colors whitespace-nowrap"
                     >
                       <span>{game.externalLabel ?? 'Open External Build'}</span>
-                      <ArrowUpRight size={13} />
+                      <ArrowUpRight
+                        size={13}
+                        className="transition-transform duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
+                      />
                     </a>
                   )}
                   <button
                     type="button"
                     onClick={toggleFullscreen}
-                    className="interactive-press inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium border border-[#354452] text-[#72C9E8] hover:border-[#477DFF] hover:text-[#F0F2F4] transition-colors whitespace-nowrap"
+                    className="interactive-press inline-flex items-center gap-1.5 min-h-[36px] px-3.5 py-1.5 text-xs font-medium border border-[#354452] bg-[#151B22] text-[#72C9E8] hover:border-[#477DFF] hover:bg-[#202B36] hover:text-[#F0F2F4] transition-colors whitespace-nowrap"
                   >
                     {expandedStage ? <Minimize2 size={13} /> : <Maximize2 size={13} />}
                     <span>{expandedStage ? 'Exit Expanded View' : 'Fullscreen Stage'}</span>
@@ -255,9 +271,7 @@ export function GameVaultPage({ selectedSlug, onNavigate }: GameVaultPageProps) 
             <div className="lg:col-span-6 space-y-6">
               <div className="flex flex-wrap items-end justify-between gap-4 border-b border-[#354452] pb-4">
                 <div className="space-y-1.5">
-                  <p className="text-xs font-semibold uppercase tracking-wider text-[#72C9E8]">
-                    Specification & Logs
-                  </p>
+                  <SectionEyebrow>Specification &amp; Logs</SectionEyebrow>
                   <h2 className="font-display text-3xl font-bold">
                     Stage Reference
                   </h2>
@@ -276,11 +290,14 @@ export function GameVaultPage({ selectedSlug, onNavigate }: GameVaultPageProps) 
                 {showControls && (
                   <div className="space-y-3">
                     <p className="text-xs font-semibold uppercase tracking-wider text-[#72C9E8]">
-                      Controls & Input Reference
+                      Controls &amp; Input Reference
                     </p>
                     <div className="divide-y divide-[#354452] border-y border-[#354452]">
                       {game.controls.map((ctrl) => (
-                        <div key={ctrl.key} className="py-3.5 flex items-baseline justify-between gap-6">
+                        <div
+                          key={ctrl.key}
+                          className="py-3.5 px-2 -mx-2 flex items-baseline justify-between gap-6 transition-colors duration-150 hover:bg-[#101923]/60"
+                        >
                           <span className="text-xs font-medium px-2.5 py-1 border border-[#354452] bg-[#101923] text-[#72C9E8] shrink-0">
                             {ctrl.key}
                           </span>
@@ -298,7 +315,10 @@ export function GameVaultPage({ selectedSlug, onNavigate }: GameVaultPageProps) 
                     </p>
                     <div className="divide-y divide-[#354452] border-y border-[#354452]">
                       {game.updateLog.map((log, idx) => (
-                        <div key={idx} className="py-4 space-y-1">
+                        <div
+                          key={idx}
+                          className="py-4 px-2 -mx-2 space-y-1 transition-colors duration-150 hover:bg-[#101923]/60"
+                        >
                           <div className="flex items-center justify-between text-xs font-medium text-[#477DFF]">
                             <span>{log.version}</span>
                             <span className="text-[#A8B1BB]">{log.dateLabel}</span>
@@ -313,13 +333,11 @@ export function GameVaultPage({ selectedSlug, onNavigate }: GameVaultPageProps) 
             </div>
 
             <div className="lg:col-span-6 space-y-4">
-              <p className="text-xs font-semibold uppercase tracking-wider text-[#72C9E8]">
-                Screenshots & Media Plates
-              </p>
+              <SectionEyebrow>Screenshots &amp; Media Plates</SectionEyebrow>
               {game.screenshots.map((shot, idx) => (
                 <div
                   key={idx}
-                  className="w-full block border border-[#354452] bg-[#0B1118] overflow-hidden"
+                  className="group surface-architect w-full block border border-[#354452] hover:border-[#477DFF] bg-[#0B1118] overflow-hidden transition-colors duration-200"
                 >
                   <ImageClipReveal>
                     <div className="aspect-[16/10] w-full overflow-hidden">
@@ -329,18 +347,50 @@ export function GameVaultPage({ selectedSlug, onNavigate }: GameVaultPageProps) 
                         fallbackTitle={shot.label}
                         fallbackSubtitle={shot.note}
                         variant="dark"
-                        className="w-full h-full object-cover"
+                        className="w-full h-full object-cover transition-transform duration-500 ease-[cubic-bezier(0.16,1,0.3,1)] group-hover:scale-[1.025]"
                       />
                     </div>
                   </ImageClipReveal>
                   <div className="p-4 bg-[#101923] border-t border-[#354452]">
-                    <p className="font-semibold text-sm text-[#F0F2F4]">{shot.label}</p>
+                    <p className="font-semibold text-sm text-[#F0F2F4] transition-colors duration-150 group-hover:text-[#72C9E8]">
+                      {shot.label}
+                    </p>
                     <p className="text-xs text-[#A8B1BB] mt-0.5">{shot.note}</p>
                   </div>
                 </div>
               ))}
             </div>
           </div>
+
+          {VAULT_GAMES.length > 1 && (() => {
+            const currentIdx = VAULT_GAMES.findIndex((g) => g.slug === game.slug);
+            const prevGame = VAULT_GAMES[(currentIdx - 1 + VAULT_GAMES.length) % VAULT_GAMES.length];
+            const nextGame = VAULT_GAMES[(currentIdx + 1) % VAULT_GAMES.length];
+            return (
+              <div className="max-w-6xl mx-auto px-5 sm:px-8 pt-12 mt-12 border-t border-[#354452] flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                <button
+                  type="button"
+                  onClick={() => onNavigate(`/game-vault/${prevGame.slug}`)}
+                  className="interactive-press group inline-flex items-center gap-2.5 min-h-[42px] px-4 py-2 border border-[#354452] bg-[#101923] hover:border-[#477DFF] text-left transition-colors"
+                >
+                  <ArrowLeft size={14} className="text-[#72C9E8] transition-transform duration-200 group-hover:-translate-x-0.5 shrink-0" />
+                  <span className="text-xs text-[#A8B1BB]">
+                    Prev: <strong className="text-[#F0F2F4] font-semibold">{prevGame.title}</strong>
+                  </span>
+                </button>
+                <button
+                  type="button"
+                  onClick={() => onNavigate(`/game-vault/${nextGame.slug}`)}
+                  className="interactive-press group inline-flex items-center justify-between sm:justify-end gap-2.5 min-h-[42px] px-4 py-2 border border-[#354452] bg-[#101923] hover:border-[#477DFF] text-right transition-colors"
+                >
+                  <span className="text-xs text-[#A8B1BB]">
+                    Next: <strong className="text-[#F0F2F4] font-semibold">{nextGame.title}</strong>
+                  </span>
+                  <ArrowRight size={14} className="text-[#72C9E8] transition-transform duration-200 group-hover:translate-x-0.5 shrink-0" />
+                </button>
+              </div>
+            );
+          })()}
         </section>
       </div>
     );
@@ -364,9 +414,7 @@ export function GameVaultPage({ selectedSlug, onNavigate }: GameVaultPageProps) 
       <section className="bg-[#101923] pt-28 pb-16 sm:pb-20 border-b border-[#354452]">
         <div className="max-w-7xl mx-auto px-5 sm:px-8 grid grid-cols-1 lg:grid-cols-12 gap-8 items-end">
           <div className="lg:col-span-8 space-y-4">
-            <p className="text-xs font-semibold tracking-wider uppercase text-[#72C9E8]">
-              {GAME_VAULT_CONTENT.eyebrow}
-            </p>
+            <SectionEyebrow>{GAME_VAULT_CONTENT.eyebrow}</SectionEyebrow>
             <h1 className="font-display text-4xl sm:text-6xl font-bold leading-[1.04] tracking-tight">
               <MaskedTextReveal lines={[{ text: GAME_VAULT_CONTENT.title }]} />
             </h1>
@@ -402,7 +450,8 @@ export function GameVaultPage({ selectedSlug, onNavigate }: GameVaultPageProps) 
           <div
             role="tablist"
             aria-label="Game Vault entries"
-            className={`grid grid-cols-1 ${
+            onMouseLeave={() => setHoveredEntrySlug(null)}
+            className={`surface-architect grid grid-cols-1 ${
               visibleGames.length === 1
                 ? ''
                 : visibleGames.length === 2
@@ -412,6 +461,7 @@ export function GameVaultPage({ selectedSlug, onNavigate }: GameVaultPageProps) 
           >
             {visibleGames.map((game, idx) => {
               const isSelected = activeGame?.slug === game.slug;
+              const isHovered = hoveredEntrySlug === game.slug;
               return (
                 <button
                   key={game.slug}
@@ -423,23 +473,43 @@ export function GameVaultPage({ selectedSlug, onNavigate }: GameVaultPageProps) 
                   tabIndex={isSelected ? 0 : -1}
                   type="button"
                   onClick={() => selectGame(game.slug)}
+                  onMouseEnter={() => setHoveredEntrySlug(game.slug)}
                   onKeyDown={(e) => {
-                    if (e.key === 'ArrowRight') {
+                    if (e.key === 'ArrowRight' || e.key === 'ArrowDown') {
                       e.preventDefault();
                       const next = (idx + 1) % visibleGames.length;
                       selectGame(visibleGames[next].slug);
                       switcherRefs.current[next]?.focus();
-                    } else if (e.key === 'ArrowLeft') {
+                    } else if (e.key === 'ArrowLeft' || e.key === 'ArrowUp') {
                       e.preventDefault();
                       const prev = (idx - 1 + visibleGames.length) % visibleGames.length;
                       selectGame(visibleGames[prev].slug);
                       switcherRefs.current[prev]?.focus();
+                    } else if (e.key === 'Home') {
+                      e.preventDefault();
+                      selectGame(visibleGames[0].slug);
+                      switcherRefs.current[0]?.focus();
+                    } else if (e.key === 'End') {
+                      e.preventDefault();
+                      const last = visibleGames.length - 1;
+                      selectGame(visibleGames[last].slug);
+                      switcherRefs.current[last]?.focus();
                     }
                   }}
-                  className={`interactive-press relative text-left p-5 transition-colors space-y-2 ${
-                    isSelected ? 'text-[#F0F2F4]' : 'hover:bg-[#151B22] text-[#A8B1BB]'
+                  className={`interactive-press group relative text-left p-5 transition-colors space-y-2 ${
+                    isSelected ? 'text-[#F0F2F4]' : 'text-[#A8B1BB] hover:text-[#F0F2F4]'
                   }`}
                 >
+                  {isHovered && !isSelected && (
+                    <motion.span
+                      layoutId="vault-entry-hover"
+                      transition={
+                        prefersReduced ? { duration: 0.01 } : MOTION_TOKENS.spring.indicator
+                      }
+                      aria-hidden="true"
+                      className="absolute inset-0 bg-[#151B22]/90"
+                    />
+                  )}
                   {isSelected && (
                     <motion.span
                       layoutId="vault-entry-active"
@@ -447,7 +517,7 @@ export function GameVaultPage({ selectedSlug, onNavigate }: GameVaultPageProps) 
                         prefersReduced ? { duration: 0.01 } : MOTION_TOKENS.spring.stiff
                       }
                       aria-hidden="true"
-                      className="absolute inset-0 bg-[#202B36] border-b-2 border-[#477DFF]"
+                      className="absolute inset-0 bg-[#202B36] border-b-2 border-[#477DFF] shadow-[inset_0_1px_0_rgba(240,242,244,0.06)]"
                     />
                   )}
                   <div className="relative z-10 flex items-center justify-between text-xs font-medium">
@@ -456,7 +526,7 @@ export function GameVaultPage({ selectedSlug, onNavigate }: GameVaultPageProps) 
                   </div>
                   <h2
                     className={`relative z-10 font-display text-xl sm:text-2xl font-bold tracking-tight transition-colors ${
-                      isSelected ? 'text-[#72C9E8]' : 'text-[#F0F2F4]'
+                      isSelected ? 'text-[#72C9E8]' : 'text-[#F0F2F4] group-hover:text-[#72C9E8]'
                     }`}
                   >
                     {game.title}
@@ -472,7 +542,7 @@ export function GameVaultPage({ selectedSlug, onNavigate }: GameVaultPageProps) 
           {/* Active Full-Width Exhibition Deck */}
           {activeGame && (
             <DirectionalSwap itemKey={activeGame.slug} direction={entryDirection}>
-              <div className="grid grid-cols-1 lg:grid-cols-12 border border-[#354452] bg-[#0B1118] items-stretch">
+              <div className="surface-architect grid grid-cols-1 lg:grid-cols-12 border border-[#354452] bg-[#0B1118] items-stretch">
                 <div className="lg:col-span-7 border-b lg:border-b-0 lg:border-r border-[#354452] overflow-hidden">
                   <button
                     type="button"
@@ -537,9 +607,9 @@ export function GameVaultPage({ selectedSlug, onNavigate }: GameVaultPageProps) 
                     <button
                       type="button"
                       onClick={() => onNavigate(`/game-vault/${activeGame.slug}`)}
-                      className="interactive-press group inline-flex items-center gap-2.5 px-6 py-3 text-sm font-semibold bg-[#477DFF] text-[#F0F2F4] hover:bg-[#72C9E8] hover:text-[#101923] transition-colors whitespace-nowrap shrink-0"
+                      className="interactive-press group inline-flex items-center gap-2.5 min-h-[44px] px-6 py-3 text-sm font-semibold bg-[#477DFF] text-[#F0F2F4] hover:bg-[#72C9E8] hover:text-[#101923] transition-colors whitespace-nowrap shrink-0"
                     >
-                      <span>Open Game Stage & Details</span>
+                      <span>Open Game Stage &amp; Details</span>
                       <ArrowRight
                         size={15}
                         className="transition-transform duration-200 group-hover:translate-x-1"
@@ -560,11 +630,9 @@ export function GameVaultPage({ selectedSlug, onNavigate }: GameVaultPageProps) 
         <div className="max-w-7xl mx-auto px-5 sm:px-8 space-y-12">
           <Reveal className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-end">
             <div className="lg:col-span-6 space-y-2">
-              <p className="text-xs font-semibold uppercase tracking-wider text-[#2563EB]">
-                Future Hosting Architecture
-              </p>
+              <SectionEyebrow tone="light">Future Hosting Architecture</SectionEyebrow>
               <h2 className="font-display text-3xl sm:text-4xl font-bold tracking-tight text-[#101923]">
-                Prepared for Browser Builds & Releases
+                Prepared for Browser Builds &amp; Releases
               </h2>
             </div>
             <p className="lg:col-span-6 text-sm sm:text-base text-[#455261]">
@@ -579,7 +647,7 @@ export function GameVaultPage({ selectedSlug, onNavigate }: GameVaultPageProps) 
               <Reveal
                 key={note.index}
                 delay={idx * 0.05}
-                className="py-7 md:px-7 first:md:pl-0 last:md:pr-0 space-y-2.5"
+                className="py-7 md:px-7 first:md:pl-4 last:md:pr-4 space-y-2.5 transition-colors duration-200 hover:bg-white/65"
               >
                 <p className="text-xs font-semibold text-[#2563EB] tabular-nums">{note.index}</p>
                 <h3 className="font-display text-xl font-bold text-[#101923]">

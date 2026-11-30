@@ -9,6 +9,7 @@ import {
   MaskedTextReveal,
   MOTION_TOKENS,
   Reveal,
+  SectionEyebrow,
 } from '../components/MotionPrimitives';
 import { DirectionalSwap, SegmentedTabs, TabOption } from '../components/InteractiveUI';
 
@@ -53,9 +54,7 @@ export function AboutPage({ onNavigate }: AboutPageProps) {
       <section className="bg-[#101923] pt-28 pb-18 sm:pb-24 border-b border-[#354452]">
         <div className="max-w-7xl mx-auto px-5 sm:px-8 grid grid-cols-1 lg:grid-cols-12 gap-12 items-center">
           <div className="lg:col-span-7 space-y-6">
-            <p className="font-mono text-xs tracking-wider uppercase text-[#72C9E8]">
-              {ABOUT_CONTENT.eyebrow}
-            </p>
+            <SectionEyebrow>{ABOUT_CONTENT.eyebrow}</SectionEyebrow>
             <h1 className="font-display text-4xl sm:text-6xl font-bold leading-[1.03] tracking-tight">
               <MaskedTextReveal lines={[{ text: ABOUT_CONTENT.headline }]} />
             </h1>
@@ -65,7 +64,7 @@ export function AboutPage({ onNavigate }: AboutPageProps) {
           </div>
 
           <div className="lg:col-span-5">
-            <div className="aspect-[16/10] border border-[#354452] bg-[#0B1118] overflow-hidden">
+            <div className="group surface-architect aspect-[16/10] border border-[#354452] hover:border-[#477DFF] bg-[#0B1118] overflow-hidden transition-colors duration-200">
               <ImageClipReveal variant="aperture">
                 <div className="aspect-[16/10] w-full overflow-hidden">
                   <ResilientImage
@@ -73,7 +72,8 @@ export function AboutPage({ onNavigate }: AboutPageProps) {
                     alt={ABOUT_CONTENT.studioVisualAlt}
                     fallbackTitle={BRAND.name}
                     variant="dark"
-                    className="w-full h-full object-cover"
+                    loading="eager"
+                    className="w-full h-full object-cover object-[50%_44%] transition-transform duration-500 ease-[cubic-bezier(0.16,1,0.3,1)] group-hover:scale-[1.025]"
                   />
                 </div>
               </ImageClipReveal>
@@ -106,7 +106,7 @@ export function AboutPage({ onNavigate }: AboutPageProps) {
               {visibleChapters.map((chapter) => (
                 <article
                   key={chapter.index}
-                  className="py-10 grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-10 items-baseline"
+                  className="py-10 px-4 -mx-4 grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-10 items-baseline transition-colors duration-200 hover:bg-white/65"
                 >
                   <div className="lg:col-span-2 flex items-center gap-3 font-mono text-xs text-[#2563EB]">
                     <span className="tabular-nums">{chapter.index}</span>
@@ -142,7 +142,11 @@ export function AboutPage({ onNavigate }: AboutPageProps) {
                 whileTap={prefersReduced ? undefined : { scale: 0.99 }}
                 onClick={() => setLatticeRotated((prev) => !prev)}
                 aria-pressed={latticeRotated}
-                className="group w-full text-left aspect-square max-w-md border border-[#354452] hover:border-[#477DFF]/90 bg-[#0B1118] p-6 sm:p-8 flex flex-col justify-between transition-colors duration-300"
+                className={`interactive-press group surface-architect w-full text-left aspect-square max-w-md border bg-[#0B1118] p-6 sm:p-8 flex flex-col justify-between transition-colors duration-300 ${
+                  latticeRotated
+                    ? 'border-[#477DFF]'
+                    : 'border-[#354452] hover:border-[#477DFF]/90'
+                }`}
               >
                 <div className="flex items-center justify-between font-mono text-[11px] text-[#72C9E8]">
                   <span>{BRAND.name}</span>
@@ -209,7 +213,7 @@ export function AboutPage({ onNavigate }: AboutPageProps) {
                       y1="120"
                       x2="220"
                       y2="120"
-                      stroke="rgba(114,201,232,0.22)"
+                      stroke={latticeRotated ? 'rgba(114,201,232,0.45)' : 'rgba(114,201,232,0.22)'}
                       strokeWidth="1"
                     />
                     <line
@@ -217,7 +221,7 @@ export function AboutPage({ onNavigate }: AboutPageProps) {
                       y1="20"
                       x2="120"
                       y2="220"
-                      stroke="rgba(114,201,232,0.22)"
+                      stroke={latticeRotated ? 'rgba(114,201,232,0.45)' : 'rgba(114,201,232,0.22)'}
                       strokeWidth="1"
                     />
                     <text
@@ -249,9 +253,7 @@ export function AboutPage({ onNavigate }: AboutPageProps) {
 
           <div className="lg:col-span-7 space-y-8">
             <div className="space-y-3">
-              <p className="font-mono text-xs uppercase tracking-wider text-[#72C9E8]">
-                Working Principles
-              </p>
+              <SectionEyebrow>Working Principles</SectionEyebrow>
               <h2 className="font-display text-3xl sm:text-4xl font-bold">
                 How Ideas Move Forward
               </h2>
@@ -262,7 +264,7 @@ export function AboutPage({ onNavigate }: AboutPageProps) {
               {ABOUT_CONTENT.principles.map((principle, idx) => (
                 <li
                   key={idx}
-                  className="py-4 px-2 -mx-2 flex items-baseline gap-5 text-sm sm:text-base text-[#F0F2F4] transition-colors hover:bg-[#151B22]"
+                  className="py-4 px-3 -mx-3 flex items-baseline gap-5 text-sm sm:text-base text-[#F0F2F4] transition-colors duration-150 hover:bg-[#151B22]"
                 >
                   <span className="font-mono text-xs text-[#477DFF] tabular-nums">
                     0{idx + 1}
@@ -279,7 +281,7 @@ export function AboutPage({ onNavigate }: AboutPageProps) {
                 whileTap={prefersReduced ? undefined : { scale: 0.98, y: 1 }}
                 transition={{ duration: MOTION_TOKENS.duration.press }}
                 onClick={() => onNavigate('/roblox')}
-                className="group inline-flex items-center gap-2 px-6 py-3 text-sm font-semibold bg-[#477DFF] text-[#F0F2F4] hover:bg-[#72C9E8] hover:text-[#101923] transition-colors whitespace-nowrap"
+                className="interactive-press group inline-flex items-center gap-2 min-h-[44px] px-6 py-3 text-sm font-semibold bg-[#477DFF] text-[#F0F2F4] hover:bg-[#72C9E8] hover:text-[#101923] transition-colors whitespace-nowrap"
               >
                 <span>Explore Roblox Work</span>
                 <ArrowRight
@@ -293,7 +295,7 @@ export function AboutPage({ onNavigate }: AboutPageProps) {
                 whileTap={prefersReduced ? undefined : { scale: 0.98, y: 1 }}
                 transition={{ duration: MOTION_TOKENS.duration.press }}
                 onClick={() => onNavigate('/game-vault')}
-                className="inline-flex items-center gap-2 px-6 py-3 text-sm font-semibold border border-[#354452] text-[#F0F2F4] hover:border-[#477DFF] hover:text-[#72C9E8] transition-colors whitespace-nowrap"
+                className="interactive-press surface-architect inline-flex items-center gap-2 min-h-[44px] px-6 py-3 text-sm font-semibold border border-[#354452] bg-[#151B22] text-[#F0F2F4] hover:border-[#477DFF] hover:bg-[#202B36] hover:text-[#72C9E8] transition-colors whitespace-nowrap"
               >
                 <span>Visit The Game Vault</span>
               </motion.button>

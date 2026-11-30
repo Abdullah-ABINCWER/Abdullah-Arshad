@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { motion, useReducedMotion } from 'motion/react';
-import { ArrowRight, ChevronDown, ShieldAlert } from 'lucide-react';
+import { ArrowLeft, ArrowRight, ChevronDown, ShieldAlert } from 'lucide-react';
 import { INNOVATION_CONTENT } from '../data/innovation';
 import { ResilientImage } from '../components/ResilientImage';
 import {
@@ -9,6 +9,7 @@ import {
   MaskedTextReveal,
   MOTION_TOKENS,
   Reveal,
+  SectionEyebrow,
 } from '../components/MotionPrimitives';
 import { DirectionalSwap, ExpandablePanel } from '../components/InteractiveUI';
 import { CyclotronSimulator } from '../components/InteractiveExperiments';
@@ -22,6 +23,7 @@ export function InnovationPage({ onNavigate }: InnovationPageProps) {
   const [selectedTopicIdx, setSelectedTopicIdx] = useState(1);
   const [topicDirection, setTopicDirection] = useState(1);
   const [showContextNote, setShowContextNote] = useState(false);
+  const [coilAxisPhase, setCoilAxisPhase] = useState<0 | 90>(0);
 
   const activeTopic =
     INNOVATION_CONTENT.physicsSection.topics[selectedTopicIdx] ??
@@ -35,9 +37,7 @@ export function InnovationPage({ onNavigate }: InnovationPageProps) {
       <section className="bg-[#101923] pt-28 pb-18 sm:pb-24 border-b border-[#354452]">
         <div className="max-w-7xl mx-auto px-5 sm:px-8 grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-center">
           <div className="lg:col-span-6 space-y-5">
-            <p className="text-xs font-semibold tracking-wider uppercase text-[#72C9E8]">
-              {INNOVATION_CONTENT.eyebrow}
-            </p>
+            <SectionEyebrow>{INNOVATION_CONTENT.eyebrow}</SectionEyebrow>
             <h1 className="font-display text-4xl sm:text-6xl font-bold leading-[1.04] tracking-tight">
               <MaskedTextReveal lines={[{ text: INNOVATION_CONTENT.title }]} />
             </h1>
@@ -55,7 +55,7 @@ export function InnovationPage({ onNavigate }: InnovationPageProps) {
           </div>
 
           <div className="lg:col-span-6 space-y-2.5">
-            <div className="relative border border-[#354452] bg-[#0B1118] overflow-hidden">
+            <div className="group relative border border-[#354452] hover:border-[#477DFF] bg-[#0B1118] surface-architect overflow-hidden transition-colors duration-200">
               <ImageClipReveal>
                 <div className="aspect-[5/4] w-full overflow-hidden">
                   <ResilientImage
@@ -63,7 +63,7 @@ export function InnovationPage({ onNavigate }: InnovationPageProps) {
                     alt={INNOVATION_CONTENT.heroImageAlt}
                     fallbackTitle="Cyclotron Reference"
                     variant="dark"
-                    className="w-full h-full object-cover object-center"
+                    className="w-full h-full object-cover object-center transition-transform duration-700 ease-out group-hover:scale-[1.02]"
                   />
                 </div>
               </ImageClipReveal>
@@ -82,9 +82,9 @@ export function InnovationPage({ onNavigate }: InnovationPageProps) {
         <div className="max-w-7xl mx-auto px-5 sm:px-8 space-y-12">
           <Reveal className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
             <div className="lg:col-span-6 space-y-2">
-              <p className="text-xs font-semibold tracking-wider uppercase text-[#2563EB]">
+              <SectionEyebrow tone="light">
                 {INNOVATION_CONTENT.physicsSection.eyebrow}
-              </p>
+              </SectionEyebrow>
               <h2 className="font-display text-3xl sm:text-5xl font-bold tracking-tight text-[#101923]">
                 {INNOVATION_CONTENT.physicsSection.heading}
               </h2>
@@ -97,11 +97,11 @@ export function InnovationPage({ onNavigate }: InnovationPageProps) {
           <AnimatedDivider accentWidth="w-24" tone="light" />
 
           {/* Unified Horizontal Lorentz Deflection Stage */}
-          <div className="bg-[#101923] text-[#F0F2F4] border border-[#354452] p-6 sm:p-8 grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
+          <div className="bg-[#101923] text-[#F0F2F4] border border-[#354452] surface-architect p-6 sm:p-8 grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
             <div className="lg:col-span-7 space-y-3">
               <div className="flex items-center justify-between text-xs font-medium text-[#72C9E8]">
                 <span>Fig. 01 · Lorentz Deflection Geometry</span>
-                <span>B ⊥ v</span>
+                <span>B ⊥ v · Inquiry {activeTopic.index}</span>
               </div>
               <svg
                 viewBox="0 0 360 260"
@@ -111,24 +111,44 @@ export function InnovationPage({ onNavigate }: InnovationPageProps) {
               >
                 {[60, 120, 180, 240, 300].map((x) =>
                   [50, 105, 160, 215].map((y) => (
-                    <g key={`${x}-${y}`} stroke="rgba(168,177,187,0.22)" strokeWidth="1">
+                    <g
+                      key={`${x}-${y}`}
+                      stroke={
+                        selectedTopicIdx === 2
+                          ? 'rgba(114,201,232,0.58)'
+                          : 'rgba(168,177,187,0.22)'
+                      }
+                      strokeWidth={selectedTopicIdx === 2 ? '1.3' : '1'}
+                    >
                       <line x1={x - 4} y1={y - 4} x2={x + 4} y2={y + 4} />
                       <line x1={x + 4} y1={y - 4} x2={x - 4} y2={y + 4} />
                     </g>
                   ))
                 )}
 
+                {selectedTopicIdx === 6 && (
+                  <circle
+                    cx="180"
+                    cy="130"
+                    r="112"
+                    fill="none"
+                    stroke="rgba(114, 201, 232, 0.45)"
+                    strokeDasharray="4 5"
+                    strokeWidth="1.2"
+                  />
+                )}
+
                 <path
                   d="M 170 35 A 95 95 0 0 0 170 225 Z"
                   fill="rgba(21,27,34,0.75)"
                   stroke={selectedTopicIdx === 1 || selectedTopicIdx === 2 ? '#72C9E8' : '#354452'}
-                  strokeWidth="1.3"
+                  strokeWidth={selectedTopicIdx === 1 ? '1.8' : '1.3'}
                 />
                 <path
                   d="M 190 35 A 95 95 0 0 1 190 225 Z"
                   fill="rgba(21,27,34,0.75)"
                   stroke={selectedTopicIdx === 1 || selectedTopicIdx === 2 ? '#72C9E8' : '#354452'}
-                  strokeWidth="1.3"
+                  strokeWidth={selectedTopicIdx === 1 ? '1.8' : '1.3'}
                 />
 
                 <line
@@ -138,8 +158,39 @@ export function InnovationPage({ onNavigate }: InnovationPageProps) {
                   y2="235"
                   stroke={selectedTopicIdx === 0 ? '#72C9E8' : '#477DFF'}
                   strokeDasharray="4 4"
-                  strokeWidth={selectedTopicIdx === 0 ? '1.8' : '1.2'}
+                  strokeWidth={selectedTopicIdx === 0 ? '2' : '1.2'}
                 />
+
+                {(selectedTopicIdx === 3 || selectedTopicIdx === 5) && (
+                  <g>
+                    <line
+                      x1="180"
+                      y1="130"
+                      x2="254"
+                      y2="164"
+                      stroke="#72C9E8"
+                      strokeWidth="1.5"
+                      strokeDasharray="3 3"
+                    />
+                    <text
+                      x="224"
+                      y="142"
+                      fill="#72C9E8"
+                      fontSize="10"
+                      fontFamily="Manrope, sans-serif"
+                      fontWeight="600"
+                    >
+                      {selectedTopicIdx === 5 ? 'R_ext' : 'r'}
+                    </text>
+                  </g>
+                )}
+
+                {selectedTopicIdx === 4 && (
+                  <g stroke="rgba(114,201,232,0.55)" fill="none" strokeDasharray="2 6">
+                    <circle cx="180" cy="130" r="32" strokeWidth="1.2" />
+                    <circle cx="180" cy="130" r="62" strokeWidth="1.2" />
+                  </g>
+                )}
 
                 <path
                   d="M 180 130
@@ -164,10 +215,10 @@ export function InnovationPage({ onNavigate }: InnovationPageProps) {
                      A 82 82 0 0 1 254 164"
                   fill="none"
                   stroke="#72C9E8"
-                  strokeWidth="2.2"
+                  strokeWidth={selectedTopicIdx === 3 ? '2.8' : '2.2'}
                   initial={prefersReduced ? { pathLength: 1 } : { pathLength: 0 }}
                   whileInView={{ pathLength: 1 }}
-                  viewport={{ once: true, margin: '-40px' }}
+                  viewport={{ once: true, amount: 0.1 }}
                   transition={{ duration: 1.6, ease: MOTION_TOKENS.ease }}
                 />
 
@@ -177,6 +228,41 @@ export function InnovationPage({ onNavigate }: InnovationPageProps) {
             </div>
 
             <div className="lg:col-span-5 space-y-4">
+              <div className="flex items-center justify-between gap-2 pb-2 border-b border-[#354452]/75">
+                <span className="text-[11px] font-medium text-[#A8B1BB] tabular-nums">
+                  Principle {activeTopic.index} / 0{INNOVATION_CONTENT.physicsSection.topics.length}
+                </span>
+                <div className="inline-flex items-center gap-1.5">
+                  <button
+                    type="button"
+                    aria-label="Previous principle"
+                    onClick={() => {
+                      const prev =
+                        (selectedTopicIdx - 1 + INNOVATION_CONTENT.physicsSection.topics.length) %
+                        INNOVATION_CONTENT.physicsSection.topics.length;
+                      setTopicDirection(-1);
+                      setSelectedTopicIdx(prev);
+                    }}
+                    className="interactive-press inline-flex items-center justify-center w-8 h-8 border border-[#354452] bg-[#0B1118] text-[#A8B1BB] hover:border-[#477DFF] hover:text-[#F0F2F4]"
+                  >
+                    <ArrowLeft size={13} />
+                  </button>
+                  <button
+                    type="button"
+                    aria-label="Next principle"
+                    onClick={() => {
+                      const next =
+                        (selectedTopicIdx + 1) % INNOVATION_CONTENT.physicsSection.topics.length;
+                      setTopicDirection(1);
+                      setSelectedTopicIdx(next);
+                    }}
+                    className="interactive-press inline-flex items-center justify-center w-8 h-8 border border-[#354452] bg-[#0B1118] text-[#A8B1BB] hover:border-[#477DFF] hover:text-[#F0F2F4]"
+                  >
+                    <ArrowRight size={13} />
+                  </button>
+                </div>
+              </div>
+
               <DirectionalSwap itemKey={activeTopic.index} direction={topicDirection} className="space-y-4">
                 <div className="space-y-1">
                   <p className="text-xs font-semibold uppercase tracking-wider text-[#72C9E8]">
@@ -199,9 +285,11 @@ export function InnovationPage({ onNavigate }: InnovationPageProps) {
                   type="button"
                   aria-expanded={showContextNote}
                   onClick={() => setShowContextNote((prev) => !prev)}
-                  className="interactive-press inline-flex items-center gap-1.5 text-xs font-semibold text-[#72C9E8] hover:text-[#F0F2F4]"
+                  className="interactive-press group inline-flex items-center gap-1.5 text-xs font-semibold text-[#72C9E8] hover:text-[#F0F2F4]"
                 >
-                  <span>{showContextNote ? 'Hide Schematic Coupling Note' : 'Inspect Schematic Coupling Note'}</span>
+                  <span className="link-underline">
+                    {showContextNote ? 'Hide Schematic Coupling Note' : 'Inspect Schematic Coupling Note'}
+                  </span>
                   <ChevronDown
                     size={14}
                     className={`transition-transform duration-200 ${
@@ -222,6 +310,7 @@ export function InnovationPage({ onNavigate }: InnovationPageProps) {
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 border-t border-l border-[#CFD7E2]">
             {INNOVATION_CONTENT.physicsSection.topics.map((topic, idx) => {
               const isSelected = idx === selectedTopicIdx;
+              const isFinalFullSpan = idx === INNOVATION_CONTENT.physicsSection.topics.length - 1;
               return (
                 <button
                   key={topic.index}
@@ -230,13 +319,31 @@ export function InnovationPage({ onNavigate }: InnovationPageProps) {
                     setTopicDirection(idx >= selectedTopicIdx ? 1 : -1);
                     setSelectedTopicIdx(idx);
                   }}
-                  className={`interactive-press text-left p-6 border-r border-b border-[#CFD7E2] transition-colors space-y-2 ${
+                  className={`group interactive-press relative text-left p-6 border-r border-b border-[#CFD7E2] transition-colors space-y-2 ${
+                    isFinalFullSpan ? 'md:col-span-2 lg:col-span-3' : ''
+                  } ${
                     isSelected
-                      ? 'bg-[#FFFFFF] text-[#101923]'
+                      ? 'text-[#101923]'
                       : 'bg-[#EEF1F5] hover:bg-[#E4E9EF] text-[#3B4652]'
                   }`}
                 >
-                  <div className="flex items-center justify-between gap-3">
+                  {isSelected && !prefersReduced && (
+                    <motion.span
+                      layoutId="innovation-topic-active"
+                      transition={MOTION_TOKENS.spring.stiff}
+                      aria-hidden="true"
+                      className="absolute inset-0 bg-[#FFFFFF] surface-archival"
+                    >
+                      <span className="absolute inset-x-0 top-0 h-[2px] bg-[#2563EB]" />
+                    </motion.span>
+                  )}
+                  {isSelected && prefersReduced && (
+                    <span
+                      aria-hidden="true"
+                      className="absolute inset-0 bg-[#FFFFFF] border-t-2 border-[#2563EB]"
+                    />
+                  )}
+                  <div className="relative z-10 flex items-center justify-between gap-3">
                     <span className="text-xs font-semibold text-[#2563EB] tabular-nums">
                       {topic.index}
                     </span>
@@ -245,13 +352,13 @@ export function InnovationPage({ onNavigate }: InnovationPageProps) {
                     </span>
                   </div>
                   <h3
-                    className={`font-display text-xl font-bold transition-colors ${
-                      isSelected ? 'text-[#2563EB]' : 'text-[#101923]'
+                    className={`relative z-10 font-display text-xl font-bold transition-colors ${
+                      isSelected ? 'text-[#2563EB]' : 'text-[#101923] group-hover:text-[#2563EB]'
                     }`}
                   >
                     {topic.title}
                   </h3>
-                  <p className="text-sm leading-relaxed text-[#3B4652]">
+                  <p className="relative z-10 text-sm leading-relaxed text-[#3B4652]">
                     {topic.detail}
                   </p>
                 </button>
@@ -267,9 +374,9 @@ export function InnovationPage({ onNavigate }: InnovationPageProps) {
       <section className="bg-[#101923] py-20 sm:py-24 border-b border-[#354452]">
         <div className="max-w-7xl mx-auto px-5 sm:px-8 space-y-12">
           <Reveal className="space-y-4 max-w-3xl">
-            <p className="text-xs font-semibold tracking-wider uppercase text-[#72C9E8]">
+            <SectionEyebrow>
               {INNOVATION_CONTENT.cyclotronFeature.eyebrow}
-            </p>
+            </SectionEyebrow>
             <h2 className="font-display text-3xl sm:text-5xl font-bold tracking-tight">
               {INNOVATION_CONTENT.cyclotronFeature.heading}
             </h2>
@@ -278,7 +385,7 @@ export function InnovationPage({ onNavigate }: InnovationPageProps) {
             </p>
           </Reveal>
 
-          <Reveal className="border-y border-[#E5A94C]/55 bg-[#151B22] py-6 px-5 sm:px-7 flex flex-col sm:flex-row gap-5 items-start">
+          <Reveal className="border-y border-[#E5A94C]/55 bg-[#151B22] surface-architect py-6 px-5 sm:px-7 flex flex-col sm:flex-row gap-5 items-start">
             <div className="w-10 h-10 border border-[#E5A94C]/65 flex items-center justify-center text-[#E5A94C] shrink-0">
               <ShieldAlert size={18} />
             </div>
@@ -297,9 +404,13 @@ export function InnovationPage({ onNavigate }: InnovationPageProps) {
               <Reveal
                 key={area.number}
                 delay={idx * 0.04}
-                className="p-6 sm:p-7 space-y-2.5 bg-[#101923] border-r border-b border-[#354452]"
+                className="group relative p-6 sm:p-7 space-y-2.5 bg-[#101923] hover:bg-[#151B22] border-r border-b border-[#354452] transition-colors duration-200"
               >
-                <p className="text-xs font-semibold text-[#477DFF] tabular-nums">
+                <span
+                  aria-hidden="true"
+                  className="absolute inset-x-0 top-0 h-[2px] bg-[#477DFF] scale-x-0 group-hover:scale-x-100 transition-transform duration-300 origin-left"
+                />
+                <p className="text-xs font-semibold text-[#477DFF] group-hover:text-[#72C9E8] transition-colors tabular-nums">
                   Area {area.number}
                 </p>
                 <h3 className="font-display text-xl font-bold text-[#F0F2F4]">
@@ -337,9 +448,9 @@ export function InnovationPage({ onNavigate }: InnovationPageProps) {
         <div className="max-w-7xl mx-auto px-5 sm:px-8 space-y-12">
           <Reveal className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-end">
             <div className="lg:col-span-6 space-y-2">
-              <p className="text-xs font-semibold tracking-wider uppercase text-[#72C9E8]">
+              <SectionEyebrow>
                 {INNOVATION_CONTENT.otherInterests.eyebrow}
-              </p>
+              </SectionEyebrow>
               <h2 className="font-display text-3xl sm:text-4xl font-bold tracking-tight">
                 {INNOVATION_CONTENT.otherInterests.heading}
               </h2>
@@ -354,7 +465,10 @@ export function InnovationPage({ onNavigate }: InnovationPageProps) {
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 items-start">
             <div className="lg:col-span-7 divide-y divide-[#354452] border-y border-[#354452]">
               {INNOVATION_CONTENT.otherInterests.pillars.map((pillar) => (
-                <div key={pillar.index} className="py-6 grid grid-cols-1 sm:grid-cols-12 gap-3">
+                <div
+                  key={pillar.index}
+                  className="py-6 px-3 -mx-3 grid grid-cols-1 sm:grid-cols-12 gap-3 transition-colors duration-150 hover:bg-[#101923]/75"
+                >
                   <span className="sm:col-span-1 text-xs font-semibold text-[#477DFF]">
                     {pillar.index}
                   </span>
@@ -369,10 +483,16 @@ export function InnovationPage({ onNavigate }: InnovationPageProps) {
             </div>
 
             <div className="lg:col-span-5 space-y-4">
-              <div className="border border-[#354452] bg-[#0B1118] p-5 sm:p-6 space-y-4">
-                <div className="flex items-center justify-between text-xs font-medium text-[#72C9E8]">
+              <div className="border border-[#354452] bg-[#0B1118] surface-architect p-5 sm:p-6 space-y-4">
+                <div className="flex flex-wrap items-center justify-between gap-2 text-xs font-medium text-[#72C9E8]">
                   <span>Fig. 02 · Low-Voltage Timing Principle</span>
-                  <span>DC → Pulsed Phase</span>
+                  <button
+                    type="button"
+                    onClick={() => setCoilAxisPhase((p) => (p === 0 ? 90 : 0))}
+                    className="interactive-press px-2.5 py-1 border border-[#354452] bg-[#101923] text-[11px] font-mono text-[#72C9E8] hover:border-[#477DFF] hover:text-[#F0F2F4] transition-colors"
+                  >
+                    {coilAxisPhase === 0 ? 'Phase 0°/180° Active' : 'Phase 90°/270° Active'}
+                  </button>
                 </div>
                 <svg
                   viewBox="0 0 360 220"
@@ -382,10 +502,21 @@ export function InnovationPage({ onNavigate }: InnovationPageProps) {
                 >
                   <circle cx="180" cy="110" r="76" fill="none" stroke="rgba(168,177,187,0.22)" strokeWidth="1" />
                   <circle cx="180" cy="110" r="52" fill="none" stroke="#477DFF" strokeWidth="1.4" strokeDasharray="5 4" />
+                  <line
+                    x1={coilAxisPhase === 0 ? 104 : 180}
+                    y1={coilAxisPhase === 0 ? 110 : 34}
+                    x2={coilAxisPhase === 0 ? 256 : 180}
+                    y2={coilAxisPhase === 0 ? 110 : 186}
+                    stroke="rgba(114,201,232,0.32)"
+                    strokeWidth="1"
+                    strokeDasharray="3 3"
+                  />
                   {[0, 90, 180, 270].map((deg) => {
                     const rad = (deg * Math.PI) / 180;
                     const x = 180 + Math.cos(rad) * 76;
                     const y = 110 + Math.sin(rad) * 76;
+                    const isEnergized =
+                      coilAxisPhase === 0 ? deg % 180 === 0 : deg % 180 !== 0;
                     return (
                       <g key={deg}>
                         <rect
@@ -393,11 +524,16 @@ export function InnovationPage({ onNavigate }: InnovationPageProps) {
                           y={y - 10}
                           width="20"
                           height="20"
-                          fill="#151B22"
-                          stroke={deg % 180 === 0 ? '#72C9E8' : '#477DFF'}
-                          strokeWidth="1.4"
+                          fill={isEnergized ? '#202B36' : '#151B22'}
+                          stroke={isEnergized ? '#72C9E8' : '#354452'}
+                          strokeWidth={isEnergized ? '1.8' : '1.2'}
                         />
-                        <circle cx={x} cy={y} r="3" fill={deg % 180 === 0 ? '#72C9E8' : '#477DFF'} />
+                        <circle
+                          cx={x}
+                          cy={y}
+                          r={isEnergized ? '3.5' : '2.5'}
+                          fill={isEnergized ? '#72C9E8' : '#477DFF'}
+                        />
                       </g>
                     );
                   })}
@@ -421,7 +557,7 @@ export function InnovationPage({ onNavigate }: InnovationPageProps) {
                 <button
                   type="button"
                   onClick={() => onNavigate('/creative-lab')}
-                  className="group inline-flex items-center gap-2 text-sm font-semibold text-[#477DFF] hover:text-[#72C9E8]"
+                  className="interactive-press group inline-flex items-center gap-2 text-sm font-semibold text-[#477DFF] hover:text-[#72C9E8]"
                 >
                   <span className="link-underline">Explore Signal & Wave Lab</span>
                   <ArrowRight
