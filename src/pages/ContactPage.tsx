@@ -91,7 +91,7 @@ export function ContactPage() {
 
   return (
     <div className="bg-[#151B22] text-[#F0F2F4]">
-      <section className="bg-[#101923] pt-28 pb-16 sm:pb-20 border-b border-[#354452]">
+      <section className="bg-[#101923] bg-blueprint-grid pt-28 pb-16 sm:pb-20 border-b border-[#354452]">
         <div className="max-w-7xl mx-auto px-5 sm:px-8 space-y-4">
           <SectionEyebrow>Notes &amp; Collaboration</SectionEyebrow>
           <h1 className="font-display text-4xl sm:text-6xl font-bold leading-[1.04] tracking-tight max-w-3xl">
@@ -324,8 +324,8 @@ export function ContactPage() {
                   <label className="block space-y-1.5">
                     <div className="flex items-center justify-between">
                       <span className="text-xs font-medium text-[#F0F2F4]">Message</span>
-                      <span className="text-[11px] text-[#A8B1BB] tabular-nums">
-                        {fields.message.trim().length} chars
+                      <span className="font-mono text-[11px] text-[#A8B1BB] tabular-nums">
+                        {fields.message.trim().length} / 12 min chars
                       </span>
                     </div>
                     <textarea
@@ -344,6 +344,16 @@ export function ContactPage() {
                           : 'border-[#354452] hover:border-[#72C9E8]/60 focus:border-[#477DFF]'
                       }`}
                     />
+                    <div className="h-[2px] w-full bg-[#151B22] overflow-hidden">
+                      <div
+                        className={`h-full transition-all duration-200 origin-left ${
+                          fields.message.trim().length >= 12 ? 'bg-[#72C9E8]' : 'bg-[#477DFF]'
+                        }`}
+                        style={{
+                          transform: `scaleX(${Math.min(1, fields.message.trim().length / 12)})`,
+                        }}
+                      />
+                    </div>
                     <AnimatePresence>
                       {errors.message && (
                         <motion.span

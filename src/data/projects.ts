@@ -100,7 +100,7 @@ export const PROJECTS: ProjectEntry[] = [
       'An upcoming destination for discovering and playing original games directly through my personal website.',
     focusAreas: ['Playable Web Builds', 'Game Archive', 'Direct Hosting', 'Interactive Showcase'],
     link: '#/games',
-    linkLabel: 'Inspect Games Space',
+    linkLabel: 'Open Games Space',
     overview:
       'Designed as an integrated home within this personal website for hosting original browser-playable experiences and companion game showcases—bringing interactive projects directly to visitors without leaving the studio.',
     notes: [

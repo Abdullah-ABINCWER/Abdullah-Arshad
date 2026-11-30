@@ -119,6 +119,16 @@ export function CyclotronSimulator() {
         }
       }
 
+      // Subtle alternating dee polarity labels matching current half-cycle
+      const polarityRightPositive = Math.cos(theta) >= 0;
+      ctx.font = '600 11px "JetBrains Mono", monospace';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillStyle = polarityRightPositive ? 'rgba(114, 201, 232, 0.7)' : 'rgba(71, 125, 255, 0.65)';
+      ctx.fillText(polarityRightPositive ? '−' : '+', cx - maxRadius * 0.62, cy);
+      ctx.fillStyle = polarityRightPositive ? 'rgba(71, 125, 255, 0.65)' : 'rgba(114, 201, 232, 0.7)';
+      ctx.fillText(polarityRightPositive ? '+' : '−', cx + maxRadius * 0.62, cy);
+
       const px = cx + Math.cos(theta) * radius;
       const py = cy + Math.sin(theta) * radius;
 
@@ -444,6 +454,19 @@ export function VelocityCurveStudy() {
             role="img"
             aria-label="Velocity timing curve graph"
           >
+            {/* Calibrated 25% / 50% / 75% vertical reference grid */}
+            {[0.25, 0.5, 0.75].map((mark) => (
+              <line
+                key={mark}
+                x1={(24 + mark * 272).toFixed(1)}
+                y1="32"
+                x2={(24 + mark * 272).toFixed(1)}
+                y2="156"
+                stroke="rgba(168,177,187,0.1)"
+                strokeDasharray="2 4"
+                strokeWidth="1"
+              />
+            ))}
             <line x1="24" y1="156" x2="296" y2="156" stroke="rgba(168,177,187,0.22)" strokeWidth="1" />
             <line x1="24" y1="32" x2="296" y2="32" stroke="rgba(168,177,187,0.14)" strokeDasharray="3 4" strokeWidth="1" />
             <line x1="24" y1="156" x2="296" y2="32" stroke="rgba(168,177,187,0.2)" strokeDasharray="2 4" strokeWidth="1" />
@@ -490,9 +513,12 @@ export function VelocityCurveStudy() {
           </svg>
 
           <div className="sm:col-span-5 space-y-4">
-            <div className="space-y-1">
+            <div className="space-y-1.5">
               <p className="font-mono text-xs text-[#72C9E8] tabular-nums">
                 t = {scrub.toFixed(2)} · displacement = {(activeProgress * 100).toFixed(0)}%
+              </p>
+              <p className="font-mono text-[11px] text-[#A8B1BB] tabular-nums">
+                cubic-bezier(0.25, {peakTension.toFixed(2)}, 0.75, {tailSettle.toFixed(2)})
               </p>
               <p className="text-xs leading-relaxed text-[#A8B1BB]">
                 Compare uniform linear motion against velocity-edit speed ramps along a timeline track:
@@ -789,7 +815,28 @@ export function HarmonicPhaseMatrix() {
   const [freqRatioX, setFreqRatioX] = useState(3);
   const [freqRatioY, setFreqRatioY] = useState(4);
   const [phaseShiftDeg, setPhaseShiftDeg] = useState(45);
+  const [autoSweep, setAutoSweep] = useState(false);
   const [resetCount, setResetCount] = useState(0);
+
+  useEffect(() => {
+    if (!autoSweep || prefersReduced) return;
+    let rafId = 0;
+    let last = performance.now();
+    let acc = phaseShiftDeg;
+
+    const tick = (now: number) => {
+      const dt = Math.min(0.05, (now - last) / 1000);
+      last = now;
+      acc = (acc + dt * 28) % 180;
+      setPhaseShiftDeg(Math.round(acc));
+      rafId = window.requestAnimationFrame(tick);
+    };
+
+    rafId = window.requestAnimationFrame(tick);
+    return () => {
+      if (rafId) window.cancelAnimationFrame(rafId);
+    };
+  }, [autoSweep, prefersReduced]);
 
   const pathData = useMemo(() => {
     const delta = (phaseShiftDeg * Math.PI) / 180;
@@ -803,6 +850,14 @@ export function HarmonicPhaseMatrix() {
     }
     return pts.join(' ');
   }, [freqRatioX, freqRatioY, phaseShiftDeg]);
+
+  const originNode = useMemo(() => {
+    const delta = (phaseShiftDeg * Math.PI) / 180;
+    return {
+      x: 160 + 116 * Math.sin(delta),
+      y: 160,
+    };
+  }, [phaseShiftDeg]);
 
   const HARMONIC_PRESETS = [
     { label: '3:4 Classic', x: 3, y: 4, phi: 45 },
@@ -820,6 +875,7 @@ export function HarmonicPhaseMatrix() {
       >
         <line x1="160" y1="20" x2="160" y2="300" stroke="rgba(53,68,82,0.9)" strokeWidth="1" />
         <line x1="20" y1="160" x2="300" y2="160" stroke="rgba(53,68,82,0.9)" strokeWidth="1" />
+        <circle cx="160" cy="160" r="116" fill="none" stroke="rgba(71,125,255,0.22)" strokeDasharray="3 5" strokeWidth="1" />
         <rect x="44" y="44" width="232" height="232" fill="none" stroke="rgba(168,177,187,0.18)" strokeWidth="1" />
         <polygon
           points={pathData}
@@ -827,6 +883,7 @@ export function HarmonicPhaseMatrix() {
           stroke="#72C9E8"
           strokeWidth="1.65"
         />
+        <circle cx={originNode.x} cy={originNode.y} r="4" fill="#F0F2F4" />
       </svg>
 
       <div className="flex-1 w-full space-y-5">
@@ -851,6 +908,7 @@ export function HarmonicPhaseMatrix() {
                 type="button"
                 whileTap={prefersReduced ? undefined : { scale: 0.97 }}
                 onClick={() => {
+                  setAutoSweep(false);
                   setFreqRatioX(preset.x);
                   setFreqRatioY(preset.y);
                   setPhaseShiftDeg(preset.phi);
@@ -920,33 +978,54 @@ export function HarmonicPhaseMatrix() {
             max={180}
             step={5}
             value={phaseShiftDeg}
-            onChange={(e) => setPhaseShiftDeg(Number(e.target.value))}
+            onChange={(e) => {
+              setAutoSweep(false);
+              setPhaseShiftDeg(Number(e.target.value));
+            }}
             className="range-engineered"
           />
         </label>
 
-        <motion.button
-          type="button"
-          whileTap={prefersReduced ? undefined : { scale: 0.97 }}
-          onClick={() => {
-            setFreqRatioX(3);
-            setFreqRatioY(4);
-            setPhaseShiftDeg(45);
-            setResetCount((n) => n + 1);
-          }}
-          className="inline-flex items-center justify-center gap-1.5 min-h-[38px] px-3.5 py-2 text-xs font-medium text-[#F0F2F4] border border-[#354452] hover:border-[#477DFF] hover:text-[#72C9E8] transition-colors whitespace-nowrap shrink-0"
-        >
-          <motion.span
-            key={resetCount}
-            initial={prefersReduced || resetCount === 0 ? false : { rotate: -180 }}
-            animate={{ rotate: 0 }}
-            transition={{ duration: 0.32, ease: MOTION_TOKENS.ease }}
-            className="inline-flex"
+        <div className="flex flex-wrap items-center gap-2.5">
+          {!prefersReduced && (
+            <motion.button
+              type="button"
+              whileTap={{ scale: 0.97 }}
+              onClick={() => setAutoSweep((prev) => !prev)}
+              className={`inline-flex items-center justify-center gap-1.5 min-h-[38px] px-3.5 py-2 text-xs font-semibold border transition-colors whitespace-nowrap shrink-0 ${
+                autoSweep
+                  ? 'bg-[#477DFF] border-[#477DFF] text-[#F0F2F4]'
+                  : 'bg-[#151B22] border-[#354452] text-[#72C9E8] hover:border-[#477DFF] hover:text-[#F0F2F4]'
+              }`}
+            >
+              {autoSweep ? <Pause size={12} /> : <Play size={12} />}
+              <span>{autoSweep ? 'Pause Sweep' : 'Sweep Phase'}</span>
+            </motion.button>
+          )}
+          <motion.button
+            type="button"
+            whileTap={prefersReduced ? undefined : { scale: 0.97 }}
+            onClick={() => {
+              setAutoSweep(false);
+              setFreqRatioX(3);
+              setFreqRatioY(4);
+              setPhaseShiftDeg(45);
+              setResetCount((n) => n + 1);
+            }}
+            className="inline-flex items-center justify-center gap-1.5 min-h-[38px] px-3.5 py-2 text-xs font-medium text-[#F0F2F4] border border-[#354452] hover:border-[#477DFF] hover:text-[#72C9E8] transition-colors whitespace-nowrap shrink-0"
           >
-            <RotateCcw size={13} />
-          </motion.span>
-          <span>Reset Harmonic 3:4</span>
-        </motion.button>
+            <motion.span
+              key={resetCount}
+              initial={prefersReduced || resetCount === 0 ? false : { rotate: -180 }}
+              animate={{ rotate: 0 }}
+              transition={{ duration: 0.32, ease: MOTION_TOKENS.ease }}
+              className="inline-flex"
+            >
+              <RotateCcw size={13} />
+            </motion.span>
+            <span>Reset Harmonic 3:4</span>
+          </motion.button>
+        </div>
       </div>
     </div>
   );

@@ -176,26 +176,26 @@ export function DirectionalSwap({
     const dir = direction >= 0 ? 1 : -1;
     if (variant === 'panel') {
       return {
-        initial: { opacity: 0, x: 10 * dir },
+        initial: { opacity: 0, x: 8 * dir },
         animate: { opacity: 1, x: 0 },
-        exit: { opacity: 0, x: -7 * dir },
-        duration: 0.2,
+        exit: { opacity: 0, x: -6 * dir },
+        duration: 0.13,
       };
     }
     if (variant === 'ledger') {
       return {
-        initial: { opacity: 0, y: 8 * dir },
+        initial: { opacity: 0, y: 6 * dir },
         animate: { opacity: 1, y: 0 },
-        exit: { opacity: 0, y: -6 * dir },
-        duration: MOTION_TOKENS.duration.ui,
+        exit: { opacity: 0, y: -4 * dir },
+        duration: 0.15,
       };
     }
     // showcase: directional slide + crisp edge clip-path wipe
     return {
       initial: {
         opacity: 0,
-        x: 16 * dir,
-        clipPath: dir > 0 ? 'inset(0% 0% 0% 3%)' : 'inset(0% 3% 0% 0%)',
+        x: 12 * dir,
+        clipPath: dir > 0 ? 'inset(0% 0% 0% 2%)' : 'inset(0% 2% 0% 0%)',
       },
       animate: {
         opacity: 1,
@@ -204,7 +204,7 @@ export function DirectionalSwap({
       },
       exit: {
         opacity: 0,
-        x: -12 * dir,
+        x: -10 * dir,
       },
       duration: MOTION_TOKENS.duration.swap,
     };

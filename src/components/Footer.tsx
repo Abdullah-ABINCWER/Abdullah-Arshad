@@ -12,7 +12,11 @@ export function Footer({ currentBase, onNavigate }: FooterProps) {
   const prefersReduced = useReducedMotion();
 
   return (
-    <footer className="bg-[#0B1118] text-[#A8B1BB] border-t border-[#354452]">
+    <footer className="relative bg-[#0B1118] text-[#A8B1BB] border-t border-[#354452]">
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-[#477DFF]/45 to-transparent"
+      />
       <div className="max-w-7xl mx-auto px-5 sm:px-8 py-14 sm:py-16">
         <div className="grid grid-cols-1 md:grid-cols-12 gap-10 pb-12">
           <div className="md:col-span-5 space-y-4">

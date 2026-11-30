@@ -20,17 +20,17 @@ export const MOTION_TOKENS = {
     smooth: { type: 'spring' as const, stiffness: 300, damping: 30, mass: 0.9 },
   },
   duration: {
-    press: 0.11,
-    micro: 0.15,
-    fast: 0.18,
-    ui: 0.24,
-    swap: 0.26,
-    expand: 0.28,
-    reveal: 0.48,
-    mask: 0.44,
-    page: 0.22,
-    pageOut: 0.13,
-    pageIn: 0.24,
+    press: 0.1,
+    micro: 0.13,
+    fast: 0.15,
+    ui: 0.19,
+    swap: 0.16,
+    expand: 0.24,
+    reveal: 0.36,
+    mask: 0.3,
+    page: 0.18,
+    pageOut: 0.1,
+    pageIn: 0.18,
   },
 };
 
@@ -51,7 +51,7 @@ export function SectionEyebrow({
   const lineTone = tone === 'light' ? 'bg-[#2563EB]' : 'bg-[#477DFF]';
 
   return (
-    <div className={`inline-flex items-center gap-2.5 text-xs font-semibold tracking-wider uppercase ${textTone} ${className}`}>
+    <div className={`inline-flex items-center gap-2.5 text-xs font-semibold tracking-[0.12em] uppercase ${textTone} ${className}`}>
       {prefersReduced ? (
         <span aria-hidden="true" className={`inline-block w-4 h-[1.5px] ${lineTone}`} />
       ) : (
@@ -66,6 +66,18 @@ export function SectionEyebrow({
       )}
       <span>{children}</span>
     </div>
+  );
+}
+
+export function FrameTicks({ tone = 'dark' }: { tone?: 'dark' | 'light' }) {
+  const borderClass = tone === 'light' ? 'border-[#2563EB]/65' : 'border-[#72C9E8]/55';
+  return (
+    <>
+      <span aria-hidden="true" className={`pointer-events-none absolute top-2 left-2 w-2.5 h-2.5 border-t border-l ${borderClass} z-10`} />
+      <span aria-hidden="true" className={`pointer-events-none absolute top-2 right-2 w-2.5 h-2.5 border-t border-r ${borderClass} z-10`} />
+      <span aria-hidden="true" className={`pointer-events-none absolute bottom-2 left-2 w-2.5 h-2.5 border-b border-l ${borderClass} z-10`} />
+      <span aria-hidden="true" className={`pointer-events-none absolute bottom-2 right-2 w-2.5 h-2.5 border-b border-r ${borderClass} z-10`} />
+    </>
   );
 }
 
@@ -93,9 +105,9 @@ export function Reveal({
 
   return (
     <motion.div
-      initial={{ opacity: 0.01, y }}
+      initial={{ opacity: 0.12, y }}
       whileInView={{ opacity: 1, y: 0 }}
-      viewport={{ once: true, amount: 0.06 }}
+      viewport={{ once: true, amount: 0.04 }}
       transition={{
         duration: MOTION_TOKENS.duration.reveal,
         delay,
@@ -222,11 +234,11 @@ export function MaskedTextReveal({
           }`}
         >
           <motion.span
-            initial={{ y: '102%', opacity: 0 }}
-            animate={active ? { y: '0%', opacity: 1 } : { y: '102%', opacity: 0 }}
+            initial={{ y: '24%', opacity: 0.01 }}
+            animate={active ? { y: '0%', opacity: 1 } : { y: '24%', opacity: 0.01 }}
             transition={{
               duration: MOTION_TOKENS.duration.mask,
-              delay: active ? delay + lineIdx * 0.075 : 0,
+              delay: active ? delay + lineIdx * 0.05 : 0,
               ease: MOTION_TOKENS.ease,
             }}
             className="block"

@@ -117,7 +117,7 @@ export const HOME_CONTENT = {
         title: 'Systems & Technical Tooling',
         subtitle: 'Rojo, VS Code & Future Hosting',
         route: '/game-vault',
-        routeLabel: 'Inspect The Game Vault',
+        routeLabel: 'Open The Game Vault',
         summary:
           'Connecting local development environments like VS Code and Rojo with structured game vault architecture built to host future original browser prototypes seamlessly.',
         focusPoints: [
@@ -167,7 +167,7 @@ export const HOME_CONTENT = {
         imageAlt: 'Roblox Studio emblem',
         imageKind: 'squircle' as const,
         route: '/roblox',
-        cta: 'Inspect FPS Systems',
+        cta: 'Explore FPS Systems',
       },
       {
         index: '02',

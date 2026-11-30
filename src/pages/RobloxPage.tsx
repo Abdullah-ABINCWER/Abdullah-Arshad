@@ -5,6 +5,7 @@ import { ROBLOX_CONTENT } from '../data/roblox';
 import { ResilientImage } from '../components/ResilientImage';
 import {
   AnimatedDivider,
+  FrameTicks,
   ImageClipReveal,
   MaskedTextReveal,
   MOTION_TOKENS,
@@ -53,7 +54,7 @@ const PIPELINE_STAGES = [
 export function RobloxPage({ selectedSlug, onNavigate }: RobloxPageProps) {
   const prefersReduced = useReducedMotion();
   const [activeSystemTab, setActiveSystemTab] = useState<'all' | 'combat' | 'movement' | 'match'>('all');
-  const [inspectedSystemName, setInspectedSystemName] = useState<string>('Assault rifle');
+  const [selectedSystemName, setSelectedSystemName] = useState<string>('Assault rifle');
   const [activePipelineNode, setActivePipelineNode] = useState<number>(1);
   const [selectedAreaIdx, setSelectedAreaIdx] = useState(0);
   const [areaDirection, setAreaDirection] = useState(1);
@@ -188,8 +189,8 @@ export function RobloxPage({ selectedSlug, onNavigate }: RobloxPageProps) {
   const allSystems = ROBLOX_CONTENT.tacticalFps.systemGroups.flatMap((g) =>
     g.items.map((item) => ({ ...item, groupLabel: g.label, groupId: g.id }))
   );
-  const inspectedSystem =
-    allSystems.find((s) => s.name === inspectedSystemName) ?? allSystems[0];
+  const selectedSystem =
+    allSystems.find((s) => s.name === selectedSystemName) ?? allSystems[0];
 
   const filteredGroups =
     activeSystemTab === 'all'
@@ -205,7 +206,7 @@ export function RobloxPage({ selectedSlug, onNavigate }: RobloxPageProps) {
       {/* ==================================================================== */}
       {/* HERO — ROBLOX DEVELOPMENT                                            */}
       {/* ==================================================================== */}
-      <section className="bg-[#101923] pt-28 pb-18 sm:pb-24 border-b border-[#354452]">
+      <section className="bg-[#101923] bg-blueprint-grid pt-28 pb-16 sm:pb-20 border-b border-[#354452]">
         <div className="max-w-7xl mx-auto px-5 sm:px-8 grid grid-cols-1 lg:grid-cols-12 gap-10 items-center">
           <div className="lg:col-span-8 space-y-5">
             <SectionEyebrow>{ROBLOX_CONTENT.eyebrow}</SectionEyebrow>
@@ -221,27 +222,51 @@ export function RobloxPage({ selectedSlug, onNavigate }: RobloxPageProps) {
               {ROBLOX_CONTENT.subtitle}
             </p>
 
-            <div className="pt-4 flex flex-wrap gap-x-6 gap-y-2 border-t border-[#354452] text-xs text-[#A8B1BB] tabular-nums">
-              <span>12 Planned FPS Systems</span>
-              <span aria-hidden="true">·</span>
-              <span>6 Archived Progression Districts</span>
-              <span aria-hidden="true">·</span>
-              <span className="text-[#72C9E8]">Roblox Studio · Luau · Rojo</span>
+            <div className="pt-4 flex flex-wrap items-center justify-between gap-4 border-t border-[#354452] text-xs text-[#A8B1BB]">
+              <div className="flex flex-wrap gap-x-4 gap-y-1.5 font-mono tabular-nums">
+                <span>12 FPS Systems</span>
+                <span aria-hidden="true" className="text-[#354452]">·</span>
+                <span>06 Districts</span>
+                <span aria-hidden="true" className="text-[#354452]">·</span>
+                <span className="text-[#72C9E8]">Roblox Studio · Luau · Rojo</span>
+              </div>
+              <div className="flex flex-wrap items-center gap-4 font-medium text-[#A8B1BB]">
+                {[
+                  { id: 'roblox-focus', label: 'Focus Areas' },
+                  { id: 'roblox-fps', label: 'Tactical FPS' },
+                  { id: 'roblox-archive', label: 'Steal A Fortune' },
+                  { id: 'roblox-workflow', label: 'Pipeline' },
+                ].map((anchor) => (
+                  <a
+                    key={anchor.id}
+                    href={`#${anchor.id}`}
+                    onClick={(e) => {
+                      e.preventDefault();
+                      document.getElementById(anchor.id)?.scrollIntoView({ behavior: 'smooth' });
+                    }}
+                    className="link-underline hover:text-[#72C9E8] transition-colors whitespace-nowrap"
+                  >
+                    {anchor.label}
+                  </a>
+                ))}
+              </div>
             </div>
           </div>
 
           <div className="lg:col-span-4 flex lg:justify-end">
-            <Reveal className="group p-6 sm:p-8 bg-[#0B1118] border border-[#354452] hover:border-[#477DFF] surface-architect transition-colors duration-200 inline-flex flex-col items-center gap-4">
-              <div className="w-32 h-32 sm:w-40 sm:h-40 rounded-[22%] overflow-hidden shadow-[0_14px_34px_rgba(0,0,0,0.45)] transition-transform duration-500 ease-out group-hover:scale-[1.03]">
+            <Reveal className="group relative p-6 sm:p-8 bg-mat-recessed border border-[#354452] hover:border-[#477DFF] surface-architect transition-colors duration-200 inline-flex flex-col items-center gap-4">
+              <FrameTicks />
+              <div className="w-32 h-32 sm:w-40 sm:h-40 rounded-[22%] overflow-hidden shadow-[0_16px_38px_rgba(0,0,0,0.55)] ring-1 ring-[#354452]/70 transition-transform duration-500 ease-out group-hover:scale-[1.03]">
                 <ResilientImage
                   src={ROBLOX_CONTENT.logo}
                   alt={ROBLOX_CONTENT.logoAlt}
                   fallbackTitle="Roblox Studio"
                   variant="dark"
+                  loading="eager"
                   className="w-full h-full object-contain scale-[1.01]"
                 />
               </div>
-              <span className="text-xs font-medium text-[#72C9E8] transition-colors group-hover:text-[#F0F2F4]">
+              <span className="font-mono text-[11px] font-medium text-[#72C9E8] transition-colors group-hover:text-[#F0F2F4]">
                 Official Studio Identity
               </span>
             </Reveal>
@@ -252,7 +277,7 @@ export function RobloxPage({ selectedSlug, onNavigate }: RobloxPageProps) {
       {/* ==================================================================== */}
       {/* SECTION A — CORE ROBLOX DISCIPLINES                                  */}
       {/* ==================================================================== */}
-      <section className="py-18 sm:py-22 border-b border-[#354452] bg-[#151B22]">
+      <section id="roblox-focus" className="scroll-mt-20 py-18 sm:py-22 border-b border-[#354452] bg-[#151B22]">
         <div className="max-w-7xl mx-auto px-5 sm:px-8 space-y-12">
           <Reveal className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-end">
             <div className="lg:col-span-6 space-y-2">
@@ -302,7 +327,7 @@ export function RobloxPage({ selectedSlug, onNavigate }: RobloxPageProps) {
       {/* ==================================================================== */}
       {/* SECTION B — TACTICAL FPS ARCHITECTURE (UNIFIED WORKBENCH, NO SIDEBAR)*/}
       {/* ==================================================================== */}
-      <section className="bg-[#101923] py-20 sm:py-24 border-b border-[#354452]">
+      <section id="roblox-fps" className="scroll-mt-20 bg-[#101923] py-20 sm:py-24 border-b border-[#354452]">
         <div className="max-w-7xl mx-auto px-5 sm:px-8 space-y-12">
           <Reveal className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
             <div className="lg:col-span-7 space-y-3">
@@ -337,21 +362,21 @@ export function RobloxPage({ selectedSlug, onNavigate }: RobloxPageProps) {
             ariaLabel="Filter Tactical FPS systems"
           />
 
-          {/* Full-Width Selected System Inspector Bar with Smooth Swap */}
+          {/* Full-Width Selected System Panel with Smooth Swap */}
           <div className="bg-[#151B22] border border-[#354452] surface-architect p-6 sm:p-8 grid grid-cols-1 lg:grid-cols-12 gap-6 items-center">
             <div className="lg:col-span-6 space-y-4">
               <div className="flex items-center justify-between gap-3">
-                <span className="text-[11px] font-medium text-[#A8B1BB] tabular-nums">
-                  Module {String(allSystems.findIndex((s) => s.name === inspectedSystem.name) + 1).padStart(2, '0')} / {String(allSystems.length).padStart(2, '0')}
+                <span className="font-mono text-[11px] font-medium text-[#A8B1BB] tabular-nums">
+                  Module {String(allSystems.findIndex((s) => s.name === selectedSystem.name) + 1).padStart(2, '0')} / {String(allSystems.length).padStart(2, '0')}
                 </span>
                 <div className="inline-flex items-center gap-1.5">
                   <button
                     type="button"
                     aria-label="Previous system module"
                     onClick={() => {
-                      const idx = allSystems.findIndex((s) => s.name === inspectedSystem.name);
+                      const idx = allSystems.findIndex((s) => s.name === selectedSystem.name);
                       const prev = allSystems[(idx - 1 + allSystems.length) % allSystems.length];
-                      if (prev) setInspectedSystemName(prev.name);
+                      if (prev) setSelectedSystemName(prev.name);
                     }}
                     className="interactive-press inline-flex items-center justify-center w-8 h-8 border border-[#354452] bg-[#0B1118] text-[#A8B1BB] hover:border-[#477DFF] hover:text-[#F0F2F4]"
                   >
@@ -361,9 +386,9 @@ export function RobloxPage({ selectedSlug, onNavigate }: RobloxPageProps) {
                     type="button"
                     aria-label="Next system module"
                     onClick={() => {
-                      const idx = allSystems.findIndex((s) => s.name === inspectedSystem.name);
+                      const idx = allSystems.findIndex((s) => s.name === selectedSystem.name);
                       const next = allSystems[(idx + 1) % allSystems.length];
-                      if (next) setInspectedSystemName(next.name);
+                      if (next) setSelectedSystemName(next.name);
                     }}
                     className="interactive-press inline-flex items-center justify-center w-8 h-8 border border-[#354452] bg-[#0B1118] text-[#A8B1BB] hover:border-[#477DFF] hover:text-[#F0F2F4]"
                   >
@@ -372,26 +397,26 @@ export function RobloxPage({ selectedSlug, onNavigate }: RobloxPageProps) {
                 </div>
               </div>
 
-              <DirectionalSwap itemKey={inspectedSystem.name} direction={1} className="space-y-2">
+              <DirectionalSwap itemKey={selectedSystem.name} direction={1} className="space-y-2">
                 <div className="flex flex-wrap items-center gap-2 text-xs font-medium text-[#72C9E8]">
-                  <span>{inspectedSystem.groupLabel}</span>
+                  <span>{selectedSystem.groupLabel}</span>
                   <span aria-hidden="true" className="text-[#354452]">·</span>
                   <span className="text-[#A8B1BB]">In Development</span>
                 </div>
                 <h3 className="font-display text-2xl sm:text-3xl font-bold text-[#F0F2F4]">
-                  {inspectedSystem.name}
+                  {selectedSystem.name}
                 </h3>
                 <p className="text-sm leading-relaxed text-[#A8B1BB]">
-                  {inspectedSystem.detail}
+                  {selectedSystem.detail}
                 </p>
               </DirectionalSwap>
             </div>
 
-            <div className="lg:col-span-6 bg-[#0B1118] border border-[#354452] p-5 space-y-3">
+            <div className="lg:col-span-6 bg-[#0B1118] border border-[#354452] p-5 space-y-3.5">
               <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-[#A8B1BB]">
                 <span className="uppercase tracking-wider">Luau Subsystem Flow</span>
-                <span className="text-[#72C9E8] font-medium">
-                  {SYSTEM_PIPELINE_TAGS[inspectedSystem.name] ?? 'SharedModule → Client / Server'}
+                <span className="font-mono text-[11px] text-[#72C9E8] font-medium">
+                  {SYSTEM_PIPELINE_TAGS[selectedSystem.name] ?? 'SharedModule → Client / Server'}
                 </span>
               </div>
               <div className="grid grid-cols-3 gap-2 pt-2 border-t border-[#354452] text-center text-xs font-medium">
@@ -402,7 +427,7 @@ export function RobloxPage({ selectedSlug, onNavigate }: RobloxPageProps) {
                       key={stage.id}
                       type="button"
                       onClick={() => setActivePipelineNode(stage.id)}
-                      className={`interactive-press relative min-h-[36px] py-2 px-2 border transition-colors ${
+                      className={`interactive-press relative min-h-[38px] py-2 px-2 border transition-colors ${
                         isActiveNode
                           ? 'border-[#477DFF] text-[#72C9E8]'
                           : 'border-[#354452] bg-[#101923] text-[#A8B1BB] hover:border-[#72C9E8]/60 hover:text-[#F0F2F4]'
@@ -416,13 +441,23 @@ export function RobloxPage({ selectedSlug, onNavigate }: RobloxPageProps) {
                           className="absolute inset-0 bg-[#202B36]"
                         />
                       )}
-                      <span className="relative z-10">{stage.label}</span>
+                      <span className="relative z-10 inline-flex items-center gap-1.5">
+                        <span className="font-mono text-[10px] opacity-75">0{stage.id + 1}</span>
+                        <span>{stage.label}</span>
+                      </span>
                     </button>
                   );
                 })}
               </div>
-              <DirectionalSwap itemKey={String(activePipelineNode)} direction={1} variant="panel">
+              <div className="h-[2px] w-full bg-[#151B22] overflow-hidden">
+                <div
+                  className="h-full bg-[#477DFF] transition-transform duration-300 origin-left"
+                  style={{ transform: `scaleX(${(activePipelineNode + 1) / 3})` }}
+                />
+              </div>
+              <DirectionalSwap itemKey={`${selectedSystem.name}-${activePipelineNode}`} direction={1} variant="panel">
                 <p className="text-xs text-[#A8B1BB] leading-relaxed min-h-[32px]">
+                  <strong className="text-[#F0F2F4] font-semibold">{selectedSystem.name}:</strong>{' '}
                   {PIPELINE_STAGES[activePipelineNode]?.desc}
                 </p>
               </DirectionalSwap>
@@ -446,19 +481,19 @@ export function RobloxPage({ selectedSlug, onNavigate }: RobloxPageProps) {
                   </h3>
                   <div className="grid grid-cols-1 md:grid-cols-2 border-t border-l border-[#354452]">
                     {group.items.map((sys, idx) => {
-                      const isInspected = inspectedSystem.name === sys.name;
+                      const isSelected = selectedSystem.name === sys.name;
                       return (
                         <button
                           key={sys.name}
                           type="button"
-                          onClick={() => setInspectedSystemName(sys.name)}
+                          onClick={() => setSelectedSystemName(sys.name)}
                           className={`group interactive-press relative text-left p-5 border-r border-b border-[#354452] transition-colors space-y-1.5 ${
-                            isInspected
+                            isSelected
                               ? 'bg-[#202B36] text-[#F0F2F4]'
                               : 'bg-[#101923] hover:bg-[#151B22] text-[#A8B1BB]'
                           }`}
                         >
-                          {isInspected && (
+                          {isSelected && (
                             <span
                               aria-hidden="true"
                               className="absolute inset-x-0 top-0 h-[2px] bg-[#477DFF]"
@@ -467,13 +502,13 @@ export function RobloxPage({ selectedSlug, onNavigate }: RobloxPageProps) {
                           <div className="flex items-center justify-between gap-3">
                             <span
                               className={`font-display text-lg font-semibold transition-colors ${
-                                isInspected ? 'text-[#72C9E8]' : 'text-[#F0F2F4] group-hover:text-[#72C9E8]'
+                                isSelected ? 'text-[#72C9E8]' : 'text-[#F0F2F4] group-hover:text-[#72C9E8]'
                               }`}
                             >
                               {sys.name}
                             </span>
                             <span className="inline-flex items-center gap-2 text-xs font-semibold tabular-nums">
-                              {isInspected && (
+                              {isSelected && (
                                 <span className="text-[10px] uppercase tracking-wider text-[#72C9E8]">
                                   Selected
                                 </span>
@@ -500,6 +535,7 @@ export function RobloxPage({ selectedSlug, onNavigate }: RobloxPageProps) {
             {ROBLOX_CONTENT.tacticalFps.screenshotSlots.map((slot) => (
               <div key={slot.id} className="group space-y-3">
                 <div className="relative aspect-[16/9] border border-[#354452] group-hover:border-[#477DFF] bg-[#0B1118] surface-architect overflow-hidden transition-colors duration-200">
+                  <FrameTicks />
                   <ImageClipReveal>
                     <div className="aspect-[16/9] w-full overflow-hidden">
                       <ResilientImage
@@ -528,7 +564,7 @@ export function RobloxPage({ selectedSlug, onNavigate }: RobloxPageProps) {
       {/* ==================================================================== */}
       {/* SECTION C — EARLIER CONCEPT: STEAL A FORTUNE (#EEF1F5 ARCHIVE)       */}
       {/* ==================================================================== */}
-      <section className="bg-[#EEF1F5] text-[#101923] py-20 sm:py-24 border-b border-[#CFD7E2]">
+      <section id="roblox-archive" className="scroll-mt-20 bg-[#EEF1F5] text-[#101923] py-20 sm:py-24 border-b border-[#CFD7E2]">
         <div className="max-w-7xl mx-auto px-5 sm:px-8 space-y-12">
           <Reveal className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
             <div className="lg:col-span-7 space-y-3">
@@ -559,7 +595,7 @@ export function RobloxPage({ selectedSlug, onNavigate }: RobloxPageProps) {
                 key={loop.step}
                 className="py-6 px-4 sm:px-6 first:sm:pl-4 last:sm:pr-4 space-y-2 transition-colors duration-200 hover:bg-white/70"
               >
-                <p className="text-xs font-semibold text-[#2563EB] tabular-nums">
+                <p className="font-mono text-xs font-semibold text-[#2563EB] tabular-nums">
                   Loop {loop.step}
                 </p>
                 <h3 className="font-display text-xl font-bold text-[#101923]">
@@ -580,9 +616,40 @@ export function RobloxPage({ selectedSlug, onNavigate }: RobloxPageProps) {
                   Six Progression Areas
                 </h3>
               </div>
-              <span className="text-xs font-medium text-[#455261] tabular-nums">
-                Zone {activeArea.tier} / 06
-              </span>
+              <div className="flex items-center gap-3">
+                <span className="font-mono text-xs font-medium text-[#455261] tabular-nums">
+                  Zone {activeArea.tier} / 06
+                </span>
+                <div className="inline-flex items-center gap-1.5">
+                  <button
+                    type="button"
+                    aria-label="Previous zone tier"
+                    onClick={() => {
+                      const prev =
+                        (selectedAreaIdx - 1 + ROBLOX_CONTENT.stealAFortune.areas.length) %
+                        ROBLOX_CONTENT.stealAFortune.areas.length;
+                      setAreaDirection(-1);
+                      setSelectedAreaIdx(prev);
+                    }}
+                    className="interactive-press inline-flex items-center justify-center w-8 h-8 border border-[#CFD7E2] bg-[#EEF1F5] text-[#455261] hover:border-[#2563EB] hover:text-[#101923]"
+                  >
+                    <ArrowLeft size={13} />
+                  </button>
+                  <button
+                    type="button"
+                    aria-label="Next zone tier"
+                    onClick={() => {
+                      const next =
+                        (selectedAreaIdx + 1) % ROBLOX_CONTENT.stealAFortune.areas.length;
+                      setAreaDirection(1);
+                      setSelectedAreaIdx(next);
+                    }}
+                    className="interactive-press inline-flex items-center justify-center w-8 h-8 border border-[#CFD7E2] bg-[#EEF1F5] text-[#455261] hover:border-[#2563EB] hover:text-[#101923]"
+                  >
+                    <ArrowRight size={13} />
+                  </button>
+                </div>
+              </div>
             </div>
 
             <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-2">
@@ -614,7 +681,7 @@ export function RobloxPage({ selectedSlug, onNavigate }: RobloxPageProps) {
                       />
                     )}
                     <span
-                      className={`relative z-10 block text-[11px] font-semibold tabular-nums ${
+                      className={`relative z-10 block font-mono text-[11px] font-semibold tabular-nums ${
                         selected ? 'text-[#72C9E8]' : 'text-[#2563EB]'
                       }`}
                     >
@@ -626,6 +693,16 @@ export function RobloxPage({ selectedSlug, onNavigate }: RobloxPageProps) {
                   </button>
                 );
               })}
+            </div>
+
+            {/* Linear Escalation Scale Meter */}
+            <div className="h-1 w-full bg-[#EEF1F5] overflow-hidden">
+              <div
+                className="h-full bg-[#2563EB] transition-transform duration-300 origin-left"
+                style={{
+                  transform: `scaleX(${(selectedAreaIdx + 1) / ROBLOX_CONTENT.stealAFortune.areas.length})`,
+                }}
+              />
             </div>
 
             <DirectionalSwap itemKey={activeArea.tier} direction={areaDirection}>
@@ -648,7 +725,7 @@ export function RobloxPage({ selectedSlug, onNavigate }: RobloxPageProps) {
       {/* ==================================================================== */}
       {/* SECTION D — WORKFLOW PIPELINE                                        */}
       {/* ==================================================================== */}
-      <section className="bg-[#101923] py-18 sm:py-22 border-b border-[#354452]">
+      <section id="roblox-workflow" className="scroll-mt-20 bg-[#101923] py-18 sm:py-22 border-b border-[#354452]">
         <div className="max-w-7xl mx-auto px-5 sm:px-8 space-y-12">
           <Reveal className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-end">
             <div className="lg:col-span-6 space-y-2">

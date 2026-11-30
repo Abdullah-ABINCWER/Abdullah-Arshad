@@ -65,7 +65,7 @@ export const GAMES: GameEntry[] = [
     ],
     supportsBuiltInPreview: true,
     controls: [
-      'Click / Drag — Inspect interactive terrain canvas',
+      'Click / Drag — Explore interactive terrain canvas',
       'WASD / Mouse — Planned core movement & aim loop',
       'Tab / Esc — Planned tactical HUD & pause overlay',
     ],

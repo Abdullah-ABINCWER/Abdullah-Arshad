@@ -5,6 +5,7 @@ import { ABOUT_CONTENT, BRAND } from '../data/siteContent';
 import { ResilientImage } from '../components/ResilientImage';
 import {
   AnimatedDivider,
+  FrameTicks,
   ImageClipReveal,
   MaskedTextReveal,
   MOTION_TOKENS,
@@ -51,7 +52,7 @@ export function AboutPage({ onNavigate }: AboutPageProps) {
       {/* ==================================================================== */}
       {/* HERO                                                                 */}
       {/* ==================================================================== */}
-      <section className="bg-[#101923] pt-28 pb-18 sm:pb-24 border-b border-[#354452]">
+      <section className="bg-[#101923] bg-blueprint-grid pt-28 pb-18 sm:pb-24 border-b border-[#354452]">
         <div className="max-w-7xl mx-auto px-5 sm:px-8 grid grid-cols-1 lg:grid-cols-12 gap-12 items-center">
           <div className="lg:col-span-7 space-y-6">
             <SectionEyebrow>{ABOUT_CONTENT.eyebrow}</SectionEyebrow>
@@ -63,8 +64,9 @@ export function AboutPage({ onNavigate }: AboutPageProps) {
             </blockquote>
           </div>
 
-          <div className="lg:col-span-5">
-            <div className="group surface-architect aspect-[16/10] border border-[#354452] hover:border-[#477DFF] bg-[#0B1118] overflow-hidden transition-colors duration-200">
+          <div className="lg:col-span-5 space-y-2.5">
+            <div className="relative group surface-architect aspect-[16/10] border border-[#354452] hover:border-[#477DFF] bg-[#0B1118] overflow-hidden transition-colors duration-200">
+              <FrameTicks />
               <ImageClipReveal variant="aperture">
                 <div className="aspect-[16/10] w-full overflow-hidden">
                   <ResilientImage
@@ -77,6 +79,10 @@ export function AboutPage({ onNavigate }: AboutPageProps) {
                   />
                 </div>
               </ImageClipReveal>
+            </div>
+            <div className="flex items-center justify-between font-mono text-[11px] text-[#A8B1BB]">
+              <span>Sunrise Coastal Horizon</span>
+              <span className="text-[#72C9E8]">Abdullah Arshad</span>
             </div>
           </div>
         </div>
@@ -179,6 +185,24 @@ export function AboutPage({ onNavigate }: AboutPageProps) {
                       stroke="rgba(53,68,82,0.9)"
                       strokeWidth="1"
                     />
+                    {[0, 45, 90, 135, 180, 225, 270, 315].map((deg) => {
+                      const rad = (deg * Math.PI) / 180;
+                      const x1 = 120 + Math.cos(rad) * 98;
+                      const y1 = 120 + Math.sin(rad) * 98;
+                      const x2 = 120 + Math.cos(rad) * 105;
+                      const y2 = 120 + Math.sin(rad) * 105;
+                      return (
+                        <line
+                          key={deg}
+                          x1={x1.toFixed(1)}
+                          y1={y1.toFixed(1)}
+                          x2={x2.toFixed(1)}
+                          y2={y2.toFixed(1)}
+                          stroke={latticeRotated ? '#72C9E8' : 'rgba(114,201,232,0.38)'}
+                          strokeWidth="1"
+                        />
+                      );
+                    })}
                     <motion.circle
                       cx="120"
                       cy="120"

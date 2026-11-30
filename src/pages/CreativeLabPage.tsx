@@ -1,10 +1,10 @@
 import { useMemo, useState } from 'react';
 import { AnimatePresence, motion, useReducedMotion } from 'motion/react';
-import { ChevronDown } from 'lucide-react';
 import { CREATIVE_LAB_CONTENT } from '../data/creativeLab';
 import { ResilientImage } from '../components/ResilientImage';
 import {
   AnimatedDivider,
+  FrameTicks,
   ImageClipReveal,
   MaskedTextReveal,
   MOTION_TOKENS,
@@ -12,7 +12,7 @@ import {
   Reveal,
   SectionEyebrow,
 } from '../components/MotionPrimitives';
-import { ExpandablePanel, SegmentedTabs, TabOption } from '../components/InteractiveUI';
+import { SegmentedTabs, TabOption } from '../components/InteractiveUI';
 import {
   HarmonicPhaseMatrix,
   VectorWaveCanvas,
@@ -31,9 +31,6 @@ const LAB_FILTER_OPTIONS: TabOption<LabFilter>[] = [
 export function CreativeLabPage() {
   const prefersReduced = useReducedMotion();
   const [selectedFilter, setSelectedFilter] = useState<LabFilter>('All');
-  const [expandedStudyId, setExpandedStudyId] = useState<string | null>(
-    CREATIVE_LAB_CONTENT.visualDesign.items[0].id
-  );
 
   const visibleStudies = useMemo(() => {
     const items = CREATIVE_LAB_CONTENT.visualDesign.items;
@@ -61,19 +58,69 @@ export function CreativeLabPage() {
       {/* ==================================================================== */}
       {/* HERO                                                                 */}
       {/* ==================================================================== */}
-      <section className="bg-[#101923] pt-28 pb-18 sm:pb-22 border-b border-[#354452]">
-        <div className="max-w-7xl mx-auto px-5 sm:px-8 space-y-8">
-          <div className="space-y-4 max-w-3xl">
-            <SectionEyebrow>{CREATIVE_LAB_CONTENT.eyebrow}</SectionEyebrow>
-            <h1 className="font-display text-4xl sm:text-6xl font-bold leading-[1.03] tracking-tight">
-              <MaskedTextReveal lines={[{ text: CREATIVE_LAB_CONTENT.title }]} />
-            </h1>
-            <p className="text-base sm:text-xl leading-relaxed text-[#A8B1BB]">
-              {CREATIVE_LAB_CONTENT.subtitle}
-            </p>
+      <section className="bg-[#101923] bg-blueprint-grid pt-28 pb-18 sm:pb-22 border-b border-[#354452]">
+        <div className="max-w-7xl mx-auto px-5 sm:px-8 space-y-10">
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 items-center">
+            <div className="lg:col-span-8 space-y-4">
+              <SectionEyebrow>{CREATIVE_LAB_CONTENT.eyebrow}</SectionEyebrow>
+              <h1 className="font-display text-4xl sm:text-6xl font-bold leading-[1.03] tracking-tight">
+                <MaskedTextReveal lines={[{ text: CREATIVE_LAB_CONTENT.title }]} />
+              </h1>
+              <p className="text-base sm:text-xl leading-relaxed text-[#A8B1BB] max-w-2xl">
+                {CREATIVE_LAB_CONTENT.subtitle}
+              </p>
+            </div>
+
+            <div className="lg:col-span-4 hidden sm:flex lg:justify-end">
+              <div className="relative w-full max-w-[260px] aspect-[4/3] bg-[#0B1118] border border-[#354452] surface-architect p-4 flex flex-col justify-between">
+                <FrameTicks />
+                <div className="flex items-center justify-between font-mono text-[10px] text-[#72C9E8]">
+                  <span>LAB · SIGNAL STUDY</span>
+                  <span>01–03</span>
+                </div>
+                <svg viewBox="0 0 180 80" className="w-full h-16" aria-hidden="true">
+                  <line x1="0" y1="40" x2="180" y2="40" stroke="rgba(53,68,82,0.75)" strokeWidth="1" />
+                  <path
+                    d="M 8 40 Q 32 8, 56 40 T 104 40 T 152 40 L 172 40"
+                    fill="none"
+                    stroke="#477DFF"
+                    strokeWidth="1.6"
+                  />
+                  <path
+                    d="M 8 40 Q 44 70, 80 40 T 152 40 L 172 40"
+                    fill="none"
+                    stroke="#72C9E8"
+                    strokeWidth="1.2"
+                    strokeDasharray="3 3"
+                  />
+                </svg>
+                <div className="flex items-center justify-between font-mono text-[10px] text-[#A8B1BB]">
+                  <a
+                    href="#lab-velocity"
+                    onClick={(e) => {
+                      e.preventDefault();
+                      document.getElementById('lab-velocity')?.scrollIntoView({ behavior: 'smooth' });
+                    }}
+                    className="link-underline hover:text-[#72C9E8] transition-colors"
+                  >
+                    Velocity Curve
+                  </a>
+                  <a
+                    href="#lab-experiments"
+                    onClick={(e) => {
+                      e.preventDefault();
+                      document.getElementById('lab-experiments')?.scrollIntoView({ behavior: 'smooth' });
+                    }}
+                    className="link-underline hover:text-[#72C9E8] transition-colors"
+                  >
+                    Harmonic Field
+                  </a>
+                </div>
+              </div>
+            </div>
           </div>
 
-          <div className="pt-4 border-t border-[#354452] flex flex-wrap gap-x-5 gap-y-2 text-xs font-mono text-[#72C9E8]">
+          <div className="pt-4 border-t border-[#354452] flex flex-wrap gap-x-5 gap-y-2 font-mono text-xs text-[#72C9E8]">
             {CREATIVE_LAB_CONTENT.disciplines.map((item, idx) => (
               <span key={item} className="inline-flex items-center gap-5">
                 {idx > 0 && <span className="text-[#354452]" aria-hidden="true">/</span>}
@@ -123,7 +170,6 @@ export function CreativeLabPage() {
             <AnimatePresence mode="popLayout">
               {visibleStudies.map((item, idx) => {
                 const isLead = idx === 0;
-                const isExpanded = expandedStudyId === item.id;
                 return (
                   <motion.div
                     key={item.id}
@@ -147,6 +193,7 @@ export function CreativeLabPage() {
                       >
                         <div className={isLead ? 'lg:col-span-7' : ''}>
                           <div className="surface-architect relative bg-[#0B1118] border border-[#354452] transition-colors duration-200 group-hover:border-[#477DFF] overflow-hidden">
+                            <FrameTicks />
                             <ImageClipReveal delay={idx * 0.05}>
                               <div
                                 className={`${
@@ -184,35 +231,6 @@ export function CreativeLabPage() {
                           <p className="text-sm sm:text-base leading-relaxed text-[#A8B1BB]">
                             {item.summary}
                           </p>
-
-                          <button
-                            type="button"
-                            aria-expanded={isExpanded}
-                            onClick={() =>
-                              setExpandedStudyId((prev) => (prev === item.id ? null : item.id))
-                            }
-                            className="interactive-press inline-flex items-center gap-1.5 text-xs font-mono text-[#72C9E8] hover:text-[#F0F2F4] transition-colors pt-1"
-                          >
-                            <span className="link-underline">
-                              {isExpanded ? 'Hide Slot Details' : 'Inspect Slot Details'}
-                            </span>
-                            <ChevronDown
-                              size={14}
-                              className={`transition-transform duration-200 ${
-                                isExpanded ? 'rotate-180' : ''
-                              }`}
-                            />
-                          </button>
-
-                          <ExpandablePanel
-                            open={isExpanded}
-                            className="border-t border-[#354452] pt-3 space-y-1 text-xs text-[#A8B1BB]"
-                          >
-                            <p className="font-mono text-[#72C9E8]">{item.editableNote}</p>
-                            <p>
-                              Structured so new graphic spreads, typography sheets, or presentation stills append directly inside the data index.
-                            </p>
-                          </ExpandablePanel>
                         </div>
                       </article>
                     </ParallaxLayer>
@@ -227,7 +245,7 @@ export function CreativeLabPage() {
       {/* ==================================================================== */}
       {/* 02 — ARCHIVAL LIGHT CONTRAST: VELOCITY & TIMING CURVES (#EEF1F5)     */}
       {/* ==================================================================== */}
-      <section className="bg-[#EEF1F5] text-[#101923] py-18 sm:py-24 border-b border-[#CFD7E2]">
+      <section id="lab-velocity" className="scroll-mt-20 bg-[#EEF1F5] text-[#101923] py-18 sm:py-24 border-b border-[#CFD7E2]">
         <div className="max-w-7xl mx-auto px-5 sm:px-8 space-y-12">
           <Reveal className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-end">
             <div className="lg:col-span-6 space-y-2">
@@ -266,7 +284,7 @@ export function CreativeLabPage() {
       {/* ==================================================================== */}
       {/* 03 — INTERACTIVE SIGNAL & HARMONIC STUDIES                           */}
       {/* ==================================================================== */}
-      <section className="bg-[#151B22] py-18 sm:py-24">
+      <section id="lab-experiments" className="scroll-mt-20 bg-[#151B22] py-18 sm:py-24">
         <div className="max-w-7xl mx-auto px-5 sm:px-8 space-y-14">
           <Reveal className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-end">
             <div className="lg:col-span-6 space-y-2">

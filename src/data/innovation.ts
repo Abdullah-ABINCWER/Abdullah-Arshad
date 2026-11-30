@@ -105,7 +105,7 @@ export const INNOVATION_CONTENT = {
         number: '06',
         title: 'Live Trajectory Simulation',
         summary:
-          'Adjust magnetic flux (B) and dee-gap drive interactively below to inspect spiral expansion and real-time classical readouts.',
+          'Adjust magnetic flux (B) and dee-gap drive interactively below to observe spiral expansion and real-time classical readouts.',
       },
     ],
   },

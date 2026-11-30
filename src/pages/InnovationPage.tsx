@@ -1,17 +1,18 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { motion, useReducedMotion } from 'motion/react';
-import { ArrowLeft, ArrowRight, ChevronDown, ShieldAlert } from 'lucide-react';
+import { ArrowLeft, ArrowRight, Pause, Play, ShieldAlert } from 'lucide-react';
 import { INNOVATION_CONTENT } from '../data/innovation';
 import { ResilientImage } from '../components/ResilientImage';
 import {
   AnimatedDivider,
+  FrameTicks,
   ImageClipReveal,
   MaskedTextReveal,
   MOTION_TOKENS,
   Reveal,
   SectionEyebrow,
 } from '../components/MotionPrimitives';
-import { DirectionalSwap, ExpandablePanel } from '../components/InteractiveUI';
+import { DirectionalSwap } from '../components/InteractiveUI';
 import { CyclotronSimulator } from '../components/InteractiveExperiments';
 
 interface InnovationPageProps {
@@ -22,8 +23,16 @@ export function InnovationPage({ onNavigate }: InnovationPageProps) {
   const prefersReduced = useReducedMotion();
   const [selectedTopicIdx, setSelectedTopicIdx] = useState(1);
   const [topicDirection, setTopicDirection] = useState(1);
-  const [showContextNote, setShowContextNote] = useState(false);
   const [coilAxisPhase, setCoilAxisPhase] = useState<0 | 90>(0);
+  const [autoCoilCycle, setAutoCoilCycle] = useState(false);
+
+  useEffect(() => {
+    if (!autoCoilCycle || prefersReduced) return;
+    const timer = window.setInterval(() => {
+      setCoilAxisPhase((prev) => (prev === 0 ? 90 : 0));
+    }, 1250);
+    return () => window.clearInterval(timer);
+  }, [autoCoilCycle, prefersReduced]);
 
   const activeTopic =
     INNOVATION_CONTENT.physicsSection.topics[selectedTopicIdx] ??
@@ -34,7 +43,7 @@ export function InnovationPage({ onNavigate }: InnovationPageProps) {
       {/* ==================================================================== */}
       {/* HERO — SCIENTIFIC EXHIBITION & ARCHIVAL PLATE                        */}
       {/* ==================================================================== */}
-      <section className="bg-[#101923] pt-28 pb-18 sm:pb-24 border-b border-[#354452]">
+      <section className="bg-[#101923] bg-blueprint-grid pt-28 pb-18 sm:pb-24 border-b border-[#354452]">
         <div className="max-w-7xl mx-auto px-5 sm:px-8 grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-center">
           <div className="lg:col-span-6 space-y-5">
             <SectionEyebrow>{INNOVATION_CONTENT.eyebrow}</SectionEyebrow>
@@ -45,17 +54,18 @@ export function InnovationPage({ onNavigate }: InnovationPageProps) {
               {INNOVATION_CONTENT.subtitle}
             </p>
 
-            <div className="pt-4 border-t border-[#354452] flex flex-wrap gap-x-6 gap-y-2 text-xs text-[#A8B1BB] tabular-nums">
-              <span>07 Physics Inquiries</span>
-              <span aria-hidden="true">·</span>
+            <div className="pt-4 border-t border-[#354452] flex flex-wrap gap-x-5 gap-y-2 font-mono text-xs text-[#A8B1BB] tabular-nums">
+              <span>07 Inquiries</span>
+              <span aria-hidden="true" className="text-[#354452]">·</span>
               <span>Lorentz Orbit Schematic</span>
-              <span aria-hidden="true">·</span>
+              <span aria-hidden="true" className="text-[#354452]">·</span>
               <span className="text-[#72C9E8]">Interactive Cyclotron Model</span>
             </div>
           </div>
 
           <div className="lg:col-span-6 space-y-2.5">
             <div className="group relative border border-[#354452] hover:border-[#477DFF] bg-[#0B1118] surface-architect overflow-hidden transition-colors duration-200">
+              <FrameTicks />
               <ImageClipReveal>
                 <div className="aspect-[5/4] w-full overflow-hidden">
                   <ResilientImage
@@ -63,14 +73,16 @@ export function InnovationPage({ onNavigate }: InnovationPageProps) {
                     alt={INNOVATION_CONTENT.heroImageAlt}
                     fallbackTitle="Cyclotron Reference"
                     variant="dark"
+                    loading="eager"
                     className="w-full h-full object-cover object-center transition-transform duration-700 ease-out group-hover:scale-[1.02]"
                   />
                 </div>
               </ImageClipReveal>
             </div>
-            <p className="text-xs text-[#A8B1BB]">
-              {INNOVATION_CONTENT.heroCaption}
-            </p>
+            <div className="flex items-baseline justify-between gap-4 text-xs text-[#A8B1BB]">
+              <p>{INNOVATION_CONTENT.heroCaption}</p>
+              <span className="font-mono text-[11px] text-[#72C9E8] shrink-0">Plate 00</span>
+            </div>
           </div>
         </div>
       </section>
@@ -224,6 +236,15 @@ export function InnovationPage({ onNavigate }: InnovationPageProps) {
 
                 <circle cx="180" cy="130" r="3" fill="#477DFF" />
                 <circle cx="254" cy="164" r="4" fill="#F0F2F4" />
+                {!prefersReduced && (
+                  <circle r="3.4" fill="#72C9E8">
+                    <animateMotion
+                      dur="4.6s"
+                      repeatCount="indefinite"
+                      path="M 180 130 A 13 13 0 0 1 180 104 A 21 21 0 0 1 180 146 A 32 32 0 0 1 180 82 A 45 45 0 0 1 180 172 A 62 62 0 0 1 180 48 A 82 82 0 0 1 254 164"
+                    />
+                  </circle>
+                )}
               </svg>
             </div>
 
@@ -279,30 +300,6 @@ export function InnovationPage({ onNavigate }: InnovationPageProps) {
                   {activeTopic.detail}
                 </p>
               </DirectionalSwap>
-
-              <div className="pt-2 border-t border-[#354452] space-y-2">
-                <button
-                  type="button"
-                  aria-expanded={showContextNote}
-                  onClick={() => setShowContextNote((prev) => !prev)}
-                  className="interactive-press group inline-flex items-center gap-1.5 text-xs font-semibold text-[#72C9E8] hover:text-[#F0F2F4]"
-                >
-                  <span className="link-underline">
-                    {showContextNote ? 'Hide Schematic Coupling Note' : 'Inspect Schematic Coupling Note'}
-                  </span>
-                  <ChevronDown
-                    size={14}
-                    className={`transition-transform duration-200 ${
-                      showContextNote ? 'rotate-180' : ''
-                    }`}
-                  />
-                </button>
-                <ExpandablePanel open={showContextNote}>
-                  <p className="text-xs text-[#A8B1BB] leading-relaxed pt-1">
-                    Highlighted elements in Fig. 01 respond to each selected inquiry — alternating dee electrodes supply voltage impulses across the central gap while perpendicular magnetic field vectors bend each semi-circular orbit outward.
-                  </p>
-                </ExpandablePanel>
-              </div>
             </div>
           </div>
 
@@ -344,23 +341,37 @@ export function InnovationPage({ onNavigate }: InnovationPageProps) {
                     />
                   )}
                   <div className="relative z-10 flex items-center justify-between gap-3">
-                    <span className="text-xs font-semibold text-[#2563EB] tabular-nums">
+                    <span className="font-mono text-xs font-semibold text-[#2563EB] tabular-nums">
                       {topic.index}
                     </span>
-                    <span className="text-xs font-medium text-[#3B4652] tabular-nums">
+                    <span className="font-mono text-xs font-medium text-[#3B4652] tabular-nums">
                       {topic.formula}
                     </span>
                   </div>
-                  <h3
-                    className={`relative z-10 font-display text-xl font-bold transition-colors ${
-                      isSelected ? 'text-[#2563EB]' : 'text-[#101923] group-hover:text-[#2563EB]'
+                  <div
+                    className={`relative z-10 ${
+                      isFinalFullSpan
+                        ? 'grid grid-cols-1 lg:grid-cols-12 gap-2 lg:gap-8 items-baseline'
+                        : 'space-y-2'
                     }`}
                   >
-                    {topic.title}
-                  </h3>
-                  <p className="relative z-10 text-sm leading-relaxed text-[#3B4652]">
-                    {topic.detail}
-                  </p>
+                    <h3
+                      className={`font-display text-xl font-bold transition-colors ${
+                        isFinalFullSpan ? 'lg:col-span-4' : ''
+                      } ${
+                        isSelected ? 'text-[#2563EB]' : 'text-[#101923] group-hover:text-[#2563EB]'
+                      }`}
+                    >
+                      {topic.title}
+                    </h3>
+                    <p
+                      className={`text-sm leading-relaxed text-[#3B4652] ${
+                        isFinalFullSpan ? 'lg:col-span-8' : ''
+                      }`}
+                    >
+                      {topic.detail}
+                    </p>
+                  </div>
                 </button>
               );
             })}
@@ -486,13 +497,33 @@ export function InnovationPage({ onNavigate }: InnovationPageProps) {
               <div className="border border-[#354452] bg-[#0B1118] surface-architect p-5 sm:p-6 space-y-4">
                 <div className="flex flex-wrap items-center justify-between gap-2 text-xs font-medium text-[#72C9E8]">
                   <span>Fig. 02 · Low-Voltage Timing Principle</span>
-                  <button
-                    type="button"
-                    onClick={() => setCoilAxisPhase((p) => (p === 0 ? 90 : 0))}
-                    className="interactive-press px-2.5 py-1 border border-[#354452] bg-[#101923] text-[11px] font-mono text-[#72C9E8] hover:border-[#477DFF] hover:text-[#F0F2F4] transition-colors"
-                  >
-                    {coilAxisPhase === 0 ? 'Phase 0°/180° Active' : 'Phase 90°/270° Active'}
-                  </button>
+                  <div className="inline-flex items-center gap-1.5">
+                    {!prefersReduced && (
+                      <button
+                        type="button"
+                        onClick={() => setAutoCoilCycle((c) => !c)}
+                        aria-pressed={autoCoilCycle}
+                        className={`interactive-press inline-flex items-center gap-1 px-2 py-1 border text-[11px] font-mono transition-colors ${
+                          autoCoilCycle
+                            ? 'bg-[#477DFF] border-[#477DFF] text-[#F0F2F4]'
+                            : 'bg-[#101923] border-[#354452] text-[#A8B1BB] hover:border-[#477DFF] hover:text-[#F0F2F4]'
+                        }`}
+                      >
+                        {autoCoilCycle ? <Pause size={10} /> : <Play size={10} />}
+                        <span>{autoCoilCycle ? 'Auto' : 'Cycle'}</span>
+                      </button>
+                    )}
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setAutoCoilCycle(false);
+                        setCoilAxisPhase((p) => (p === 0 ? 90 : 0));
+                      }}
+                      className="interactive-press px-2.5 py-1 border border-[#354452] bg-[#101923] text-[11px] font-mono text-[#72C9E8] hover:border-[#477DFF] hover:text-[#F0F2F4] transition-colors"
+                    >
+                      {coilAxisPhase === 0 ? 'Phase 0°/180° Active' : 'Phase 90°/270° Active'}
+                    </button>
+                  </div>
                 </div>
                 <svg
                   viewBox="0 0 360 220"

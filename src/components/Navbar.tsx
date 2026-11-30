@@ -90,7 +90,7 @@ export function Navbar({
             : 'opacity-100 translate-y-0'
         } ${
           scrolled
-            ? 'bg-[#0B1118]/95 backdrop-blur-md border-b border-[#354452]'
+            ? 'bg-[#0B1118]/95 backdrop-blur-md border-b border-[#354452] shadow-[0_10px_32px_rgba(6,10,16,0.42)]'
             : 'bg-[#101923]/78 backdrop-blur-sm border-b border-[#354452]/55'
         }`}
       >

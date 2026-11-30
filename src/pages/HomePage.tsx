@@ -1,10 +1,11 @@
 import { useRef, useState } from 'react';
-import { ArrowDown, ArrowRight, ArrowUpRight } from 'lucide-react';
+import { ArrowDown, ArrowLeft, ArrowRight, ArrowUpRight } from 'lucide-react';
 import { motion, useReducedMotion } from 'motion/react';
 import { BRAND, HOME_CONTENT } from '../data/siteContent';
 import { ResilientImage } from '../components/ResilientImage';
 import {
   AnimatedDivider,
+  FrameTicks,
   ImageClipReveal,
   MaskedTextReveal,
   MOTION_TOKENS,
@@ -60,15 +61,15 @@ export function HomePage({ onNavigate, introStage = 'done' }: HomePageProps) {
           className="absolute inset-0 w-full h-full"
         />
 
-        {/* Measured readability scrim preserving right-side architectural depth */}
+        {/* Measured readability scrim preserving architectural depth across left sanctuary and right light aperture */}
         <div
           aria-hidden="true"
           className={`absolute inset-0 pointer-events-none transition-opacity duration-500 ${
             showHeroCopy ? 'opacity-100' : 'opacity-0'
           }`}
         >
-          <div className="absolute inset-0 bg-gradient-to-r from-[#0B1118]/94 via-[#101923]/72 sm:via-[#101923]/52 to-transparent" />
-          <div className="absolute inset-0 bg-gradient-to-t from-[#101923] via-transparent to-[#0B1118]/30" />
+          <div className="absolute inset-0 bg-gradient-to-r from-[#070C12]/86 via-[#0C141E]/52 sm:via-[#0C141E]/24 to-transparent" />
+          <div className="absolute inset-0 bg-gradient-to-t from-[#101923] via-[#101923]/10 to-[#070C12]/24" />
         </div>
 
         {/* Main Typographic Anchor */}
@@ -81,7 +82,7 @@ export function HomePage({ onNavigate, introStage = 'done' }: HomePageProps) {
             <motion.p
               initial={prefersReduced ? false : { opacity: 0, y: 6 }}
               animate={showHeroCopy ? { opacity: 1, y: 0 } : { opacity: 0, y: 6 }}
-              transition={{ duration: 0.4, delay: 0.04, ease: MOTION_TOKENS.ease }}
+              transition={{ duration: 0.3, delay: 0.02, ease: MOTION_TOKENS.ease }}
               className="text-xs font-semibold tracking-[0.2em] uppercase text-[#72C9E8]"
             >
               {BRAND.name}
@@ -90,7 +91,7 @@ export function HomePage({ onNavigate, introStage = 'done' }: HomePageProps) {
             <h1 className="font-display text-[2.25rem] sm:text-6xl lg:text-[4.5rem] font-bold leading-[1.03] tracking-tight text-[#F0F2F4]">
               <MaskedTextReveal
                 active={showHeroCopy}
-                delay={0.08}
+                delay={0.04}
                 lines={[
                   { text: HOME_CONTENT.headlineLine1 },
                   { text: HOME_CONTENT.headlineLine2, accent: true },
@@ -99,18 +100,18 @@ export function HomePage({ onNavigate, introStage = 'done' }: HomePageProps) {
             </h1>
 
             <motion.p
-              initial={prefersReduced ? false : { opacity: 0, y: 8 }}
-              animate={showHeroCopy ? { opacity: 1, y: 0 } : { opacity: 0, y: 8 }}
-              transition={{ duration: 0.45, delay: 0.2, ease: MOTION_TOKENS.ease }}
+              initial={prefersReduced ? false : { opacity: 0, y: 6 }}
+              animate={showHeroCopy ? { opacity: 1, y: 0 } : { opacity: 0, y: 6 }}
+              transition={{ duration: 0.32, delay: 0.1, ease: MOTION_TOKENS.ease }}
               className="text-base sm:text-lg leading-[1.7] text-[#C4CCD4] max-w-xl"
             >
               Exploring technology, developing interactive experiences and turning ambitious ideas into reality.
             </motion.p>
 
             <motion.div
-              initial={prefersReduced ? false : { opacity: 0, y: 8 }}
-              animate={showHeroCopy ? { opacity: 1, y: 0 } : { opacity: 0, y: 8 }}
-              transition={{ duration: 0.48, delay: 0.3, ease: MOTION_TOKENS.ease }}
+              initial={prefersReduced ? false : { opacity: 0, y: 6 }}
+              animate={showHeroCopy ? { opacity: 1, y: 0 } : { opacity: 0, y: 6 }}
+              transition={{ duration: 0.34, delay: 0.16, ease: MOTION_TOKENS.ease }}
               className="pt-2 flex flex-wrap items-center gap-4"
             >
               <motion.a
@@ -354,10 +355,11 @@ export function HomePage({ onNavigate, introStage = 'done' }: HomePageProps) {
                   transition={{ duration: MOTION_TOKENS.duration.press }}
                   className="group relative block w-full text-left border border-[#354452] hover:border-[#477DFF] bg-[#0B1118] surface-architect overflow-hidden transition-colors duration-200"
                 >
+                  <FrameTicks />
                   <ImageClipReveal variant="aperture">
                     {areaGames.id === 'game-development' ? (
-                      <div className="aspect-[16/10] w-full bg-[#0E151D] flex items-center justify-center p-10">
-                        <div className="w-36 h-36 sm:w-40 sm:h-40 rounded-[22%] overflow-hidden shadow-[0_16px_38px_rgba(0,0,0,0.48)] transition-transform duration-500 ease-out group-hover:scale-[1.04]">
+                      <div className="aspect-[16/10] w-full bg-mat-recessed flex items-center justify-center p-10">
+                        <div className="w-36 h-36 sm:w-40 sm:h-40 rounded-[22%] overflow-hidden shadow-[0_18px_42px_rgba(0,0,0,0.55)] ring-1 ring-[#354452]/70 transition-transform duration-500 ease-out group-hover:scale-[1.04]">
                           <ResilientImage
                             src={areaGames.image}
                             alt={areaGames.imageAlt}
@@ -413,13 +415,14 @@ export function HomePage({ onNavigate, introStage = 'done' }: HomePageProps) {
                     transition={{ duration: MOTION_TOKENS.duration.press }}
                     className="relative block w-full text-left overflow-hidden border border-[#354452] group-hover:border-[#477DFF] bg-[#0B1118] surface-architect transition-colors duration-200"
                   >
+                    <FrameTicks />
                     <ImageClipReveal
                       delay={idx * 0.06}
                       variant={idx === 0 ? 'horizontal' : 'aperture'}
                     >
                       {area.id === 'technology-experimentation' ? (
-                        <div className="aspect-[16/10] w-full bg-[#0E151D] flex items-center justify-center p-10">
-                          <div className="w-32 h-32 sm:w-36 sm:h-36 rounded-[22%] overflow-hidden shadow-[0_14px_34px_rgba(0,0,0,0.45)] transition-transform duration-500 ease-out group-hover:scale-[1.04]">
+                        <div className="aspect-[16/10] w-full bg-mat-recessed flex items-center justify-center p-10">
+                          <div className="w-32 h-32 sm:w-36 sm:h-36 rounded-[22%] overflow-hidden shadow-[0_16px_38px_rgba(0,0,0,0.5)] ring-1 ring-[#354452]/70 transition-transform duration-500 ease-out group-hover:scale-[1.04]">
                             <ResilientImage
                               src={area.image}
                               alt={area.imageAlt}
@@ -504,6 +507,7 @@ export function HomePage({ onNavigate, introStage = 'done' }: HomePageProps) {
                 transition={{ duration: MOTION_TOKENS.duration.press }}
                 className="group relative block w-full text-left border border-[#354452] hover:border-[#477DFF] bg-[#0B1118] surface-architect overflow-hidden transition-colors duration-200"
               >
+                <FrameTicks />
                 <ImageClipReveal variant="pan">
                   <div className="aspect-[16/9] w-full overflow-hidden">
                     <ResilientImage
@@ -657,11 +661,11 @@ export function HomePage({ onNavigate, introStage = 'done' }: HomePageProps) {
                       className="absolute inset-0 bg-[#202B36] border-b-2 border-[#477DFF]"
                     />
                   )}
-                  <div className="relative z-10 flex items-center justify-between text-xs tabular-nums">
+                  <div className="relative z-10 flex items-center justify-between font-mono text-xs tabular-nums">
                     <span className={isSelected ? 'text-[#72C9E8] font-semibold' : 'text-[#477DFF]'}>
                       {entry.index}
                     </span>
-                    <span className="text-[11px] text-[#A8B1BB]">{entry.category}</span>
+                    <span className="text-[11px] font-sans text-[#A8B1BB]">{entry.category}</span>
                   </div>
                   <p
                     className={`relative z-10 font-display text-base sm:text-lg font-semibold transition-colors ${
@@ -682,7 +686,8 @@ export function HomePage({ onNavigate, introStage = 'done' }: HomePageProps) {
             variant="showcase"
           >
             <div className="grid grid-cols-1 lg:grid-cols-12 border border-[#354452] bg-[#0B1118] surface-architect items-stretch">
-              <div className="lg:col-span-7 overflow-hidden border-b lg:border-b-0 lg:border-r border-[#354452]">
+              <div className="relative lg:col-span-7 overflow-hidden border-b lg:border-b-0 lg:border-r border-[#354452]">
+                <FrameTicks />
                 <motion.button
                   type="button"
                   onClick={() => onNavigate(activeWorkEntry.route)}
@@ -690,8 +695,8 @@ export function HomePage({ onNavigate, introStage = 'done' }: HomePageProps) {
                   className="block w-full h-full text-left group"
                 >
                   {activeWorkEntry.imageKind === 'squircle' ? (
-                    <div className="aspect-[16/10] lg:h-full bg-[#101923] flex items-center justify-center p-10">
-                      <div className="w-32 h-32 rounded-[22%] overflow-hidden shadow-[0_14px_32px_rgba(0,0,0,0.45)] transition-transform duration-300 group-hover:scale-[1.04]">
+                    <div className="aspect-[16/10] lg:h-full bg-mat-recessed flex items-center justify-center p-10">
+                      <div className="w-32 h-32 rounded-[22%] overflow-hidden shadow-[0_16px_38px_rgba(0,0,0,0.52)] ring-1 ring-[#354452]/70 transition-transform duration-300 group-hover:scale-[1.04]">
                         <ResilientImage
                           src={activeWorkEntry.image}
                           alt={activeWorkEntry.imageAlt}
@@ -717,6 +722,38 @@ export function HomePage({ onNavigate, introStage = 'done' }: HomePageProps) {
 
               <div className="lg:col-span-5 p-6 sm:p-10 flex flex-col justify-between gap-6 bg-[#101923]">
                 <div className="space-y-4">
+                  <div className="flex items-center justify-between gap-3 pb-3 border-b border-[#354452]/75">
+                    <span className="font-mono text-[11px] text-[#A8B1BB] tabular-nums">
+                      Showcase {activeWorkEntry.index} / 0{HOME_CONTENT.featuredWork.entries.length}
+                    </span>
+                    <div className="inline-flex items-center gap-1.5">
+                      <button
+                        type="button"
+                        aria-label="Previous work showcase"
+                        onClick={() =>
+                          selectWorkTab(
+                            (activeWorkIdx - 1 + HOME_CONTENT.featuredWork.entries.length) %
+                              HOME_CONTENT.featuredWork.entries.length
+                          )
+                        }
+                        className="interactive-press inline-flex items-center justify-center w-8 h-8 border border-[#354452] bg-[#0B1118] text-[#A8B1BB] hover:border-[#477DFF] hover:text-[#F0F2F4]"
+                      >
+                        <ArrowLeft size={13} />
+                      </button>
+                      <button
+                        type="button"
+                        aria-label="Next work showcase"
+                        onClick={() =>
+                          selectWorkTab(
+                            (activeWorkIdx + 1) % HOME_CONTENT.featuredWork.entries.length
+                          )
+                        }
+                        className="interactive-press inline-flex items-center justify-center w-8 h-8 border border-[#354452] bg-[#0B1118] text-[#A8B1BB] hover:border-[#477DFF] hover:text-[#F0F2F4]"
+                      >
+                        <ArrowRight size={13} />
+                      </button>
+                    </div>
+                  </div>
                   <div className="flex flex-wrap items-center gap-2.5 text-xs">
                     <span className="font-semibold text-[#72C9E8]">
                       {activeWorkEntry.category}

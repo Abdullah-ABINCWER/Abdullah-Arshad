@@ -17,6 +17,7 @@ import {
 import { ResilientImage } from '../components/ResilientImage';
 import {
   AnimatedDivider,
+  FrameTicks,
   ImageClipReveal,
   MaskedTextReveal,
   MOTION_TOKENS,
@@ -78,6 +79,16 @@ export function GameVaultPage({ selectedSlug, onNavigate }: GameVaultPageProps) 
     setDetailTab('all');
     setExpandedStage(false);
   }, [selectedSlug]);
+
+  useEffect(() => {
+    const onFullscreenChange = () => {
+      if (!document.fullscreenElement) {
+        setExpandedStage(false);
+      }
+    };
+    document.addEventListener('fullscreenchange', onFullscreenChange);
+    return () => document.removeEventListener('fullscreenchange', onFullscreenChange);
+  }, []);
 
   useEffect(() => {
     if (!expandedStage) return;
@@ -147,7 +158,7 @@ export function GameVaultPage({ selectedSlug, onNavigate }: GameVaultPageProps) 
 
     return (
       <div className="bg-[#151B22] text-[#F0F2F4]">
-        <section className="bg-[#101923] pt-28 pb-14 border-b border-[#354452]">
+        <section className="bg-[#101923] bg-blueprint-grid pt-28 pb-14 border-b border-[#354452]">
           <div className="max-w-6xl mx-auto px-5 sm:px-8 space-y-6">
             <button
               type="button"
@@ -225,9 +236,9 @@ export function GameVaultPage({ selectedSlug, onNavigate }: GameVaultPageProps) 
                     className="w-full h-full border-0"
                   />
                 ) : (
-                  <div className="w-full h-full bg-[#0B1118] flex flex-col items-center justify-center p-6 sm:p-10 text-center gap-5">
+                  <div className="w-full h-full bg-mat-recessed flex flex-col items-center justify-center p-6 sm:p-10 text-center gap-5">
                     {usesRobloxEmblem ? (
-                      <div className="w-32 h-32 rounded-[22%] overflow-hidden shadow-[0_14px_34px_rgba(0,0,0,0.45)]">
+                      <div className="w-32 h-32 rounded-[22%] overflow-hidden shadow-[0_16px_38px_rgba(0,0,0,0.52)] ring-1 ring-[#354452]/70">
                         <ResilientImage
                           src={game.coverImage}
                           alt={game.coverAlt}
@@ -298,7 +309,7 @@ export function GameVaultPage({ selectedSlug, onNavigate }: GameVaultPageProps) 
                           key={ctrl.key}
                           className="py-3.5 px-2 -mx-2 flex items-baseline justify-between gap-6 transition-colors duration-150 hover:bg-[#101923]/60"
                         >
-                          <span className="text-xs font-medium px-2.5 py-1 border border-[#354452] bg-[#101923] text-[#72C9E8] shrink-0">
+                          <span className="font-mono text-xs font-medium px-2.5 py-1 border border-[#354452] bg-[#101923] text-[#72C9E8] shrink-0">
                             {ctrl.key}
                           </span>
                           <span className="text-sm text-[#A8B1BB] text-right">{ctrl.action}</span>
@@ -411,24 +422,46 @@ export function GameVaultPage({ selectedSlug, onNavigate }: GameVaultPageProps) 
       {/* ==================================================================== */}
       {/* HERO                                                                 */}
       {/* ==================================================================== */}
-      <section className="bg-[#101923] pt-28 pb-16 sm:pb-20 border-b border-[#354452]">
-        <div className="max-w-7xl mx-auto px-5 sm:px-8 grid grid-cols-1 lg:grid-cols-12 gap-8 items-end">
-          <div className="lg:col-span-8 space-y-4">
-            <SectionEyebrow>{GAME_VAULT_CONTENT.eyebrow}</SectionEyebrow>
-            <h1 className="font-display text-4xl sm:text-6xl font-bold leading-[1.04] tracking-tight">
-              <MaskedTextReveal lines={[{ text: GAME_VAULT_CONTENT.title }]} />
-            </h1>
+      <section className="bg-[#101923] bg-blueprint-grid pt-28 pb-16 sm:pb-20 border-b border-[#354452]">
+        <div className="max-w-7xl mx-auto px-5 sm:px-8 space-y-8">
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-end">
+            <div className="lg:col-span-8 space-y-4">
+              <SectionEyebrow>{GAME_VAULT_CONTENT.eyebrow}</SectionEyebrow>
+              <h1 className="font-display text-4xl sm:text-6xl font-bold leading-[1.04] tracking-tight">
+                <MaskedTextReveal lines={[{ text: GAME_VAULT_CONTENT.title }]} />
+              </h1>
+            </div>
+            <p className="lg:col-span-4 text-sm sm:text-base leading-relaxed text-[#A8B1BB]">
+              {GAME_VAULT_CONTENT.subtitle}
+            </p>
           </div>
-          <p className="lg:col-span-4 text-sm sm:text-base leading-relaxed text-[#A8B1BB]">
-            {GAME_VAULT_CONTENT.subtitle}
-          </p>
+
+          <div className="pt-4 border-t border-[#354452] flex flex-wrap items-center justify-between gap-4 font-mono text-xs text-[#A8B1BB] tabular-nums">
+            <div className="flex flex-wrap gap-x-5 gap-y-1.5">
+              <span>0{VAULT_GAMES.length} Vault Entries</span>
+              <span aria-hidden="true" className="text-[#354452]">·</span>
+              <span>HTML5 Stage Wrapper Ready</span>
+              <span aria-hidden="true" className="text-[#354452]">·</span>
+              <span className="text-[#72C9E8]">Controls &amp; Build Logs</span>
+            </div>
+            <a
+              href="#vault-library"
+              onClick={(e) => {
+                e.preventDefault();
+                document.getElementById('vault-library')?.scrollIntoView({ behavior: 'smooth' });
+              }}
+              className="link-underline text-[#72C9E8] hover:text-[#F0F2F4] transition-colors"
+            >
+              Jump to Stage Deck ↓
+            </a>
+          </div>
         </div>
       </section>
 
       {/* ==================================================================== */}
       {/* INTERACTIVE GAME LIBRARY + STAGE PREVIEW DECK                        */}
       {/* ==================================================================== */}
-      <section className="bg-[#151B22] py-16 sm:py-22 border-b border-[#354452]">
+      <section id="vault-library" className="scroll-mt-20 bg-[#151B22] py-16 sm:py-22 border-b border-[#354452]">
         <div className="max-w-7xl mx-auto px-5 sm:px-8 space-y-10">
           <div className="flex flex-col md:flex-row md:items-center justify-between gap-6">
             <SegmentedTabs
@@ -543,15 +576,16 @@ export function GameVaultPage({ selectedSlug, onNavigate }: GameVaultPageProps) 
           {activeGame && (
             <DirectionalSwap itemKey={activeGame.slug} direction={entryDirection}>
               <div className="surface-architect grid grid-cols-1 lg:grid-cols-12 border border-[#354452] bg-[#0B1118] items-stretch">
-                <div className="lg:col-span-7 border-b lg:border-b-0 lg:border-r border-[#354452] overflow-hidden">
+                <div className="relative lg:col-span-7 border-b lg:border-b-0 lg:border-r border-[#354452] overflow-hidden">
+                  <FrameTicks />
                   <button
                     type="button"
                     onClick={() => onNavigate(`/game-vault/${activeGame.slug}`)}
                     className="interactive-press block w-full h-full text-left group"
                   >
                     {isRobloxEmblemAsset(activeGame.slug, activeGame.coverImage) ? (
-                      <div className="aspect-[16/10] lg:h-full bg-[#101923] flex items-center justify-center p-10">
-                        <div className="w-32 h-32 rounded-[22%] overflow-hidden shadow-lg transition-transform duration-300 group-hover:scale-[1.03]">
+                      <div className="aspect-[16/10] lg:h-full bg-mat-recessed flex items-center justify-center p-10">
+                        <div className="w-32 h-32 rounded-[22%] overflow-hidden shadow-[0_16px_38px_rgba(0,0,0,0.52)] ring-1 ring-[#354452]/70 transition-transform duration-300 group-hover:scale-[1.03]">
                           <ResilientImage
                             src={activeGame.coverImage}
                             alt={activeGame.coverAlt}
@@ -593,7 +627,7 @@ export function GameVaultPage({ selectedSlug, onNavigate }: GameVaultPageProps) 
                   </div>
 
                   <div className="space-y-4 pt-4 border-t border-[#354452]">
-                    <div className="flex flex-wrap gap-2 text-xs text-[#A8B1BB]">
+                    <div className="flex flex-wrap gap-2 font-mono text-xs text-[#A8B1BB]">
                       {activeGame.controls.slice(0, 3).map((ctrl) => (
                         <span
                           key={ctrl.key}
