@@ -11,6 +11,10 @@ const ROUTE_ALIASES: Record<string, string> = {
   '/journal': '/about',
 };
 
+export function resolveStartupRoute(): ParsedRoute {
+  return { base: '/', full: '/' };
+}
+
 export function parseHashRoute(rawHash: string): ParsedRoute {
   const cleaned = rawHash.replace(/^#/, '') || '/';
   const normalized = cleaned.startsWith('/') ? cleaned : `/${cleaned}`;

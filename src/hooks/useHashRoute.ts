@@ -3,14 +3,36 @@ import {
   getRouteTransitionDirection,
   ParsedRoute,
   parseHashRoute,
+  resolveStartupRoute,
 } from '../utils/platformLogic';
 
 export type { ParsedRoute };
 
+function initializeHomeStartupRoute(): ParsedRoute {
+  if (typeof window !== 'undefined') {
+    try {
+      if ('scrollRestoration' in window.history) {
+        window.history.scrollRestoration = 'manual';
+      }
+      if (window.location.hash && window.location.hash !== '#/') {
+        window.history.replaceState(
+          window.history.state,
+          '',
+          `${window.location.pathname}${window.location.search}#/`
+        );
+      }
+      window.scrollTo({ top: 0, behavior: 'auto' });
+    } catch {
+      if (window.location.hash && window.location.hash !== '#/') {
+        window.location.hash = '#/';
+      }
+    }
+  }
+  return resolveStartupRoute();
+}
+
 export function useHashRoute() {
-  const [route, setRoute] = useState<ParsedRoute>(() =>
-    parseHashRoute(typeof window !== 'undefined' ? window.location.hash : '/')
-  );
+  const [route, setRoute] = useState<ParsedRoute>(initializeHomeStartupRoute);
   const [direction, setDirection] = useState<1 | -1>(1);
   const prevRouteRef = useRef<ParsedRoute>(route);
   const pendingScrollResetRef = useRef(false);

@@ -5,8 +5,13 @@ import {
   filterVaultEntries,
   getRouteTransitionDirection,
   parseHashRoute,
+  resolveStartupRoute,
   validateContactForm,
 } from './platformLogic.ts';
+
+test('resolveStartupRoute always returns HOME destination', () => {
+  assert.deepEqual(resolveStartupRoute(), { base: '/', full: '/' });
+});
 
 test('parseHashRoute normalizes V3 routes and maps legacy routes cleanly', () => {
   assert.deepEqual(parseHashRoute(''), { base: '/', full: '/' });
