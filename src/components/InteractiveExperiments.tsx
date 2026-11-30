@@ -60,11 +60,10 @@ export function CyclotronSimulator() {
       }
     };
 
-    const render = () => {
-      animId = 0;
-      const start = performance.now();
+    const drawCurrentFrame = (advance: boolean) => {
       const w = canvas.clientWidth;
       const h = canvas.clientHeight;
+      if (w <= 0 || h <= 0) return;
       const cx = w / 2;
       const cy = h / 2;
       const maxRadius = Math.min(w, h) * 0.41;
@@ -81,13 +80,13 @@ export function CyclotronSimulator() {
       }
 
       const gap = 14;
-      ctx.strokeStyle = 'rgba(114, 201, 232, 0.45)';
-      ctx.lineWidth = 1.25;
+      ctx.strokeStyle = 'rgba(114, 201, 232, 0.62)';
+      ctx.lineWidth = 1.5;
 
       ctx.beginPath();
       ctx.arc(cx - gap / 2, cy, maxRadius, Math.PI * 0.5, Math.PI * 1.5);
       ctx.closePath();
-      ctx.fillStyle = 'rgba(21, 27, 34, 0.72)';
+      ctx.fillStyle = 'rgba(21, 27, 34, 0.84)';
       ctx.fill();
       ctx.stroke();
 
@@ -105,7 +104,7 @@ export function CyclotronSimulator() {
       ctx.stroke();
       ctx.setLineDash([]);
 
-      if (running && !prefersReduced) {
+      if (advance && running && !prefersReduced) {
         const angularVelocity = 0.045 * magneticField;
         theta += angularVelocity;
         const side = Math.cos(theta) >= 0 ? 1 : -1;
@@ -132,7 +131,7 @@ export function CyclotronSimulator() {
       const px = cx + Math.cos(theta) * radius;
       const py = cy + Math.sin(theta) * radius;
 
-      if (running || trail.length === 0) {
+      if ((advance && running) || trail.length === 0) {
         trail.push({ x: px, y: py });
         if (trail.length > 260) trail.shift();
       }
@@ -152,9 +151,22 @@ export function CyclotronSimulator() {
       ctx.arc(px, py, 4.5, 0, Math.PI * 2);
       ctx.fillStyle = '#F0F2F4';
       ctx.fill();
+    };
 
+    const render = () => {
+      animId = 0;
+      const start = performance.now();
+      drawCurrentFrame(true);
       scheduleNext(performance.now() - start);
     };
+
+    const handleResize = () => {
+      resize();
+      drawCurrentFrame(false);
+    };
+
+    window.removeEventListener('resize', resize);
+    window.addEventListener('resize', handleResize);
 
     const observer =
       typeof IntersectionObserver !== 'undefined'
@@ -181,7 +193,7 @@ export function CyclotronSimulator() {
     render();
 
     return () => {
-      window.removeEventListener('resize', resize);
+      window.removeEventListener('resize', handleResize);
       document.removeEventListener('visibilitychange', onVisibilityChange);
       observer?.disconnect();
       if (animId) window.cancelAnimationFrame(animId);
@@ -289,7 +301,7 @@ export function CyclotronSimulator() {
           />
         </label>
 
-        <div className="sm:col-span-4 flex items-center justify-end gap-2">
+        <div className="sm:col-span-4 flex flex-wrap items-center justify-between sm:justify-end gap-2">
           <motion.button
             type="button"
             whileTap={prefersReduced ? undefined : { scale: 0.97 }}
@@ -391,7 +403,7 @@ export function VelocityCurveStudy() {
     <div className="space-y-4">
       <div className="bg-[#101923] border border-[#354452] surface-architect p-5 sm:p-6 text-[#F0F2F4] space-y-5">
         <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[#354452] pb-4">
-          <div className="flex items-center gap-3">
+          <div className="flex flex-wrap items-center gap-3">
             <span className="font-mono text-xs text-[#72C9E8]">Curve Presets</span>
             <motion.button
               type="button"
@@ -655,11 +667,10 @@ export function VectorWaveCanvas() {
       }
     };
 
-    const drawFrame = () => {
-      animationId = 0;
-      const start = performance.now();
+    const paintWaves = () => {
       const width = canvas.clientWidth;
       const height = canvas.clientHeight;
+      if (width <= 0 || height <= 0) return;
       ctx.clearRect(0, 0, width, height);
 
       ctx.fillStyle = '#0B1118';
@@ -680,10 +691,10 @@ export function VectorWaveCanvas() {
         const isPrimarySignal = i === Math.floor(lineCount * 0.45);
 
         ctx.beginPath();
-        ctx.lineWidth = isPrimarySignal ? 1.6 : 1;
+        ctx.lineWidth = isPrimarySignal ? 1.75 : 1.1;
         ctx.strokeStyle = isPrimarySignal
-          ? 'rgba(114, 201, 232, 0.88)'
-          : `rgba(71, 125, 255, ${0.22 + progress * 0.38})`;
+          ? 'rgba(114, 201, 232, 0.9)'
+          : `rgba(71, 125, 255, ${0.28 + progress * 0.42})`;
 
         const steps = 60;
         for (let s = 0; s <= steps; s++) {
@@ -705,12 +716,26 @@ export function VectorWaveCanvas() {
         }
         ctx.stroke();
       }
+    };
+
+    const drawFrame = () => {
+      animationId = 0;
+      const start = performance.now();
+      paintWaves();
 
       if (!prefersReduced) {
         time += 0.025;
         scheduleNext(performance.now() - start);
       }
     };
+
+    const handleResize = () => {
+      resize();
+      paintWaves();
+    };
+
+    window.removeEventListener('resize', resize);
+    window.addEventListener('resize', handleResize);
 
     const observer =
       typeof IntersectionObserver !== 'undefined'
@@ -737,7 +762,7 @@ export function VectorWaveCanvas() {
     drawFrame();
 
     return () => {
-      window.removeEventListener('resize', resize);
+      window.removeEventListener('resize', handleResize);
       document.removeEventListener('visibilitychange', onVisibilityChange);
       observer?.disconnect();
       if (animationId) window.cancelAnimationFrame(animationId);
@@ -866,10 +891,10 @@ export function HarmonicPhaseMatrix() {
   ];
 
   return (
-    <div className="flex flex-col sm:flex-row items-center gap-6 bg-[#101923] border border-[#354452] surface-architect p-6 text-[#F0F2F4]">
+    <div className="flex flex-col sm:flex-row items-center gap-6 bg-[#101923] border border-[#354452] surface-architect p-5 sm:p-6 text-[#F0F2F4]">
       <svg
         viewBox="0 0 320 320"
-        className="w-56 h-56 sm:w-64 sm:h-64 shrink-0 bg-[#0B1118] border border-[#354452]"
+        className="w-full max-w-[240px] aspect-square sm:w-64 sm:h-64 shrink-0 bg-[#0B1118] border border-[#354452]"
         role="img"
         aria-label="Interactive Lissajous harmonic phase pattern"
       >

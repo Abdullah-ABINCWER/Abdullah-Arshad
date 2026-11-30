@@ -70,11 +70,18 @@
     color: var(--text-primary);
     background-color: var(--bg-midnight);
     cursor: auto;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
   }
 
   body {
     overflow-x: hidden;
     background-color: var(--bg-midnight);
+  }
+
+  ::selection {
+    background-color: rgba(71, 125, 255, 0.34);
+    color: #f0f2f4;
   }
 
   h1, h2, h3 {
@@ -88,35 +95,36 @@
   }
 
   *:focus-visible {
-    outline: 2px solid #477dff;
+    outline: 2px solid #72c9e8;
     outline-offset: 2px;
-    box-shadow: 0 0 0 4px rgba(114, 201, 232, 0.14);
+    box-shadow: 0 0 0 4px rgba(71, 125, 255, 0.22);
   }
 }
 
 .surface-architect {
   box-shadow:
-    inset 0 1px 0 rgba(240, 242, 244, 0.05),
-    0 12px 30px rgba(6, 10, 16, 0.28);
+    inset 0 1px 0 rgba(240, 242, 244, 0.06),
+    0 14px 36px rgba(5, 9, 15, 0.34);
 }
 
 .surface-archival {
   box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.7),
-    0 8px 24px rgba(16, 25, 35, 0.05);
+    inset 0 1px 0 rgba(255, 255, 255, 0.85),
+    0 10px 28px rgba(16, 25, 35, 0.06);
 }
 
 .bg-blueprint-grid {
   background-image:
-    radial-gradient(ellipse 75% 65% at 78% 18%, rgba(71, 125, 255, 0.11), transparent 72%),
-    linear-gradient(to right, rgba(114, 201, 232, 0.045) 1px, transparent 1px),
-    linear-gradient(to bottom, rgba(114, 201, 232, 0.045) 1px, transparent 1px);
-  background-size: 100% 100%, 48px 48px, 48px 48px;
+    radial-gradient(ellipse 72% 62% at 82% 16%, rgba(71, 125, 255, 0.13), transparent 72%),
+    radial-gradient(ellipse 46% 42% at 14% 88%, rgba(114, 201, 232, 0.05), transparent 70%),
+    linear-gradient(to right, rgba(114, 201, 232, 0.04) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(114, 201, 232, 0.04) 1px, transparent 1px);
+  background-size: 100% 100%, 100% 100%, 56px 56px, 56px 56px;
 }
 
 .bg-mat-recessed {
   background:
-    radial-gradient(circle at 50% 45%, rgba(71, 125, 255, 0.15) 0%, rgba(14, 21, 29, 0.85) 56%, #0B1118 100%);
+    radial-gradient(circle at 50% 45%, rgba(71, 125, 255, 0.16) 0%, rgba(14, 21, 29, 0.88) 58%, #0B1118 100%);
 }
 
 .link-underline {
@@ -162,7 +170,7 @@ button:focus-visible .link-underline::after {
 }
 
 .interactive-press:active:not(:disabled) {
-  transform: scale(0.982) translateY(1px);
+  transform: scale(0.985) translateY(1px);
 }
 
 /* Engineered precision slider */

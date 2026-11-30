@@ -5,7 +5,6 @@ import { ABOUT_CONTENT, BRAND } from '../data/siteContent';
 import { ResilientImage } from '../components/ResilientImage';
 import {
   AnimatedDivider,
-  FrameTicks,
   ImageClipReveal,
   MaskedTextReveal,
   MOTION_TOKENS,
@@ -64,10 +63,9 @@ export function AboutPage({ onNavigate }: AboutPageProps) {
             </blockquote>
           </div>
 
-          <div className="lg:col-span-5 space-y-2.5 w-full max-w-[320px] sm:max-w-[380px] lg:max-w-[420px] mx-auto lg:mr-0">
-            <div className="relative group surface-architect aspect-[3/4] border border-[#354452] hover:border-[#477DFF] bg-[#0B1118] overflow-hidden transition-colors duration-200">
-              <FrameTicks />
-              <ImageClipReveal variant="aperture" className="w-full h-full">
+          <div className="lg:col-span-5 w-full max-w-[268px] sm:max-w-[274px] lg:max-w-[280px] mx-auto lg:mr-0">
+            <div className="relative group surface-architect border border-[#354452] hover:border-[#477DFF] bg-[#0B1118] overflow-hidden transition-colors duration-200">
+              <ImageClipReveal variant="aperture" className="w-full">
                 <ResilientImage
                   src={ABOUT_CONTENT.studioVisual}
                   alt={ABOUT_CONTENT.studioVisualAlt}
@@ -75,14 +73,14 @@ export function AboutPage({ onNavigate }: AboutPageProps) {
                   variant="dark"
                   priority
                   framed
-                  aspectClassName="aspect-[3/4]"
-                  className="group-hover:scale-[1.02]"
+                  fit="cover"
+                  aspectClassName="aspect-[2/3]"
                 />
               </ImageClipReveal>
-            </div>
-            <div className="flex items-center justify-between font-mono text-[11px] text-[#A8B1BB]">
-              <span>Sunrise Coastal Horizon</span>
-              <span className="text-[#72C9E8]">Abdullah Arshad</span>
+              <div className="px-3.5 py-2.5 border-t border-[#354452] bg-[#0D151F] flex items-center justify-between gap-2 font-mono text-[10px] tracking-tight text-[#A8B1BB]">
+                <span className="whitespace-nowrap">Sunrise Coastal Horizon</span>
+                <span className="text-[#72C9E8] whitespace-nowrap shrink-0">Abdullah Arshad</span>
+              </div>
             </div>
           </div>
         </div>
@@ -112,7 +110,7 @@ export function AboutPage({ onNavigate }: AboutPageProps) {
               {visibleChapters.map((chapter) => (
                 <article
                   key={chapter.index}
-                  className="py-10 px-4 -mx-4 grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-10 items-baseline transition-colors duration-200 hover:bg-white/65"
+                  className="py-10 px-3 sm:px-5 grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-10 items-baseline transition-colors duration-200 hover:bg-white/65"
                 >
                   <div className="lg:col-span-2 flex items-center gap-3 font-mono text-xs text-[#2563EB]">
                     <span className="tabular-nums">{chapter.index}</span>
@@ -268,7 +266,7 @@ export function AboutPage({ onNavigate }: AboutPageProps) {
                     Systems · Physics · Design
                   </span>
                   <span className="font-mono text-[11px] text-[#72C9E8] group-hover:text-[#F0F2F4] transition-colors">
-                    Toggle Axis
+                    {latticeRotated ? 'Reset Axis 0°' : 'Rotate Axis 30°'}
                   </span>
                 </div>
               </motion.button>
@@ -288,7 +286,7 @@ export function AboutPage({ onNavigate }: AboutPageProps) {
               {ABOUT_CONTENT.principles.map((principle, idx) => (
                 <li
                   key={idx}
-                  className="py-4 px-3 -mx-3 flex items-baseline gap-5 text-sm sm:text-base text-[#F0F2F4] transition-colors duration-150 hover:bg-[#151B22]"
+                  className="py-4 px-3 flex items-baseline gap-5 text-sm sm:text-base text-[#F0F2F4] transition-colors duration-150 hover:bg-[#151B22]"
                 >
                   <span className="font-mono text-xs text-[#477DFF] tabular-nums">
                     0{idx + 1}

@@ -146,7 +146,16 @@ export function Footer({ currentBase, onNavigate }: FooterProps) {
 
         <div className="pt-8 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 text-xs text-[#A8B1BB]">
           <p>© {new Date().getFullYear()} {BRAND.name}.</p>
-          <p className="text-xs font-medium text-[#72C9E8]">{BRAND.tagline}</p>
+          <div className="flex flex-wrap items-center gap-5">
+            <p className="text-xs font-medium text-[#72C9E8]">{BRAND.tagline}</p>
+            <button
+              type="button"
+              onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })}
+              className="link-underline text-xs text-[#A8B1BB] hover:text-[#F0F2F4] transition-colors whitespace-nowrap"
+            >
+              Back to top ↑
+            </button>
+          </div>
         </div>
       </div>
     </footer>

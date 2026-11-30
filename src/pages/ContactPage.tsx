@@ -141,7 +141,7 @@ export function ContactPage() {
                       target="_blank"
                       rel="noopener noreferrer"
                       whileTap={prefersReduced ? undefined : { scale: 0.99 }}
-                      className="group py-4 px-2 -mx-2 flex items-center justify-between gap-4 text-sm text-[#F0F2F4] hover:bg-[#101923]/60 hover:text-[#72C9E8] transition-colors"
+                      className="group py-4 px-3 flex items-center justify-between gap-4 text-sm text-[#F0F2F4] hover:bg-[#101923]/60 hover:text-[#72C9E8] transition-colors"
                     >
                       <span className="link-underline font-semibold">{social.label}</span>
                       <span className="inline-flex items-center gap-1.5 font-mono text-xs text-[#A8B1BB] group-hover:text-[#72C9E8] transition-colors">
@@ -158,7 +158,7 @@ export function ContactPage() {
             </div>
           </div>
 
-          <div className="surface-architect lg:col-span-7 bg-[#101923] border border-[#354452] p-6 sm:p-10">
+          <div className="surface-architect lg:col-span-7 bg-[#101923] border border-[#354452] p-5 sm:p-10">
             <AnimatePresence mode="wait">
               {submitted ? (
                 <motion.div
@@ -248,7 +248,7 @@ export function ContactPage() {
                           if (submitError) setSubmitError(null);
                         }}
                         placeholder="Your name"
-                        className={`w-full px-3.5 py-2.5 text-sm bg-[#0B1118] border text-[#F0F2F4] transition-colors disabled:opacity-60 ${
+                        className={`w-full px-3.5 py-2.5 text-sm bg-[#0B1118] border text-[#F0F2F4] focus:outline-none transition-colors disabled:opacity-60 ${
                           errors.name
                             ? 'border-[#E5A94C] focus:border-[#E5A94C]'
                             : 'border-[#354452] hover:border-[#72C9E8]/60 focus:border-[#477DFF]'
@@ -285,7 +285,7 @@ export function ContactPage() {
                           if (submitError) setSubmitError(null);
                         }}
                         placeholder="you@domain.com"
-                        className={`w-full px-3.5 py-2.5 text-sm bg-[#0B1118] border text-[#F0F2F4] transition-colors disabled:opacity-60 ${
+                        className={`w-full px-3.5 py-2.5 text-sm bg-[#0B1118] border text-[#F0F2F4] focus:outline-none transition-colors disabled:opacity-60 ${
                           errors.email
                             ? 'border-[#E5A94C] focus:border-[#E5A94C]'
                             : 'border-[#354452] hover:border-[#72C9E8]/60 focus:border-[#477DFF]'
@@ -338,7 +338,7 @@ export function ContactPage() {
                         if (submitError) setSubmitError(null);
                       }}
                       placeholder="Share feedback, suggestions, project ideas, or a general inquiry..."
-                      className={`w-full px-3.5 py-2.5 text-sm bg-[#0B1118] border text-[#F0F2F4] resize-y transition-colors disabled:opacity-60 ${
+                      className={`w-full px-3.5 py-2.5 text-sm bg-[#0B1118] border text-[#F0F2F4] resize-y focus:outline-none transition-colors disabled:opacity-60 ${
                         errors.message
                           ? 'border-[#E5A94C] focus:border-[#E5A94C]'
                           : 'border-[#354452] hover:border-[#72C9E8]/60 focus:border-[#477DFF]'

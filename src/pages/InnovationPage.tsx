@@ -5,7 +5,6 @@ import { INNOVATION_CONTENT } from '../data/innovation';
 import { ResilientImage } from '../components/ResilientImage';
 import {
   AnimatedDivider,
-  FrameTicks,
   ImageClipReveal,
   MaskedTextReveal,
   MOTION_TOKENS,
@@ -63,9 +62,8 @@ export function InnovationPage({ onNavigate }: InnovationPageProps) {
             </div>
           </div>
 
-          <div className="lg:col-span-6 space-y-2.5">
+          <div className="lg:col-span-6">
             <div className="group relative border border-[#354452] hover:border-[#477DFF] bg-[#0B1118] surface-architect overflow-hidden transition-colors duration-200">
-              <FrameTicks />
               <ImageClipReveal>
                 <ResilientImage
                   src={INNOVATION_CONTENT.heroImage}
@@ -73,15 +71,14 @@ export function InnovationPage({ onNavigate }: InnovationPageProps) {
                   fallbackTitle="Cyclotron Reference"
                   variant="dark"
                   priority
-                  framed
                   aspectClassName="aspect-[5/4]"
                   className="group-hover:scale-[1.02]"
                 />
               </ImageClipReveal>
-            </div>
-            <div className="flex items-baseline justify-between gap-4 text-xs text-[#A8B1BB]">
-              <p>{INNOVATION_CONTENT.heroCaption}</p>
-              <span className="font-mono text-[11px] text-[#72C9E8] shrink-0">Plate 00</span>
+              <div className="px-4 py-3 border-t border-[#354452] bg-[#0D151F] flex items-baseline justify-between gap-4 text-xs text-[#A8B1BB]">
+                <p>{INNOVATION_CONTENT.heroCaption}</p>
+                <span className="font-mono text-[11px] text-[#72C9E8] shrink-0">Plate 00</span>
+              </div>
             </div>
           </div>
         </div>
@@ -246,6 +243,20 @@ export function InnovationPage({ onNavigate }: InnovationPageProps) {
                   </circle>
                 )}
               </svg>
+              <div className="flex flex-wrap items-center gap-x-5 gap-y-1.5 font-mono text-[11px] text-[#A8B1BB]">
+                <span className="inline-flex items-center gap-1.5">
+                  <span className="text-[#72C9E8]">×</span>
+                  <span>B-Field Into Plane</span>
+                </span>
+                <span className="inline-flex items-center gap-1.5">
+                  <span className="inline-block w-3 h-[2px] bg-[#72C9E8]" aria-hidden="true" />
+                  <span>Expanding Orbit</span>
+                </span>
+                <span className="inline-flex items-center gap-1.5">
+                  <span className="inline-block w-3 border-t border-dashed border-[#477DFF]" aria-hidden="true" />
+                  <span>Accelerating Dee Gap</span>
+                </span>
+              </div>
             </div>
 
             <div className="lg:col-span-5 space-y-4">
@@ -478,7 +489,7 @@ export function InnovationPage({ onNavigate }: InnovationPageProps) {
               {INNOVATION_CONTENT.otherInterests.pillars.map((pillar) => (
                 <div
                   key={pillar.index}
-                  className="py-6 px-3 -mx-3 grid grid-cols-1 sm:grid-cols-12 gap-3 transition-colors duration-150 hover:bg-[#101923]/75"
+                  className="py-6 px-3 grid grid-cols-1 sm:grid-cols-12 gap-3 transition-colors duration-150 hover:bg-[#101923]/75"
                 >
                   <span className="sm:col-span-1 text-xs font-semibold text-[#477DFF]">
                     {pillar.index}

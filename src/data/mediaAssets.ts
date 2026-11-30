@@ -91,7 +91,7 @@ const IMAGE_SPEC_BY_KEY: Array<{ match: string; spec: ImagePresentationSpec }> =
       kind: 'photo',
       fit: 'cover',
       positionClassName: 'object-[50%_68%] sm:object-[50%_66%] lg:object-[50%_68%]',
-      aspectClassName: 'aspect-[3/4]',
+      aspectClassName: 'aspect-[2/3]',
       backdropClassName: 'bg-[#0B1118]',
     },
   },

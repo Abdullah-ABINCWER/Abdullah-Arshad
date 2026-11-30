@@ -36,7 +36,7 @@ export function ResilientImage({
   fallbackTitle,
   fallbackSubtitle,
   variant = 'dark',
-  loading = 'lazy',
+  loading = 'eager',
   priority = false,
 }: ResilientImageProps) {
   const spec = resolveImagePresentation(src);
@@ -138,16 +138,21 @@ export function ResilientImage({
     />
   );
 
+  const innerRingClass =
+    variant === 'dark'
+      ? 'after:pointer-events-none after:absolute after:inset-0 after:ring-1 after:ring-inset after:ring-[#F0F2F4]/[0.05]'
+      : 'after:pointer-events-none after:absolute after:inset-0 after:ring-1 after:ring-inset after:ring-[#101923]/[0.06]';
+
   if (framed) {
     return (
       <div
-        className={`relative w-full overflow-hidden ${resolvedAspect} ${resolvedBackdrop} ${resolvedPadding} ${frameClassName}`}
+        className={`relative w-full overflow-hidden ${resolvedAspect} ${resolvedBackdrop} ${resolvedPadding} ${innerRingClass} ${frameClassName}`}
       >
         {!isLoaded && (
           <div
             aria-hidden="true"
-            className={`absolute inset-0 animate-pulse ${
-              variant === 'dark' ? 'bg-[#151B22]/75' : 'bg-[#DFE4EC]'
+            className={`absolute inset-0 transition-opacity duration-300 ${
+              variant === 'dark' ? 'bg-[#0E1620]' : 'bg-[#E2E7EE]'
             }`}
           />
         )}
@@ -161,8 +166,8 @@ export function ResilientImage({
       {!isLoaded && (
         <div
           aria-hidden="true"
-          className={`absolute inset-0 animate-pulse ${
-            variant === 'dark' ? 'bg-[#151B22]/75' : 'bg-[#DFE4EC]'
+          className={`absolute inset-0 transition-opacity duration-300 ${
+            variant === 'dark' ? 'bg-[#0E1620]' : 'bg-[#E2E7EE]'
           }`}
         />
       )}

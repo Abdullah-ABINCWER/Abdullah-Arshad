@@ -17,7 +17,6 @@ import {
 import { ResilientImage } from '../components/ResilientImage';
 import {
   AnimatedDivider,
-  FrameTicks,
   ImageClipReveal,
   MaskedTextReveal,
   MOTION_TOKENS,
@@ -93,7 +92,10 @@ export function GameVaultPage({ selectedSlug, onNavigate }: GameVaultPageProps) 
   useEffect(() => {
     if (!expandedStage) return;
     const onKeyDown = (e: KeyboardEvent) => {
-      if (e.key === 'Escape' && !document.fullscreenElement) {
+      if (e.key === 'Escape') {
+        if (document.fullscreenElement) {
+          document.exitFullscreen().catch(() => {});
+        }
         setExpandedStage(false);
       }
     };
@@ -194,6 +196,13 @@ export function GameVaultPage({ selectedSlug, onNavigate }: GameVaultPageProps) 
         {/* Responsive HTML5 / Interactive Stage Container */}
         <section className="bg-[#0B1118] py-12 sm:py-16 border-b border-[#354452]">
           <div className="max-w-6xl mx-auto px-5 sm:px-8 space-y-4">
+            {expandedStage && (
+              <div
+                aria-hidden="true"
+                onClick={toggleFullscreen}
+                className="fixed inset-0 z-40 bg-[#06090F]/85 backdrop-blur-sm"
+              />
+            )}
             <motion.div
               ref={stageRef}
               layout={!prefersReduced}
@@ -205,6 +214,11 @@ export function GameVaultPage({ selectedSlug, onNavigate }: GameVaultPageProps) 
               <div className="px-4 py-3 border-b border-[#354452] flex flex-wrap items-center justify-between gap-3">
                 <span className="text-xs text-[#A8B1BB]">{game.platformNote}</span>
                 <div className="flex flex-wrap items-center gap-3">
+                  {expandedStage && (
+                    <span className="hidden sm:inline font-mono text-[11px] text-[#A8B1BB]">
+                      ESC to exit
+                    </span>
+                  )}
                   {game.externalUrl && (
                     <a
                       href={game.externalUrl}
@@ -311,7 +325,7 @@ export function GameVaultPage({ selectedSlug, onNavigate }: GameVaultPageProps) 
                       {game.controls.map((ctrl) => (
                         <div
                           key={ctrl.key}
-                          className="py-3.5 px-2 -mx-2 flex items-baseline justify-between gap-6 transition-colors duration-150 hover:bg-[#101923]/60"
+                          className="py-3.5 px-2 flex items-baseline justify-between gap-6 transition-colors duration-150 hover:bg-[#101923]/60"
                         >
                           <span className="font-mono text-xs font-medium px-2.5 py-1 border border-[#354452] bg-[#101923] text-[#72C9E8] shrink-0">
                             {ctrl.key}
@@ -332,7 +346,7 @@ export function GameVaultPage({ selectedSlug, onNavigate }: GameVaultPageProps) 
                       {game.updateLog.map((log, idx) => (
                         <div
                           key={idx}
-                          className="py-4 px-2 -mx-2 space-y-1 transition-colors duration-150 hover:bg-[#101923]/60"
+                          className="py-4 px-2 space-y-1 transition-colors duration-150 hover:bg-[#101923]/60"
                         >
                           <div className="flex items-center justify-between text-xs font-medium text-[#477DFF]">
                             <span>{log.version}</span>
@@ -484,183 +498,184 @@ export function GameVaultPage({ selectedSlug, onNavigate }: GameVaultPageProps) 
 
           <AnimatedDivider accentWidth="w-24" />
 
-          {/* Unified Vault Entry Switcher */}
-          <div
-            role="tablist"
-            aria-label="Game Vault entries"
-            onMouseLeave={() => setHoveredEntrySlug(null)}
-            className={`surface-architect grid grid-cols-1 ${
-              visibleGames.length === 1
-                ? ''
-                : visibleGames.length === 2
-                  ? 'md:grid-cols-2'
-                  : 'md:grid-cols-3'
-            } border border-[#354452] divide-y md:divide-y-0 md:divide-x divide-[#354452] bg-[#101923]`}
-          >
-            {visibleGames.map((game, idx) => {
-              const isSelected = activeGame?.slug === game.slug;
-              const isHovered = hoveredEntrySlug === game.slug;
-              return (
-                <button
-                  key={game.slug}
-                  ref={(el) => {
-                    switcherRefs.current[idx] = el;
-                  }}
-                  role="tab"
-                  aria-selected={isSelected}
-                  tabIndex={isSelected ? 0 : -1}
-                  type="button"
-                  onClick={() => selectGame(game.slug)}
-                  onMouseEnter={() => setHoveredEntrySlug(game.slug)}
-                  onKeyDown={(e) => {
-                    if (e.key === 'ArrowRight' || e.key === 'ArrowDown') {
-                      e.preventDefault();
-                      const next = (idx + 1) % visibleGames.length;
-                      selectGame(visibleGames[next].slug);
-                      switcherRefs.current[next]?.focus();
-                    } else if (e.key === 'ArrowLeft' || e.key === 'ArrowUp') {
-                      e.preventDefault();
-                      const prev = (idx - 1 + visibleGames.length) % visibleGames.length;
-                      selectGame(visibleGames[prev].slug);
-                      switcherRefs.current[prev]?.focus();
-                    } else if (e.key === 'Home') {
-                      e.preventDefault();
-                      selectGame(visibleGames[0].slug);
-                      switcherRefs.current[0]?.focus();
-                    } else if (e.key === 'End') {
-                      e.preventDefault();
-                      const last = visibleGames.length - 1;
-                      selectGame(visibleGames[last].slug);
-                      switcherRefs.current[last]?.focus();
-                    }
-                  }}
-                  className={`interactive-press group relative text-left p-5 transition-colors space-y-2 ${
-                    isSelected ? 'text-[#F0F2F4]' : 'text-[#A8B1BB] hover:text-[#F0F2F4]'
-                  }`}
-                >
-                  {isHovered && !isSelected && (
-                    <motion.span
-                      layoutId="vault-entry-hover"
-                      transition={
-                        prefersReduced ? { duration: 0.01 } : MOTION_TOKENS.spring.indicator
+          <div>
+            {/* Unified Vault Entry Switcher */}
+            <div
+              role="tablist"
+              aria-label="Game Vault entries"
+              onMouseLeave={() => setHoveredEntrySlug(null)}
+              className={`surface-architect grid grid-cols-1 ${
+                visibleGames.length === 1
+                  ? ''
+                  : visibleGames.length === 2
+                    ? 'md:grid-cols-2'
+                    : 'md:grid-cols-3'
+              } border border-[#354452] divide-y md:divide-y-0 md:divide-x divide-[#354452] bg-[#101923]`}
+            >
+              {visibleGames.map((game, idx) => {
+                const isSelected = activeGame?.slug === game.slug;
+                const isHovered = hoveredEntrySlug === game.slug;
+                return (
+                  <button
+                    key={game.slug}
+                    ref={(el) => {
+                      switcherRefs.current[idx] = el;
+                    }}
+                    role="tab"
+                    aria-selected={isSelected}
+                    tabIndex={isSelected ? 0 : -1}
+                    type="button"
+                    onClick={() => selectGame(game.slug)}
+                    onMouseEnter={() => setHoveredEntrySlug(game.slug)}
+                    onKeyDown={(e) => {
+                      if (e.key === 'ArrowRight' || e.key === 'ArrowDown') {
+                        e.preventDefault();
+                        const next = (idx + 1) % visibleGames.length;
+                        selectGame(visibleGames[next].slug);
+                        switcherRefs.current[next]?.focus();
+                      } else if (e.key === 'ArrowLeft' || e.key === 'ArrowUp') {
+                        e.preventDefault();
+                        const prev = (idx - 1 + visibleGames.length) % visibleGames.length;
+                        selectGame(visibleGames[prev].slug);
+                        switcherRefs.current[prev]?.focus();
+                      } else if (e.key === 'Home') {
+                        e.preventDefault();
+                        selectGame(visibleGames[0].slug);
+                        switcherRefs.current[0]?.focus();
+                      } else if (e.key === 'End') {
+                        e.preventDefault();
+                        const last = visibleGames.length - 1;
+                        selectGame(visibleGames[last].slug);
+                        switcherRefs.current[last]?.focus();
                       }
-                      aria-hidden="true"
-                      className="absolute inset-0 bg-[#151B22]/90"
-                    />
-                  )}
-                  {isSelected && (
-                    <motion.span
-                      layoutId="vault-entry-active"
-                      transition={
-                        prefersReduced ? { duration: 0.01 } : MOTION_TOKENS.spring.stiff
-                      }
-                      aria-hidden="true"
-                      className="absolute inset-0 bg-[#202B36] border-b-2 border-[#477DFF] shadow-[inset_0_1px_0_rgba(240,242,244,0.06)]"
-                    />
-                  )}
-                  <div className="relative z-10 flex items-center justify-between gap-2 text-xs font-medium">
-                    <span className="text-[#477DFF] tabular-nums">{game.index} · {game.category}</span>
-                    {game.status && <span className="text-[#72C9E8]">{game.status}</span>}
-                  </div>
-                  <h2
-                    className={`relative z-10 font-display text-xl sm:text-2xl font-bold tracking-tight transition-colors ${
-                      isSelected ? 'text-[#72C9E8]' : 'text-[#F0F2F4] group-hover:text-[#72C9E8]'
+                    }}
+                    className={`interactive-press group relative text-left p-5 transition-colors space-y-2 ${
+                      isSelected ? 'text-[#F0F2F4]' : 'text-[#A8B1BB] hover:text-[#F0F2F4]'
                     }`}
                   >
-                    {game.title}
-                  </h2>
-                  <p className="relative z-10 text-xs sm:text-sm text-[#A8B1BB] leading-relaxed">
-                    {game.summary}
-                  </p>
-                </button>
-              );
-            })}
-          </div>
+                    {isHovered && !isSelected && (
+                      <motion.span
+                        layoutId="vault-entry-hover"
+                        transition={
+                          prefersReduced ? { duration: 0.01 } : MOTION_TOKENS.spring.indicator
+                        }
+                        aria-hidden="true"
+                        className="absolute inset-0 bg-[#151B22]/90"
+                      />
+                    )}
+                    {isSelected && (
+                      <motion.span
+                        layoutId="vault-entry-active"
+                        transition={
+                          prefersReduced ? { duration: 0.01 } : MOTION_TOKENS.spring.stiff
+                        }
+                        aria-hidden="true"
+                        className="absolute inset-0 bg-[#202B36] border-b-2 border-[#477DFF] shadow-[inset_0_1px_0_rgba(240,242,244,0.06)]"
+                      />
+                    )}
+                    <div className="relative z-10 flex items-center justify-between gap-2 text-xs font-medium">
+                      <span className="text-[#477DFF] tabular-nums">{game.index} · {game.category}</span>
+                      {game.status && <span className="text-[#72C9E8]">{game.status}</span>}
+                    </div>
+                    <h2
+                      className={`relative z-10 font-display text-xl sm:text-2xl font-bold tracking-tight transition-colors ${
+                        isSelected ? 'text-[#72C9E8]' : 'text-[#F0F2F4] group-hover:text-[#72C9E8]'
+                      }`}
+                    >
+                      {game.title}
+                    </h2>
+                    <p className="relative z-10 text-xs sm:text-sm text-[#A8B1BB] leading-relaxed">
+                      {game.summary}
+                    </p>
+                  </button>
+                );
+              })}
+            </div>
 
-          {/* Active Full-Width Exhibition Deck */}
-          {activeGame && (
-            <DirectionalSwap itemKey={activeGame.slug} direction={entryDirection}>
-              <div className="surface-architect grid grid-cols-1 lg:grid-cols-12 border border-[#354452] bg-[#0B1118] items-stretch">
-                <div className="relative lg:col-span-7 border-b lg:border-b-0 lg:border-r border-[#354452] overflow-hidden">
-                  <FrameTicks />
-                  <button
-                    type="button"
-                    onClick={() => onNavigate(`/game-vault/${activeGame.slug}`)}
-                    className="interactive-press block w-full h-full text-left group"
-                  >
-                    {isRobloxEmblemAsset(activeGame.slug, activeGame.coverImage) ? (
-                      <div className="aspect-[4/3] sm:aspect-[16/10] lg:aspect-auto lg:min-h-[340px] lg:h-full bg-mat-recessed flex items-center justify-center p-8 sm:p-10">
-                        <div className="w-28 h-28 sm:w-32 sm:h-32 rounded-[22%] overflow-hidden shadow-[0_16px_38px_rgba(0,0,0,0.52)] ring-1 ring-[#354452]/70 transition-transform duration-300 group-hover:scale-[1.03]">
+            {/* Active Full-Width Exhibition Deck */}
+            {activeGame && (
+              <DirectionalSwap itemKey={activeGame.slug} direction={entryDirection}>
+                <div className="surface-architect grid grid-cols-1 lg:grid-cols-12 border-x border-b border-[#354452] bg-[#0B1118] items-stretch">
+                  <div className="relative lg:col-span-7 border-b lg:border-b-0 lg:border-r border-[#354452] overflow-hidden">
+                    <button
+                      type="button"
+                      onClick={() => onNavigate(`/game-vault/${activeGame.slug}`)}
+                      className="interactive-press block w-full h-full text-left group"
+                    >
+                      {isRobloxEmblemAsset(activeGame.slug, activeGame.coverImage) ? (
+                        <div className="aspect-[4/3] sm:aspect-[16/10] lg:aspect-auto lg:min-h-[340px] lg:h-full bg-mat-recessed flex items-center justify-center p-8 sm:p-10">
+                          <div className="w-28 h-28 sm:w-32 sm:h-32 rounded-[22%] overflow-hidden shadow-[0_16px_38px_rgba(0,0,0,0.52)] ring-1 ring-[#354452]/70 transition-transform duration-300 group-hover:scale-[1.03]">
+                            <ResilientImage
+                              src={activeGame.coverImage}
+                              alt={activeGame.coverAlt}
+                              fallbackTitle={activeGame.title}
+                              variant="dark"
+                              fit="contain"
+                            />
+                          </div>
+                        </div>
+                      ) : (
+                        <div className="aspect-[16/10] lg:aspect-auto lg:min-h-[340px] lg:h-full w-full overflow-hidden">
                           <ResilientImage
                             src={activeGame.coverImage}
                             alt={activeGame.coverAlt}
                             fallbackTitle={activeGame.title}
+                            fallbackSubtitle={activeGame.placeholderNote}
                             variant="dark"
-                            fit="contain"
+                            className="group-hover:scale-[1.02]"
                           />
                         </div>
-                      </div>
-                    ) : (
-                      <div className="aspect-[16/10] lg:aspect-auto lg:min-h-[340px] lg:h-full w-full overflow-hidden">
-                        <ResilientImage
-                          src={activeGame.coverImage}
-                          alt={activeGame.coverAlt}
-                          fallbackTitle={activeGame.title}
-                          fallbackSubtitle={activeGame.placeholderNote}
-                          variant="dark"
-                          className="group-hover:scale-[1.02]"
-                        />
-                      </div>
-                    )}
-                  </button>
-                </div>
-
-                <div className="lg:col-span-5 p-6 sm:p-8 flex flex-col justify-between gap-6 bg-[#101923]">
-                  <div className="space-y-4">
-                    <div className="flex flex-wrap items-center justify-between gap-2 text-xs font-medium">
-                      <span className="text-[#72C9E8]">{activeGame.platformNote}</span>
-                      {activeGame.status && (
-                        <span className="text-[#477DFF]">{activeGame.status}</span>
                       )}
-                    </div>
-
-                    <h3 className="font-display text-2xl sm:text-3xl font-bold text-[#F0F2F4]">
-                      {activeGame.title}
-                    </h3>
-
-                    <p className="text-sm sm:text-base leading-relaxed text-[#C4CCD4]">
-                      {activeGame.description}
-                    </p>
-                  </div>
-
-                  <div className="space-y-4 pt-4 border-t border-[#354452]">
-                    <div className="flex flex-wrap gap-2 font-mono text-xs text-[#A8B1BB]">
-                      {activeGame.controls.slice(0, 3).map((ctrl) => (
-                        <span
-                          key={ctrl.key}
-                          className="px-2.5 py-1 border border-[#354452] bg-[#151B22]"
-                        >
-                          {ctrl.key}
-                        </span>
-                      ))}
-                    </div>
-
-                    <button
-                      type="button"
-                      onClick={() => onNavigate(`/game-vault/${activeGame.slug}`)}
-                      className="interactive-press group inline-flex items-center gap-2.5 min-h-[44px] px-6 py-3 text-sm font-semibold bg-[#477DFF] text-[#F0F2F4] hover:bg-[#72C9E8] hover:text-[#101923] transition-colors whitespace-nowrap shrink-0"
-                    >
-                      <span>Open Game Stage &amp; Details</span>
-                      <ArrowRight
-                        size={15}
-                        className="transition-transform duration-200 group-hover:translate-x-1"
-                      />
                     </button>
                   </div>
+
+                  <div className="lg:col-span-5 p-6 sm:p-8 flex flex-col justify-between gap-6 bg-[#101923]">
+                    <div className="space-y-4">
+                      <div className="flex flex-wrap items-center justify-between gap-2 text-xs font-medium">
+                        <span className="text-[#72C9E8]">{activeGame.platformNote}</span>
+                        {activeGame.status && (
+                          <span className="text-[#477DFF]">{activeGame.status}</span>
+                        )}
+                      </div>
+
+                      <h3 className="font-display text-2xl sm:text-3xl font-bold text-[#F0F2F4]">
+                        {activeGame.title}
+                      </h3>
+
+                      <p className="text-sm sm:text-base leading-relaxed text-[#C4CCD4]">
+                        {activeGame.description}
+                      </p>
+                    </div>
+
+                    <div className="space-y-4 pt-4 border-t border-[#354452]">
+                      <div className="flex flex-wrap gap-2 font-mono text-xs text-[#A8B1BB]">
+                        {activeGame.controls.slice(0, 3).map((ctrl) => (
+                          <span
+                            key={ctrl.key}
+                            className="px-2.5 py-1 border border-[#354452] bg-[#151B22]"
+                          >
+                            {ctrl.key}
+                          </span>
+                        ))}
+                      </div>
+
+                      <button
+                        type="button"
+                        onClick={() => onNavigate(`/game-vault/${activeGame.slug}`)}
+                        className="interactive-press group inline-flex items-center gap-2.5 min-h-[44px] px-6 py-3 text-sm font-semibold bg-[#477DFF] text-[#F0F2F4] hover:bg-[#72C9E8] hover:text-[#101923] transition-colors whitespace-nowrap shrink-0"
+                      >
+                        <span>Open Game Stage &amp; Details</span>
+                        <ArrowRight
+                          size={15}
+                          className="transition-transform duration-200 group-hover:translate-x-1"
+                        />
+                      </button>
+                    </div>
+                  </div>
                 </div>
-              </div>
-            </DirectionalSwap>
-          )}
+              </DirectionalSwap>
+            )}
+          </div>
         </div>
       </section>
 

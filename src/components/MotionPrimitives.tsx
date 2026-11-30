@@ -70,13 +70,13 @@ export function SectionEyebrow({
 }
 
 export function FrameTicks({ tone = 'dark' }: { tone?: 'dark' | 'light' }) {
-  const borderClass = tone === 'light' ? 'border-[#2563EB]/65' : 'border-[#72C9E8]/55';
+  const borderClass = tone === 'light' ? 'border-[#2563EB]/30' : 'border-[#72C9E8]/26';
   return (
     <>
-      <span aria-hidden="true" className={`pointer-events-none absolute top-2 left-2 w-2.5 h-2.5 border-t border-l ${borderClass} z-10`} />
-      <span aria-hidden="true" className={`pointer-events-none absolute top-2 right-2 w-2.5 h-2.5 border-t border-r ${borderClass} z-10`} />
-      <span aria-hidden="true" className={`pointer-events-none absolute bottom-2 left-2 w-2.5 h-2.5 border-b border-l ${borderClass} z-10`} />
-      <span aria-hidden="true" className={`pointer-events-none absolute bottom-2 right-2 w-2.5 h-2.5 border-b border-r ${borderClass} z-10`} />
+      <span aria-hidden="true" className={`pointer-events-none absolute top-2.5 left-2.5 w-2 h-2 border-t border-l ${borderClass} z-10 transition-opacity duration-300`} />
+      <span aria-hidden="true" className={`pointer-events-none absolute top-2.5 right-2.5 w-2 h-2 border-t border-r ${borderClass} z-10 transition-opacity duration-300`} />
+      <span aria-hidden="true" className={`pointer-events-none absolute bottom-2.5 left-2.5 w-2 h-2 border-b border-l ${borderClass} z-10 transition-opacity duration-300`} />
+      <span aria-hidden="true" className={`pointer-events-none absolute bottom-2.5 right-2.5 w-2 h-2 border-b border-r ${borderClass} z-10 transition-opacity duration-300`} />
     </>
   );
 }
@@ -95,7 +95,7 @@ export function Reveal({
   children,
   delay = 0,
   className = '',
-  y = 10,
+  y = 12,
 }: RevealProps) {
   const prefersReduced = useReducedMotion();
 
@@ -105,9 +105,9 @@ export function Reveal({
 
   return (
     <motion.div
-      initial={{ opacity: 0.12, y }}
+      initial={{ opacity: 0.15, y }}
       whileInView={{ opacity: 1, y: 0 }}
-      viewport={{ once: true, amount: 0.04 }}
+      viewport={{ once: true, amount: 0.01, margin: '180px 0px' }}
       transition={{
         duration: MOTION_TOKENS.duration.reveal,
         delay,
@@ -173,7 +173,7 @@ export function StaggerItem({
   return (
     <motion.div
       variants={{
-        hidden: { opacity: 0.01, y: 10 },
+        hidden: { opacity: 0.15, y: 10 },
         visible: {
           opacity: 1,
           y: 0,
@@ -234,11 +234,11 @@ export function MaskedTextReveal({
           }`}
         >
           <motion.span
-            initial={{ y: '24%', opacity: 0.01 }}
-            animate={active ? { y: '0%', opacity: 1 } : { y: '24%', opacity: 0.01 }}
+            initial={{ y: '34%', opacity: 0.01 }}
+            animate={active ? { y: '0%', opacity: 1 } : { y: '34%', opacity: 0.01 }}
             transition={{
-              duration: MOTION_TOKENS.duration.mask,
-              delay: active ? delay + lineIdx * 0.05 : 0,
+              duration: 0.42,
+              delay: active ? delay + lineIdx * 0.07 : 0,
               ease: MOTION_TOKENS.ease,
             }}
             className="block"
@@ -291,7 +291,7 @@ export function ImageClipReveal({
     <motion.div
       initial={{
         clipPath: preset.initialClip,
-        opacity: 0.01,
+        opacity: 0.92,
         scale: preset.initialScale,
       }}
       whileInView={{
@@ -299,7 +299,7 @@ export function ImageClipReveal({
         opacity: 1,
         scale: 1,
       }}
-      viewport={{ once: true, amount: 0.08 }}
+      viewport={{ once: true, amount: 0.01, margin: '180px 0px' }}
       transition={{
         duration: 0.56,
         delay,
@@ -404,21 +404,21 @@ interface PageTransitionProps {
 const pageVariants = {
   initial: (dir: number) => ({
     opacity: 0,
-    y: dir >= 0 ? 10 : -10,
+    y: dir >= 0 ? 8 : -8,
   }),
   animate: {
     opacity: 1,
     y: 0,
     transition: {
-      duration: MOTION_TOKENS.duration.pageIn,
+      duration: 0.22,
       ease: MOTION_TOKENS.ease,
     },
   },
   exit: (dir: number) => ({
     opacity: 0,
-    y: dir >= 0 ? -6 : 6,
+    y: dir >= 0 ? -5 : 5,
     transition: {
-      duration: MOTION_TOKENS.duration.pageOut,
+      duration: 0.12,
       ease: MOTION_TOKENS.easeExit,
     },
   }),

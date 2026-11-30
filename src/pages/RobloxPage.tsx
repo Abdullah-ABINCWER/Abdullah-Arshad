@@ -5,7 +5,6 @@ import { ROBLOX_CONTENT } from '../data/roblox';
 import { ResilientImage } from '../components/ResilientImage';
 import {
   AnimatedDivider,
-  FrameTicks,
   ImageClipReveal,
   MaskedTextReveal,
   MOTION_TOKENS,
@@ -273,21 +272,25 @@ export function RobloxPage({ selectedSlug, onNavigate }: RobloxPageProps) {
           </div>
 
           <div className="lg:col-span-4 flex lg:justify-end">
-            <Reveal className="group relative p-6 sm:p-8 bg-mat-recessed border border-[#354452] hover:border-[#477DFF] surface-architect transition-colors duration-200 inline-flex flex-col items-center gap-4">
-              <FrameTicks />
-              <div className="w-28 h-28 sm:w-36 sm:h-36 md:w-40 md:h-40 rounded-[22%] overflow-hidden shadow-[0_16px_38px_rgba(0,0,0,0.55)] ring-1 ring-[#354452]/70 transition-transform duration-500 ease-out group-hover:scale-[1.03]">
-                <ResilientImage
-                  src={ROBLOX_CONTENT.logo}
-                  alt={ROBLOX_CONTENT.logoAlt}
-                  fallbackTitle="Roblox Studio"
-                  variant="dark"
-                  priority
-                  fit="contain"
-                />
+            <Reveal className="group w-full max-w-[280px] sm:max-w-[300px] border border-[#354452] hover:border-[#477DFF] bg-[#0B1118] surface-architect transition-colors duration-200 flex flex-col">
+              <div className="p-7 sm:p-8 bg-mat-recessed flex items-center justify-center">
+                <div className="w-28 h-28 sm:w-36 sm:h-36 rounded-[22%] overflow-hidden shadow-[0_16px_38px_rgba(0,0,0,0.55)] ring-1 ring-[#354452]/70 transition-transform duration-500 ease-out group-hover:scale-[1.03]">
+                  <ResilientImage
+                    src={ROBLOX_CONTENT.logo}
+                    alt={ROBLOX_CONTENT.logoAlt}
+                    fallbackTitle="Roblox Studio"
+                    variant="dark"
+                    priority
+                    fit="contain"
+                  />
+                </div>
               </div>
-              <span className="font-mono text-[11px] font-medium text-[#72C9E8] transition-colors group-hover:text-[#F0F2F4]">
-                Official Studio Identity
-              </span>
+              <div className="border-t border-[#354452] bg-[#0D151F] px-4 py-3 flex items-center justify-between">
+                <span className="font-mono text-[11px] font-medium text-[#72C9E8] transition-colors group-hover:text-[#F0F2F4]">
+                  Official Studio Identity
+                </span>
+                <span className="font-mono text-[10px] text-[#A8B1BB]">01</span>
+              </div>
             </Reveal>
           </div>
         </div>
@@ -436,7 +439,7 @@ export function RobloxPage({ selectedSlug, onNavigate }: RobloxPageProps) {
                   {SYSTEM_PIPELINE_TAGS[selectedSystem.name] ?? 'SharedModule → Client / Server'}
                 </span>
               </div>
-              <div className="grid grid-cols-3 gap-2 pt-2 border-t border-[#354452] text-center text-xs font-medium">
+              <div className="grid grid-cols-1 sm:grid-cols-3 gap-2 pt-2 border-t border-[#354452] text-center text-xs font-medium">
                 {PIPELINE_STAGES.map((stage) => {
                   const isActiveNode = activePipelineNode === stage.id;
                   return (
@@ -499,12 +502,16 @@ export function RobloxPage({ selectedSlug, onNavigate }: RobloxPageProps) {
                   <div className="grid grid-cols-1 md:grid-cols-2 border-t border-l border-[#354452]">
                     {group.items.map((sys, idx) => {
                       const isSelected = selectedSystem.name === sys.name;
+                      const isOddTrailing =
+                        group.items.length % 2 === 1 && idx === group.items.length - 1;
                       return (
                         <button
                           key={sys.name}
                           type="button"
                           onClick={() => setSelectedSystemName(sys.name)}
                           className={`group interactive-press relative text-left p-5 border-r border-b border-[#354452] transition-colors space-y-1.5 ${
+                            isOddTrailing ? 'md:col-span-2' : ''
+                          } ${
                             isSelected
                               ? 'bg-[#202B36] text-[#F0F2F4]'
                               : 'bg-[#101923] hover:bg-[#151B22] text-[#A8B1BB]'
@@ -550,28 +557,28 @@ export function RobloxPage({ selectedSlug, onNavigate }: RobloxPageProps) {
           {/* Studio Screenshot Plates */}
           <div className="grid grid-cols-1 md:grid-cols-2 gap-8 pt-4">
             {ROBLOX_CONTENT.tacticalFps.screenshotSlots.map((slot) => (
-              <div key={slot.id} className="group space-y-3">
-                <div className="relative aspect-[16/10] border border-[#354452] group-hover:border-[#477DFF] bg-[#0B1118] surface-architect overflow-hidden transition-colors duration-200">
-                  <FrameTicks />
-                  <ImageClipReveal className="w-full h-full">
-                    <div className="aspect-[16/10] w-full bg-[#0B1118] overflow-hidden">
-                      <ResilientImage
-                        src={slot.src}
-                        alt={slot.caption}
-                        fallbackTitle={slot.label}
-                        fallbackSubtitle={slot.caption}
-                        variant="dark"
-                        fit="contain"
-                        className="group-hover:scale-[1.02]"
-                      />
-                    </div>
-                  </ImageClipReveal>
-                </div>
-                <div className="border-b border-[#354452] pb-3 space-y-0.5">
+              <div
+                key={slot.id}
+                className="group border border-[#354452] hover:border-[#477DFF] bg-[#0B1118] surface-architect overflow-hidden transition-colors duration-200 flex flex-col"
+              >
+                <ImageClipReveal className="w-full">
+                  <div className="aspect-[16/10] w-full bg-[#0B1118] overflow-hidden">
+                    <ResilientImage
+                      src={slot.src}
+                      alt={slot.caption}
+                      fallbackTitle={slot.label}
+                      fallbackSubtitle={slot.caption}
+                      variant="dark"
+                      fit="contain"
+                      className="group-hover:scale-[1.02]"
+                    />
+                  </div>
+                </ImageClipReveal>
+                <div className="border-t border-[#354452] bg-[#0D151F] p-4 sm:p-5 space-y-1">
                   <p className="text-xs font-semibold text-[#72C9E8] transition-colors group-hover:text-[#F0F2F4]">
                     {slot.label}
                   </p>
-                  <p className="text-xs text-[#A8B1BB]">{slot.caption}</p>
+                  <p className="text-xs text-[#A8B1BB] leading-relaxed">{slot.caption}</p>
                 </div>
               </div>
             ))}

@@ -109,7 +109,7 @@ test('resolveImagePresentation selects contain for logos/diagrams/screenshots an
 
   const portrait = resolveImagePresentation(MEDIA_ASSETS.coastalPortrait);
   assert.equal(portrait.fit, 'cover');
-  assert.equal(portrait.aspectClassName, 'aspect-[3/4]');
+  assert.equal(portrait.aspectClassName, 'aspect-[2/3]');
   assert.match(portrait.positionClassName, /object-\[50%_68%\]/);
 });
 

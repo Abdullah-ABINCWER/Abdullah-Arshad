@@ -5,7 +5,6 @@ import { BRAND, HOME_CONTENT } from '../data/siteContent';
 import { ResilientImage } from '../components/ResilientImage';
 import {
   AnimatedDivider,
-  FrameTicks,
   ImageClipReveal,
   MaskedTextReveal,
   MOTION_TOKENS,
@@ -68,13 +67,13 @@ export function HomePage({ onNavigate, introStage = 'done' }: HomePageProps) {
             showHeroCopy ? 'opacity-100' : 'opacity-0'
           }`}
         >
-          <div className="absolute inset-0 bg-gradient-to-r from-[#070C12]/86 via-[#0C141E]/52 sm:via-[#0C141E]/24 to-transparent" />
-          <div className="absolute inset-0 bg-gradient-to-t from-[#101923] via-[#101923]/10 to-[#070C12]/24" />
+          <div className="absolute inset-0 bg-gradient-to-r from-[#070C12]/94 via-[#0B131D]/74 sm:via-[#0C141E]/30 to-transparent" />
+          <div className="absolute inset-0 bg-gradient-to-t from-[#101923] via-[#101923]/12 to-[#070C12]/28" />
         </div>
 
         {/* Main Typographic Anchor */}
         <div
-          className={`relative z-10 max-w-7xl mx-auto w-full px-5 sm:px-8 my-auto py-10 sm:py-16 transition-opacity duration-500 ${
+          className={`relative z-10 max-w-7xl mx-auto w-full px-5 sm:px-8 my-auto py-8 sm:py-16 transition-opacity duration-500 ${
             showHeroCopy ? 'opacity-100' : 'opacity-0 pointer-events-none'
           }`}
         >
@@ -82,7 +81,7 @@ export function HomePage({ onNavigate, introStage = 'done' }: HomePageProps) {
             <motion.p
               initial={prefersReduced ? false : { opacity: 0, y: 6 }}
               animate={showHeroCopy ? { opacity: 1, y: 0 } : { opacity: 0, y: 6 }}
-              transition={{ duration: 0.3, delay: 0.02, ease: MOTION_TOKENS.ease }}
+              transition={{ duration: 0.3, delay: 0.04, ease: MOTION_TOKENS.ease }}
               className="text-xs font-semibold tracking-[0.2em] uppercase text-[#72C9E8]"
             >
               {BRAND.name}
@@ -91,7 +90,7 @@ export function HomePage({ onNavigate, introStage = 'done' }: HomePageProps) {
             <h1 className="font-display text-[2.25rem] sm:text-6xl lg:text-[4.5rem] font-bold leading-[1.03] tracking-tight text-[#F0F2F4]">
               <MaskedTextReveal
                 active={showHeroCopy}
-                delay={0.04}
+                delay={0.06}
                 lines={[
                   { text: HOME_CONTENT.headlineLine1 },
                   { text: HOME_CONTENT.headlineLine2, accent: true },
@@ -102,7 +101,7 @@ export function HomePage({ onNavigate, introStage = 'done' }: HomePageProps) {
             <motion.p
               initial={prefersReduced ? false : { opacity: 0, y: 6 }}
               animate={showHeroCopy ? { opacity: 1, y: 0 } : { opacity: 0, y: 6 }}
-              transition={{ duration: 0.32, delay: 0.1, ease: MOTION_TOKENS.ease }}
+              transition={{ duration: 0.34, delay: 0.12, ease: MOTION_TOKENS.ease }}
               className="text-base sm:text-lg leading-[1.7] text-[#C4CCD4] max-w-xl"
             >
               Exploring technology, developing interactive experiences and turning ambitious ideas into reality.
@@ -111,8 +110,8 @@ export function HomePage({ onNavigate, introStage = 'done' }: HomePageProps) {
             <motion.div
               initial={prefersReduced ? false : { opacity: 0, y: 6 }}
               animate={showHeroCopy ? { opacity: 1, y: 0 } : { opacity: 0, y: 6 }}
-              transition={{ duration: 0.34, delay: 0.16, ease: MOTION_TOKENS.ease }}
-              className="pt-2 flex flex-wrap items-center gap-4"
+              transition={{ duration: 0.36, delay: 0.18, ease: MOTION_TOKENS.ease }}
+              className="pt-2 flex flex-col sm:flex-row sm:flex-wrap items-stretch sm:items-center gap-3.5 sm:gap-4"
             >
               <motion.a
                 href="#disciplines"
@@ -123,9 +122,9 @@ export function HomePage({ onNavigate, introStage = 'done' }: HomePageProps) {
                     ?.scrollIntoView({ behavior: 'smooth' });
                 }}
                 whileHover={prefersReduced ? undefined : { y: -1 }}
-                whileTap={prefersReduced ? undefined : { scale: 0.98, y: 1 }}
+                whileTap={prefersReduced ? undefined : { scale: 0.985, y: 1 }}
                 transition={{ duration: MOTION_TOKENS.duration.press }}
-                className="group inline-flex items-center justify-center gap-2.5 px-6 py-3.5 text-sm font-semibold tracking-wide bg-[#477DFF] text-[#F0F2F4] hover:bg-[#72C9E8] hover:text-[#101923] transition-colors whitespace-nowrap shrink-0"
+                className="group w-full sm:w-auto min-h-[48px] inline-flex items-center justify-center gap-2.5 px-6 py-3.5 text-sm font-semibold tracking-wide bg-[#477DFF] text-[#F0F2F4] hover:bg-[#72C9E8] hover:text-[#101923] shadow-[0_8px_24px_rgba(71,125,255,0.22)] transition-colors whitespace-nowrap shrink-0"
               >
                 <span>{HOME_CONTENT.primaryCta}</span>
                 <ArrowDown
@@ -141,9 +140,9 @@ export function HomePage({ onNavigate, introStage = 'done' }: HomePageProps) {
                   onNavigate('/game-vault');
                 }}
                 whileHover={prefersReduced ? undefined : { y: -1 }}
-                whileTap={prefersReduced ? undefined : { scale: 0.98, y: 1 }}
+                whileTap={prefersReduced ? undefined : { scale: 0.985, y: 1 }}
                 transition={{ duration: MOTION_TOKENS.duration.press }}
-                className="group inline-flex items-center justify-center gap-2 px-6 py-3.5 text-sm font-semibold tracking-wide text-[#F0F2F4] bg-[#151B22]/90 border border-[#354452] shadow-[inset_0_1px_0_rgba(240,242,244,0.06)] hover:border-[#72C9E8] hover:text-[#72C9E8] transition-colors whitespace-nowrap shrink-0"
+                className="group w-full sm:w-auto min-h-[48px] inline-flex items-center justify-center gap-2 px-6 py-3.5 text-sm font-semibold tracking-wide text-[#F0F2F4] bg-[#151B22]/90 border border-[#354452] shadow-[inset_0_1px_0_rgba(240,242,244,0.06)] hover:border-[#72C9E8] hover:text-[#72C9E8] transition-colors whitespace-nowrap shrink-0"
               >
                 <span>{HOME_CONTENT.secondaryCta}</span>
                 <ArrowRight
@@ -157,7 +156,7 @@ export function HomePage({ onNavigate, introStage = 'done' }: HomePageProps) {
 
         {/* Bottom Scroll Cue */}
         <div
-          className={`relative z-10 max-w-7xl mx-auto w-full px-5 sm:px-8 flex items-center justify-between text-xs text-[#A8B1BB] transition-opacity duration-500 ${
+          className={`relative z-10 max-w-7xl mx-auto w-full px-5 sm:px-8 pt-4 border-t border-[#354452]/55 flex items-center justify-between text-xs text-[#A8B1BB] transition-opacity duration-500 ${
             showHeroCopy ? 'opacity-100' : 'opacity-0 pointer-events-none'
           }`}
         >
@@ -174,7 +173,7 @@ export function HomePage({ onNavigate, introStage = 'done' }: HomePageProps) {
             <ArrowDown size={14} className="animate-scroll-line text-[#477DFF] group-hover:text-[#72C9E8] transition-colors" />
             <span className="link-underline">Scroll to explore</span>
           </a>
-          <span className="hidden sm:inline text-xs text-[#A8B1BB]">
+          <span className="hidden sm:inline text-xs text-[#A8B1BB]/85">
             {BRAND.tagline}
           </span>
         </div>
@@ -347,7 +346,7 @@ export function HomePage({ onNavigate, introStage = 'done' }: HomePageProps) {
             </Reveal>
 
             <div className="lg:col-span-7">
-              <ParallaxLayer offset={10}>
+              <ParallaxLayer offset={8}>
                 <motion.button
                   type="button"
                   onClick={() => onNavigate(areaGames.route)}
@@ -355,10 +354,9 @@ export function HomePage({ onNavigate, introStage = 'done' }: HomePageProps) {
                   transition={{ duration: MOTION_TOKENS.duration.press }}
                   className="group relative block w-full text-left border border-[#354452] hover:border-[#477DFF] bg-[#0B1118] surface-architect overflow-hidden transition-colors duration-200"
                 >
-                  <FrameTicks />
                   <ImageClipReveal variant="aperture">
                     {areaGames.id === 'game-development' ? (
-                      <div className="aspect-[4/3] sm:aspect-[16/10] w-full bg-mat-recessed flex items-center justify-center px-6 pt-6 pb-14 sm:px-10 sm:pt-8 sm:pb-16">
+                      <div className="aspect-[4/3] sm:aspect-[16/10] w-full bg-mat-recessed flex items-center justify-center p-8 sm:p-10">
                         <div className="w-28 h-28 sm:w-36 sm:h-36 md:w-40 md:h-40 rounded-[22%] overflow-hidden shadow-[0_18px_42px_rgba(0,0,0,0.55)] ring-1 ring-[#354452]/70 transition-transform duration-500 ease-out group-hover:scale-[1.03]">
                           <ResilientImage
                             src={areaGames.image}
@@ -381,11 +379,7 @@ export function HomePage({ onNavigate, introStage = 'done' }: HomePageProps) {
                       </div>
                     )}
                   </ImageClipReveal>
-                  <div
-                    aria-hidden="true"
-                    className="absolute inset-x-0 bottom-0 h-20 bg-gradient-to-t from-[#0B1118]/92 via-[#0B1118]/45 to-transparent pointer-events-none"
-                  />
-                  <div className="absolute bottom-4 left-5 right-5 flex items-center justify-between text-xs font-medium text-[#F0F2F4]">
+                  <div className="border-t border-[#354452] bg-[#0D151F] px-5 py-3.5 flex items-center justify-between text-xs font-medium">
                     <span className="text-[#72C9E8] transition-colors group-hover:text-[#F0F2F4]">
                       Studio Environment · Tactical FPS
                     </span>
@@ -415,13 +409,12 @@ export function HomePage({ onNavigate, introStage = 'done' }: HomePageProps) {
                     transition={{ duration: MOTION_TOKENS.duration.press }}
                     className="relative block w-full text-left overflow-hidden border border-[#354452] group-hover:border-[#477DFF] bg-[#0B1118] surface-architect transition-colors duration-200"
                   >
-                    <FrameTicks />
                     <ImageClipReveal
                       delay={idx * 0.06}
                       variant={idx === 0 ? 'horizontal' : 'aperture'}
                     >
                       {area.id === 'technology-experimentation' ? (
-                        <div className="aspect-[4/3] sm:aspect-[16/10] w-full bg-mat-recessed flex items-center justify-center px-6 pt-6 pb-14 sm:px-10 sm:pt-8 sm:pb-16">
+                        <div className="aspect-[4/3] sm:aspect-[16/10] w-full bg-mat-recessed flex items-center justify-center p-8 sm:p-10">
                           <div className="w-28 h-28 sm:w-36 sm:h-36 rounded-2xl overflow-hidden bg-[#0F1722]/90 shadow-[0_16px_38px_rgba(0,0,0,0.5)] ring-1 ring-[#354452]/70 transition-transform duration-500 ease-out group-hover:scale-[1.03]">
                             <ResilientImage
                               src={area.image}
@@ -444,11 +437,7 @@ export function HomePage({ onNavigate, introStage = 'done' }: HomePageProps) {
                         </div>
                       )}
                     </ImageClipReveal>
-                    <div
-                      aria-hidden="true"
-                      className="absolute inset-x-0 bottom-0 h-20 bg-gradient-to-t from-[#0B1118]/92 via-[#0B1118]/45 to-transparent pointer-events-none"
-                    />
-                    <div className="absolute bottom-4 left-5 right-5 flex items-center justify-between text-xs font-medium text-[#F0F2F4]">
+                    <div className="border-t border-[#354452] bg-[#0D151F] px-5 py-3.5 flex items-center justify-between text-xs font-medium">
                       <span className="text-[#72C9E8] transition-colors group-hover:text-[#F0F2F4]">
                         {idx === 0
                           ? 'Cyclotron Archive · Electromagnetic Study'
@@ -507,9 +496,8 @@ export function HomePage({ onNavigate, introStage = 'done' }: HomePageProps) {
                 transition={{ duration: MOTION_TOKENS.duration.press }}
                 className="group relative block w-full text-left border border-[#354452] hover:border-[#477DFF] bg-[#0B1118] surface-architect overflow-hidden transition-colors duration-200"
               >
-                <FrameTicks />
                 <ImageClipReveal variant="pan">
-                  <div className="aspect-[4/3] sm:aspect-[16/10] w-full bg-black px-6 pt-6 pb-14 sm:px-10 sm:pt-8 sm:pb-16 flex items-center justify-center overflow-hidden">
+                  <div className="aspect-[4/3] sm:aspect-[16/10] w-full bg-black px-8 py-8 sm:px-12 sm:py-10 flex items-center justify-center overflow-hidden">
                     <ResilientImage
                       src={areaCreative.image}
                       alt={areaCreative.imageAlt}
@@ -521,11 +509,7 @@ export function HomePage({ onNavigate, introStage = 'done' }: HomePageProps) {
                     />
                   </div>
                 </ImageClipReveal>
-                <div
-                  aria-hidden="true"
-                  className="absolute inset-0 bg-gradient-to-t from-[#0B1118]/90 via-transparent to-transparent pointer-events-none"
-                />
-                <div className="absolute bottom-4 left-5 right-5 flex items-center justify-between text-xs font-medium text-[#F0F2F4]">
+                <div className="border-t border-[#354452] bg-[#0D151F] px-5 py-3.5 flex items-center justify-between text-xs font-medium">
                   <span className="text-[#72C9E8] transition-colors group-hover:text-[#F0F2F4]">
                     Motion Curves · Vector Studies
                   </span>
@@ -593,134 +577,134 @@ export function HomePage({ onNavigate, introStage = 'done' }: HomePageProps) {
 
           <AnimatedDivider accentWidth="w-24" />
 
-          {/* Clean Horizontal Selector Bar with Hover Rail & Sliding Active Highlight */}
-          <div
-            role="tablist"
-            aria-label="Featured work entries"
-            onMouseLeave={() => setHoveredWorkIdx(null)}
-            className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 border border-[#354452] divide-y sm:divide-y-0 sm:divide-x divide-[#354452] bg-[#101923] surface-architect"
-          >
-            {HOME_CONTENT.featuredWork.entries.map((entry, idx) => {
-              const isSelected = idx === activeWorkIdx;
-              const isHovered = hoveredWorkIdx === idx && !isSelected;
+          <div className="space-y-0">
+            {/* Clean Horizontal Selector Bar with Hover Rail & Sliding Active Highlight */}
+            <div
+              role="tablist"
+              aria-label="Featured work entries"
+              onMouseLeave={() => setHoveredWorkIdx(null)}
+              className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 border border-[#354452] divide-y sm:divide-y-0 sm:divide-x divide-[#354452] bg-[#101923] surface-architect"
+            >
+              {HOME_CONTENT.featuredWork.entries.map((entry, idx) => {
+                const isSelected = idx === activeWorkIdx;
+                const isHovered = hoveredWorkIdx === idx && !isSelected;
 
-              return (
-                <motion.button
-                  key={entry.index}
-                  ref={(el) => {
-                    workTabRefs.current[idx] = el;
-                  }}
-                  role="tab"
-                  aria-selected={isSelected}
-                  tabIndex={isSelected ? 0 : -1}
-                  type="button"
-                  onMouseEnter={() => setHoveredWorkIdx(idx)}
-                  onClick={() => selectWorkTab(idx)}
-                  whileTap={prefersReduced ? undefined : { scale: 0.985 }}
-                  onKeyDown={(e) => {
-                    if (e.key === 'ArrowRight' || e.key === 'ArrowDown') {
-                      e.preventDefault();
-                      const next = (idx + 1) % HOME_CONTENT.featuredWork.entries.length;
-                      selectWorkTab(next);
-                      workTabRefs.current[next]?.focus();
-                    } else if (e.key === 'ArrowLeft' || e.key === 'ArrowUp') {
-                      e.preventDefault();
-                      const prev =
-                        (idx - 1 + HOME_CONTENT.featuredWork.entries.length) %
-                        HOME_CONTENT.featuredWork.entries.length;
-                      selectWorkTab(prev);
-                      workTabRefs.current[prev]?.focus();
-                    } else if (e.key === 'Home') {
-                      e.preventDefault();
-                      selectWorkTab(0);
-                      workTabRefs.current[0]?.focus();
-                    } else if (e.key === 'End') {
-                      e.preventDefault();
-                      const last = HOME_CONTENT.featuredWork.entries.length - 1;
-                      selectWorkTab(last);
-                      workTabRefs.current[last]?.focus();
-                    }
-                  }}
-                  className={`relative p-5 text-left transition-colors duration-200 space-y-1.5 ${
-                    isSelected ? 'text-[#F0F2F4]' : 'text-[#A8B1BB] hover:text-[#F0F2F4]'
-                  }`}
-                >
-                  {isHovered && !prefersReduced && (
-                    <motion.span
-                      layoutId="home-work-hover"
-                      transition={MOTION_TOKENS.spring.indicator}
-                      aria-hidden="true"
-                      className="absolute inset-0 bg-[#151B22]"
-                    />
-                  )}
-                  {isSelected && (
-                    <motion.span
-                      layoutId="home-work-active"
-                      transition={
-                        prefersReduced ? { duration: 0.01 } : MOTION_TOKENS.spring.indicator
+                return (
+                  <motion.button
+                    key={entry.index}
+                    ref={(el) => {
+                      workTabRefs.current[idx] = el;
+                    }}
+                    role="tab"
+                    aria-selected={isSelected}
+                    tabIndex={isSelected ? 0 : -1}
+                    type="button"
+                    onMouseEnter={() => setHoveredWorkIdx(idx)}
+                    onClick={() => selectWorkTab(idx)}
+                    whileTap={prefersReduced ? undefined : { scale: 0.985 }}
+                    onKeyDown={(e) => {
+                      if (e.key === 'ArrowRight' || e.key === 'ArrowDown') {
+                        e.preventDefault();
+                        const next = (idx + 1) % HOME_CONTENT.featuredWork.entries.length;
+                        selectWorkTab(next);
+                        workTabRefs.current[next]?.focus();
+                      } else if (e.key === 'ArrowLeft' || e.key === 'ArrowUp') {
+                        e.preventDefault();
+                        const prev =
+                          (idx - 1 + HOME_CONTENT.featuredWork.entries.length) %
+                          HOME_CONTENT.featuredWork.entries.length;
+                        selectWorkTab(prev);
+                        workTabRefs.current[prev]?.focus();
+                      } else if (e.key === 'Home') {
+                        e.preventDefault();
+                        selectWorkTab(0);
+                        workTabRefs.current[0]?.focus();
+                      } else if (e.key === 'End') {
+                        e.preventDefault();
+                        const last = HOME_CONTENT.featuredWork.entries.length - 1;
+                        selectWorkTab(last);
+                        workTabRefs.current[last]?.focus();
                       }
-                      aria-hidden="true"
-                      className="absolute inset-0 bg-[#202B36] border-b-2 border-[#477DFF]"
-                    />
-                  )}
-                  <div className="relative z-10 flex items-center justify-between font-mono text-xs tabular-nums">
-                    <span className={isSelected ? 'text-[#72C9E8] font-semibold' : 'text-[#477DFF]'}>
-                      {entry.index}
-                    </span>
-                    <span className="text-[11px] font-sans text-[#A8B1BB]">{entry.category}</span>
-                  </div>
-                  <p
-                    className={`relative z-10 font-display text-base sm:text-lg font-semibold transition-colors ${
-                      isSelected ? 'text-[#F0F2F4]' : 'text-[#E1E6EC]'
+                    }}
+                    className={`relative p-5 text-left transition-colors duration-200 space-y-1.5 ${
+                      isSelected ? 'text-[#F0F2F4]' : 'text-[#A8B1BB] hover:text-[#F0F2F4]'
                     }`}
                   >
-                    {entry.title}
-                  </p>
-                </motion.button>
-              );
-            })}
-          </div>
+                    {isHovered && !prefersReduced && (
+                      <motion.span
+                        layoutId="home-work-hover"
+                        transition={MOTION_TOKENS.spring.indicator}
+                        aria-hidden="true"
+                        className="absolute inset-0 bg-[#151B22]"
+                      />
+                    )}
+                    {isSelected && (
+                      <motion.span
+                        layoutId="home-work-active"
+                        transition={
+                          prefersReduced ? { duration: 0.01 } : MOTION_TOKENS.spring.indicator
+                        }
+                        aria-hidden="true"
+                        className="absolute inset-0 bg-[#202B36] border-b-2 border-[#477DFF]"
+                      />
+                    )}
+                    <div className="relative z-10 flex items-center justify-between font-mono text-xs tabular-nums">
+                      <span className={isSelected ? 'text-[#72C9E8] font-semibold' : 'text-[#477DFF]'}>
+                        {entry.index}
+                      </span>
+                      <span className="text-[11px] font-sans text-[#A8B1BB]">{entry.category}</span>
+                    </div>
+                    <p
+                      className={`relative z-10 font-display text-base sm:text-lg font-semibold transition-colors ${
+                        isSelected ? 'text-[#F0F2F4]' : 'text-[#E1E6EC]'
+                      }`}
+                    >
+                      {entry.title}
+                    </p>
+                  </motion.button>
+                );
+              })}
+            </div>
 
-          {/* Synchronized Full-Width Exhibition Frame */}
-          <DirectionalSwap
-            itemKey={activeWorkEntry.index}
-            direction={workDirection}
-            variant="showcase"
-          >
-            <div className="grid grid-cols-1 lg:grid-cols-12 border border-[#354452] bg-[#0B1118] surface-architect items-stretch">
-              <div className="relative lg:col-span-7 overflow-hidden border-b lg:border-b-0 lg:border-r border-[#354452]">
-                <FrameTicks />
-                <motion.button
-                  type="button"
-                  onClick={() => onNavigate(activeWorkEntry.route)}
-                  whileTap={prefersReduced ? undefined : { scale: 0.994 }}
-                  className="block w-full h-full text-left group"
-                >
-                  {activeWorkEntry.imageKind === 'squircle' ? (
-                    <div className="aspect-[4/3] sm:aspect-[16/10] lg:aspect-auto lg:min-h-[360px] lg:h-full bg-mat-recessed flex items-center justify-center p-8 sm:p-10">
-                      <div className="w-28 h-28 sm:w-36 sm:h-36 rounded-[22%] overflow-hidden shadow-[0_16px_38px_rgba(0,0,0,0.52)] ring-1 ring-[#354452]/70 transition-transform duration-300 group-hover:scale-[1.03]">
+            {/* Synchronized Full-Width Exhibition Frame */}
+            <DirectionalSwap
+              itemKey={activeWorkEntry.index}
+              direction={workDirection}
+              variant="showcase"
+            >
+              <div className="grid grid-cols-1 lg:grid-cols-12 border-x border-b border-[#354452] bg-[#0B1118] surface-architect items-stretch">
+                <div className="relative lg:col-span-7 overflow-hidden border-b lg:border-b-0 lg:border-r border-[#354452]">
+                  <motion.button
+                    type="button"
+                    onClick={() => onNavigate(activeWorkEntry.route)}
+                    whileTap={prefersReduced ? undefined : { scale: 0.994 }}
+                    className="block w-full h-full text-left group"
+                  >
+                    {activeWorkEntry.imageKind === 'squircle' ? (
+                      <div className="aspect-[4/3] sm:aspect-[16/10] lg:aspect-auto lg:min-h-[360px] lg:h-full bg-mat-recessed flex items-center justify-center p-8 sm:p-10">
+                        <div className="w-28 h-28 sm:w-36 sm:h-36 rounded-[22%] overflow-hidden shadow-[0_16px_38px_rgba(0,0,0,0.52)] ring-1 ring-[#354452]/70 transition-transform duration-300 group-hover:scale-[1.03]">
+                          <ResilientImage
+                            src={activeWorkEntry.image}
+                            alt={activeWorkEntry.imageAlt}
+                            fallbackTitle={activeWorkEntry.title}
+                            variant="dark"
+                            fit="contain"
+                          />
+                        </div>
+                      </div>
+                    ) : (
+                      <div className="aspect-[5/4] sm:aspect-[16/10] lg:aspect-auto lg:min-h-[360px] lg:h-full w-full overflow-hidden">
                         <ResilientImage
                           src={activeWorkEntry.image}
                           alt={activeWorkEntry.imageAlt}
                           fallbackTitle={activeWorkEntry.title}
                           variant="dark"
-                          fit="contain"
+                          className="group-hover:scale-[1.025]"
                         />
                       </div>
-                    </div>
-                  ) : (
-                    <div className="aspect-[5/4] sm:aspect-[16/10] lg:aspect-auto lg:min-h-[360px] lg:h-full w-full overflow-hidden">
-                      <ResilientImage
-                        src={activeWorkEntry.image}
-                        alt={activeWorkEntry.imageAlt}
-                        fallbackTitle={activeWorkEntry.title}
-                        variant="dark"
-                        className="group-hover:scale-[1.025]"
-                      />
-                    </div>
-                  )}
-                </motion.button>
-              </div>
+                    )}
+                  </motion.button>
+                </div>
 
               <div className="lg:col-span-5 p-6 sm:p-10 flex flex-col justify-between gap-6 bg-[#101923]">
                 <div className="space-y-4">
@@ -789,7 +773,8 @@ export function HomePage({ onNavigate, introStage = 'done' }: HomePageProps) {
                 </div>
               </div>
             </div>
-          </DirectionalSwap>
+            </DirectionalSwap>
+          </div>
         </div>
       </section>
 

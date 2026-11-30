@@ -4,7 +4,6 @@ import { CREATIVE_LAB_CONTENT } from '../data/creativeLab';
 import { ResilientImage } from '../components/ResilientImage';
 import {
   AnimatedDivider,
-  FrameTicks,
   ImageClipReveal,
   MaskedTextReveal,
   MOTION_TOKENS,
@@ -72,29 +71,28 @@ export function CreativeLabPage() {
             </div>
 
             <div className="lg:col-span-4 hidden sm:flex lg:justify-end">
-              <div className="relative w-full max-w-[260px] aspect-[4/3] bg-[#0B1118] border border-[#354452] surface-architect p-4 flex flex-col justify-between">
-                <FrameTicks />
-                <div className="flex items-center justify-between font-mono text-[10px] text-[#72C9E8]">
+              <div className="w-full max-w-[340px] bg-[#0B1118] border border-[#354452] surface-architect p-5 flex flex-col justify-between gap-4">
+                <div className="flex items-center justify-between font-mono text-[11px] text-[#72C9E8]">
                   <span>LAB · SIGNAL STUDY</span>
-                  <span>01–03</span>
+                  <span className="text-[#A8B1BB] tabular-nums">01–03</span>
                 </div>
-                <svg viewBox="0 0 180 80" className="w-full h-16" aria-hidden="true">
-                  <line x1="0" y1="40" x2="180" y2="40" stroke="rgba(53,68,82,0.75)" strokeWidth="1" />
+                <svg viewBox="0 0 220 72" className="w-full h-18 bg-[#0D151F]/65 border border-[#354452]/70" aria-hidden="true">
+                  <line x1="0" y1="36" x2="220" y2="36" stroke="rgba(53,68,82,0.75)" strokeWidth="1" />
                   <path
-                    d="M 8 40 Q 32 8, 56 40 T 104 40 T 152 40 L 172 40"
+                    d="M 10 36 Q 38 6, 66 36 T 122 36 T 178 36 L 210 36"
                     fill="none"
                     stroke="#477DFF"
-                    strokeWidth="1.6"
+                    strokeWidth="1.75"
                   />
                   <path
-                    d="M 8 40 Q 44 70, 80 40 T 152 40 L 172 40"
+                    d="M 10 36 Q 52 64, 94 36 T 178 36 L 210 36"
                     fill="none"
                     stroke="#72C9E8"
-                    strokeWidth="1.2"
+                    strokeWidth="1.25"
                     strokeDasharray="3 3"
                   />
                 </svg>
-                <div className="flex items-center justify-between font-mono text-[10px] text-[#A8B1BB]">
+                <div className="pt-2 border-t border-[#354452] flex items-center justify-between font-mono text-[11px] text-[#A8B1BB]">
                   <a
                     href="#lab-velocity"
                     onClick={(e) => {
@@ -103,7 +101,7 @@ export function CreativeLabPage() {
                     }}
                     className="link-underline hover:text-[#72C9E8] transition-colors"
                   >
-                    Velocity Curve
+                    Velocity Curve ↓
                   </a>
                   <a
                     href="#lab-experiments"
@@ -113,7 +111,7 @@ export function CreativeLabPage() {
                     }}
                     className="link-underline hover:text-[#72C9E8] transition-colors"
                   >
-                    Harmonic Field
+                    Harmonic Field ↓
                   </a>
                 </div>
               </div>
@@ -193,7 +191,6 @@ export function CreativeLabPage() {
                       >
                         <div className={isLead ? 'lg:col-span-7' : ''}>
                           <div className="surface-architect relative bg-[#0B1118] border border-[#354452] transition-colors duration-200 group-hover:border-[#477DFF] overflow-hidden">
-                            <FrameTicks />
                             <ImageClipReveal delay={idx * 0.05}>
                               <div
                                 className={`${

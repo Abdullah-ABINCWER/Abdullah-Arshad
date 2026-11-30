@@ -121,7 +121,7 @@ export function Navbar({
           <nav
             aria-label="Primary"
             onMouseLeave={() => setHoveredPath(null)}
-            className="hidden lg:flex items-center gap-3 xl:gap-4 text-xs font-medium tracking-[0.09em] uppercase"
+            className="hidden lg:flex items-center gap-2 xl:gap-3.5 text-xs font-medium tracking-[0.09em] uppercase"
           >
             {PRIMARY_NAV.map((item) => {
               const isActive = currentBase === item.path;
@@ -139,7 +139,7 @@ export function Navbar({
                   whileTap={prefersReduced ? undefined : { scale: 0.97, y: 1 }}
                   transition={{ duration: MOTION_TOKENS.duration.press }}
                   aria-current={isActive ? 'page' : undefined}
-                  className={`group relative px-3 py-2.5 inline-flex items-baseline gap-1.5 whitespace-nowrap shrink-0 transition-colors duration-150 ${
+                  className={`group relative px-3.5 py-2.5 inline-flex items-baseline gap-1.5 whitespace-nowrap shrink-0 transition-colors duration-150 ${
                     isActive
                       ? 'text-[#F0F2F4] font-semibold'
                       : 'text-[#A8B1BB] hover:text-[#F0F2F4]'
@@ -155,7 +155,7 @@ export function Navbar({
                     />
                   )}
 
-                  {/* Active cobalt destination indicator with cyan edge */}
+                  {/* Active destination subtle surface + cobalt indicator with cyan edge */}
                   {isActive && (
                     <motion.span
                       layoutId="nav-active-indicator"
@@ -165,9 +165,9 @@ export function Navbar({
                           : MOTION_TOKENS.spring.indicator
                       }
                       aria-hidden="true"
-                      className="absolute inset-x-0.5 bottom-0 h-[2px] bg-[#477DFF]"
+                      className="absolute inset-0 bg-[#151B22]/70 border-b-2 border-[#477DFF]"
                     >
-                      <span className="absolute right-0 top-0 bottom-0 w-3 bg-[#72C9E8]" />
+                      <span className="absolute right-0 -bottom-[2px] h-[2px] w-3.5 bg-[#72C9E8]" />
                     </motion.span>
                   )}
 
@@ -278,19 +278,19 @@ export function Navbar({
               </motion.button>
             </div>
 
-            <nav className="flex flex-col my-auto py-6">
+            <nav className="flex flex-col my-auto py-4">
               {PRIMARY_NAV.map((item, idx) => {
                 const isActive = currentBase === item.path;
                 return (
-                  <div key={item.path} className="overflow-hidden border-b border-[#354452]">
+                  <div key={item.path} className="overflow-hidden border-b border-[#354452] first:border-t">
                     <motion.a
                       href={`#${item.path}`}
                       initial={prefersReduced ? false : { y: '100%', opacity: 0 }}
                       animate={{ y: '0%', opacity: 1 }}
                       exit={prefersReduced ? undefined : { y: '40%', opacity: 0 }}
                       transition={{
-                        duration: 0.32,
-                        delay: idx * 0.035,
+                        duration: 0.3,
+                        delay: idx * 0.03,
                         ease: MOTION_TOKENS.ease,
                       }}
                       whileTap={prefersReduced ? undefined : { x: 4, scale: 0.99 }}
@@ -298,25 +298,25 @@ export function Navbar({
                         e.preventDefault();
                         handleNav(item.path);
                       }}
-                      className={`py-4 px-2 flex items-center justify-between transition-colors ${
+                      className={`min-h-[56px] py-3.5 px-3 flex items-center justify-between transition-colors ${
                         isActive
-                          ? 'text-[#72C9E8] bg-[#151B22]/85'
+                          ? 'text-[#72C9E8] bg-[#151B22]/90'
                           : 'text-[#F0F2F4] hover:bg-[#151B22]/45 active:text-[#72C9E8]'
                       }`}
                     >
-                      <div className="flex items-baseline gap-4">
+                      <div className="flex items-baseline gap-4 min-w-0">
                         <span
-                          className={`text-xs tabular-nums ${
+                          className={`text-xs tabular-nums shrink-0 ${
                             isActive ? 'text-[#72C9E8] font-semibold' : 'text-[#477DFF]'
                           }`}
                         >
                           {item.index}
                         </span>
-                        <span className="font-display text-2xl sm:text-3xl font-semibold tracking-tight uppercase">
+                        <span className="font-display text-xl sm:text-3xl font-semibold tracking-tight uppercase truncate">
                           {item.label}
                         </span>
                       </div>
-                      <div className="inline-flex items-center gap-2.5">
+                      <div className="inline-flex items-center gap-2.5 shrink-0">
                         {isActive && (
                           <span className="text-[11px] uppercase tracking-wider text-[#72C9E8] font-semibold">
                             Active

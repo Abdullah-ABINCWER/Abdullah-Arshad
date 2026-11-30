@@ -122,8 +122,26 @@ export function DigitalFieldCanvas({
     onScroll();
     window.addEventListener('scroll', onScroll, { passive: true });
 
+    let pointerTargetX = 0;
+    let pointerTargetY = 0;
+    let pointerX = 0;
+    let pointerY = 0;
+    const onPointerMove = (e: PointerEvent) => {
+      if (prefersReduced || width < 768 || e.pointerType !== 'mouse') return;
+      const nx = (e.clientX / Math.max(1, width) - 0.5) * 2;
+      const ny = (e.clientY / Math.max(1, height) - 0.5) * 2;
+      pointerTargetX = Math.max(-1, Math.min(1, nx));
+      pointerTargetY = Math.max(-1, Math.min(1, ny));
+    };
+    const onPointerLeave = () => {
+      pointerTargetX = 0;
+      pointerTargetY = 0;
+    };
+    window.addEventListener('pointermove', onPointerMove, { passive: true });
+    document.addEventListener('mouseleave', onPointerLeave);
+
     let entranceClock =
-      stageRef.current === 'done' || stageRef.current === 5 ? (prefersReduced ? 1 : 0.15) : 0;
+      stageRef.current === 'done' || stageRef.current === 5 ? (prefersReduced ? 1 : 0.24) : 0;
     let ambientTime = 0;
     let lastTs = performance.now();
 
@@ -258,21 +276,31 @@ export function DigitalFieldCanvas({
 
       ambientTime += clampedDt;
 
+      // Damped pointer parallax interpolation for smooth architectural camera response
+      const damp = prefersReduced ? 1 : Math.min(1, clampedDt * 4.5);
+      pointerX += (pointerTargetX - pointerX) * damp;
+      pointerY += (pointerTargetY - pointerY) * damp;
+
       const datumReveal = prefersReduced ? 1 : easeOutQuart(smoothStep(0.0, 0.52, entranceClock));
       const planesReveal = prefersReduced ? 1 : easeOutQuart(smoothStep(0.1, 0.86, entranceClock));
       const lightReveal = prefersReduced ? 1 : easeOutQuart(smoothStep(0.24, 1.0, entranceClock));
 
-      // Slow, serene architectural luminance & sheen drift (14s breath + 16s edge travel)
+      // Dual-harmonic architectural luminance breath + edge travel
       const lightCycle = prefersReduced
         ? 0.5
         : (Math.sin(ambientTime * ((Math.PI * 2) / 14)) + 1) * 0.5;
-      const edgeSweep = prefersReduced ? 0.35 : (ambientTime % 16) / 16;
+      const counterHarmonic = prefersReduced
+        ? 0.5
+        : (Math.cos(ambientTime * ((Math.PI * 2) / 23)) + 1) * 0.5;
+      const edgeSweep = prefersReduced ? 0.35 : (ambientTime % 15) / 15;
       const scrollAtten = Math.max(0.32, 1 - scrollFrac * 0.58);
 
-      // Gentle multi-depth scroll parallax (bg subtle, mid medium, fg distinct)
-      const bgShiftY = prefersReduced ? 0 : -scrollFrac * 12;
-      const midShiftY = prefersReduced ? 0 : -scrollFrac * 26;
-      const fgShiftY = prefersReduced ? 0 : -scrollFrac * 46;
+      // Gentle multi-depth scroll + pointer parallax (bg subtle, mid medium, fg distinct)
+      const bgShiftY = prefersReduced ? 0 : -scrollFrac * 12 - pointerY * 3;
+      const midShiftY = prefersReduced ? 0 : -scrollFrac * 26 - pointerY * 6;
+      const fgShiftY = prefersReduced ? 0 : -scrollFrac * 46 - pointerY * 10;
+      const midShiftX = prefersReduced || width < 768 ? 0 : -pointerX * 6;
+      const fgShiftX = prefersReduced || width < 768 ? 0 : -pointerX * 11;
 
       const m = computeArchitecturalMetrics(width, height);
       const isMobile = m.mode === 'mobile';
@@ -284,7 +312,7 @@ export function DigitalFieldCanvas({
         ctx.setTransform(1, 0, 0, 1, 0, 0);
         ctx.fillStyle = '#070C12';
         ctx.fillRect(0, 0, canvas.width, canvas.height);
-        ctx.drawImage(baseCanvas, 0, Math.round(bgShiftY * dpr));
+        ctx.drawImage(baseCanvas, Math.round((midShiftX * 0.35) * dpr), Math.round(bgShiftY * dpr));
         ctx.restore();
       } else {
         ctx.fillStyle = '#101923';
@@ -292,9 +320,9 @@ export function DigitalFieldCanvas({
       }
 
       const horizonY = m.horizonY + midShiftY * 0.55;
-      const apertureX = m.apertureX;
+      const apertureX = m.apertureX + midShiftX * 0.6;
       const apertureWidth = m.apertureWidth;
-      const monolithX = m.monolithX;
+      const monolithX = m.monolithX + fgShiftX;
       const slitTop = m.apertureTop + midShiftY;
 
       // ------------------------------------------------------------------
@@ -326,7 +354,7 @@ export function DigitalFieldCanvas({
         ctx.restore();
 
         // 2B. Outer Perspective Recessed Chamber Wall (Sloped Top Cornice & Bevel Return)
-        const bayX = m.bayLeftX;
+        const bayX = m.bayLeftX + midShiftX * 0.35;
         const bayTopLeft = m.bayTopY + midShiftY;
         const bayTopRight = bayTopLeft + (isMobile ? 16 : 28); // Recedes inward toward vanishing point
         const bayBottomLeft = horizonY + (isMobile ? 3 : 6);
@@ -371,7 +399,7 @@ export function DigitalFieldCanvas({
         ctx.stroke();
 
         // 2C. Midground Cantilevered Monolith & Recessed Perspective Louvers
-        const midX = m.midWallX;
+        const midX = m.midWallX + midShiftX * 0.55;
         const midTopLeft = m.midWallTopY + midShiftY;
         const midTopRight = midTopLeft + (isMobile ? 12 : 22);
         const midBottomLeft = horizonY + (isMobile ? 2 : 4);
@@ -498,25 +526,25 @@ export function DigitalFieldCanvas({
       // LAYER 3 — ATMOSPHERIC LIGHTING, VOLUMETRIC SCATTER & FLOOR REFLECTION
       // ------------------------------------------------------------------
       if (lightReveal > 0.01) {
-        const glowStrength = (0.86 + lightCycle * 0.16) * lightReveal * scrollAtten;
-        const mobileHeadlineSoftener = isMobile ? 0.72 : 1;
+        const glowStrength = (0.86 + lightCycle * 0.16 + counterHarmonic * 0.08) * lightReveal * scrollAtten;
+        const mobileHeadlineSoftener = isMobile ? 0.62 : 1;
 
         // 3A. Diagonal architectural volumetric spill cone fanning leftward from the aperture
-        const coneLeftTop = apertureX - width * (isMobile ? 0.14 : 0.25);
-        const coneLeftBottom = apertureX - width * (isMobile ? 0.22 : 0.36);
+        const coneLeftTop = apertureX - width * (isMobile ? 0.13 : 0.27);
+        const coneLeftBottom = apertureX - width * (isMobile ? 0.2 : 0.39);
         const spillGrad = ctx.createLinearGradient(coneLeftBottom, horizonY, apertureX, slitTop);
         spillGrad.addColorStop(0, 'rgba(16, 25, 35, 0)');
         spillGrad.addColorStop(
           0.52,
-          `rgba(71, 125, 255, ${(0.042 * glowStrength * mobileHeadlineSoftener).toFixed(3)})`
+          `rgba(71, 125, 255, ${(0.048 * glowStrength * mobileHeadlineSoftener).toFixed(3)})`
         );
         spillGrad.addColorStop(
           0.86,
-          `rgba(71, 125, 255, ${(0.1 * glowStrength * mobileHeadlineSoftener).toFixed(3)})`
+          `rgba(71, 125, 255, ${(0.115 * glowStrength * mobileHeadlineSoftener).toFixed(3)})`
         );
         spillGrad.addColorStop(
           1,
-          `rgba(114, 201, 232, ${(0.15 * glowStrength * mobileHeadlineSoftener).toFixed(3)})`
+          `rgba(114, 201, 232, ${(0.175 * glowStrength * mobileHeadlineSoftener).toFixed(3)})`
         );
         ctx.fillStyle = spillGrad;
         ctx.beginPath();
@@ -531,29 +559,29 @@ export function DigitalFieldCanvas({
         const slitGrad = ctx.createLinearGradient(apertureX, 0, monolithX, 0);
         slitGrad.addColorStop(
           0,
-          `rgba(114, 201, 232, ${(0.34 * glowStrength * mobileHeadlineSoftener).toFixed(3)})`
+          `rgba(114, 201, 232, ${(0.38 * glowStrength * mobileHeadlineSoftener).toFixed(3)})`
         );
         slitGrad.addColorStop(
-          0.3,
-          `rgba(71, 125, 255, ${(0.22 * glowStrength * mobileHeadlineSoftener).toFixed(3)})`
+          0.32,
+          `rgba(71, 125, 255, ${(0.25 * glowStrength * mobileHeadlineSoftener).toFixed(3)})`
         );
-        slitGrad.addColorStop(0.7, `rgba(24, 42, 70, ${(0.42 * glowStrength).toFixed(3)})`);
+        slitGrad.addColorStop(0.72, `rgba(24, 42, 70, ${(0.45 * glowStrength).toFixed(3)})`);
         slitGrad.addColorStop(1, 'rgba(8, 13, 20, 0.98)');
         ctx.fillStyle = slitGrad;
-        ctx.fillRect(apertureX, slitTop, apertureWidth, horizonY - slitTop);
+        ctx.fillRect(apertureX, slitTop, Math.max(4, monolithX - apertureX), horizonY - slitTop);
 
         // 3C. Soft vertical filament catchlight along the recessed inner chamfer
         const edgeGrad = ctx.createLinearGradient(0, slitTop, 0, horizonY);
-        edgeGrad.addColorStop(0, 'rgba(114, 201, 232, 0.05)');
+        edgeGrad.addColorStop(0, 'rgba(114, 201, 232, 0.06)');
         edgeGrad.addColorStop(
           0.24,
-          `rgba(114, 201, 232, ${(0.42 * glowStrength * mobileHeadlineSoftener).toFixed(3)})`
+          `rgba(114, 201, 232, ${(0.46 * glowStrength * mobileHeadlineSoftener).toFixed(3)})`
         );
         edgeGrad.addColorStop(
           0.52,
-          `rgba(216, 240, 255, ${(0.58 * glowStrength * mobileHeadlineSoftener).toFixed(3)})`
+          `rgba(220, 244, 255, ${(0.64 * glowStrength * mobileHeadlineSoftener).toFixed(3)})`
         );
-        edgeGrad.addColorStop(0.82, `rgba(71, 125, 255, ${(0.34 * glowStrength).toFixed(3)})`);
+        edgeGrad.addColorStop(0.82, `rgba(71, 125, 255, ${(0.38 * glowStrength).toFixed(3)})`);
         edgeGrad.addColorStop(1, 'rgba(71, 125, 255, 0.06)');
         ctx.strokeStyle = edgeGrad;
         ctx.lineWidth = 1.5;
@@ -562,19 +590,19 @@ export function DigitalFieldCanvas({
         ctx.lineTo(apertureX + 0.5, horizonY);
         ctx.stroke();
 
-        // Restrained traveling light glint along the aperture edge (16s cycle)
+        // Restrained traveling light glint along the aperture edge (15s cycle)
         if (!prefersReduced) {
           const glintY = slitTop + (horizonY - slitTop) * edgeSweep;
-          const glintRadius = (horizonY - slitTop) * 0.14;
+          const glintRadius = (horizonY - slitTop) * 0.16;
           const glintGrad = ctx.createLinearGradient(0, glintY - glintRadius, 0, glintY + glintRadius);
           glintGrad.addColorStop(0, 'rgba(114, 201, 232, 0)');
           glintGrad.addColorStop(
             0.5,
-            `rgba(220, 244, 255, ${(0.24 * glowStrength * mobileHeadlineSoftener).toFixed(3)})`
+            `rgba(232, 248, 255, ${(0.32 * glowStrength * mobileHeadlineSoftener).toFixed(3)})`
           );
           glintGrad.addColorStop(1, 'rgba(114, 201, 232, 0)');
           ctx.strokeStyle = glintGrad;
-          ctx.lineWidth = 1.5;
+          ctx.lineWidth = 1.75;
           ctx.beginPath();
           ctx.moveTo(apertureX + 0.5, Math.max(slitTop, glintY - glintRadius));
           ctx.lineTo(apertureX + 0.5, Math.min(horizonY, glintY + glintRadius));
@@ -745,6 +773,8 @@ export function DigitalFieldCanvas({
       if (paceTimerId) window.clearTimeout(paceTimerId);
       window.removeEventListener('resize', resize);
       window.removeEventListener('scroll', onScroll);
+      window.removeEventListener('pointermove', onPointerMove);
+      document.removeEventListener('mouseleave', onPointerLeave);
       document.removeEventListener('visibilitychange', onVisibilityChange);
       observer?.disconnect();
     };

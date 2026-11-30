@@ -73,31 +73,55 @@ export function CinematicIntro({
           aria-modal="true"
           aria-label="Abdullah Arshad opening sequence"
           initial={{ opacity: 1 }}
-          animate={{ opacity: stage === 5 ? 0 : 1 }}
+          animate={stage === 5 ? { opacity: 0, scale: 1.014 } : { opacity: 1, scale: 1 }}
           exit={{ opacity: 0 }}
           transition={{ duration: 0.56, ease: MOTION_TOKENS.ease }}
-          className="fixed inset-0 z-50 flex flex-col justify-between bg-[#101923] text-[#F0F2F4] p-6 sm:p-10 overflow-hidden"
+          className="fixed inset-0 z-50 flex flex-col justify-between bg-[#0B1118] text-[#F0F2F4] p-6 sm:p-10 overflow-hidden"
         >
-          {/* Subtle Architectural Horizon Line with Coordinated Stage Progress */}
+          {/* Ambient Spatial Light-Well Gradient Harmonizing With Hero Canvas */}
+          <motion.div
+            aria-hidden="true"
+            initial={{ opacity: 0 }}
+            animate={{
+              opacity: stage === 1 ? 0.28 : stage === 5 ? 0 : 0.72,
+            }}
+            transition={{ duration: 0.75, ease: MOTION_TOKENS.ease }}
+            className="pointer-events-none absolute inset-0"
+            style={{
+              background:
+                'radial-gradient(ellipse 65% 58% at 50% 48%, rgba(71, 125, 255, 0.14), rgba(16, 25, 35, 0.45) 54%, rgba(7, 12, 18, 0.96) 100%)',
+            }}
+          />
+
+          {/* Subtle Vertical Center Axis Spine */}
+          <motion.div
+            aria-hidden="true"
+            initial={{ scaleY: 0, opacity: 0 }}
+            animate={{ scaleY: stage >= 2 ? 1 : 0, opacity: stage === 5 ? 0 : 0.32 }}
+            transition={{ duration: 0.9, ease: MOTION_TOKENS.ease }}
+            className="pointer-events-none absolute inset-y-16 left-1/2 -translate-x-1/2 w-px bg-gradient-to-b from-transparent via-[#354452] to-transparent origin-center"
+          />
+
+          {/* Architectural Horizon Line with Coordinated Stage Progress */}
           <motion.div
             aria-hidden="true"
             initial={{ scaleX: 0, opacity: 0.4 }}
-            animate={{ scaleX: 1, opacity: 1 }}
+            animate={{ scaleX: 1, opacity: stage === 5 ? 0.25 : 1 }}
             transition={{ duration: 0.85, ease: MOTION_TOKENS.ease }}
-            className="pointer-events-none absolute inset-x-0 bottom-20 sm:bottom-24 h-px bg-[#354452]/60 origin-center"
+            className="pointer-events-none absolute inset-x-0 bottom-20 sm:bottom-24 h-px bg-[#354452]/55 origin-center"
           >
             <motion.div
               initial={{ scaleX: 0.15 }}
               animate={{
                 scaleX:
                   stage === 1
-                    ? 0.2
+                    ? 0.22
                     : stage === 2
-                      ? 0.45
+                      ? 0.46
                       : stage === 3
-                        ? 0.72
+                        ? 0.74
                         : stage === 4
-                          ? 0.92
+                          ? 0.94
                           : 1,
               }}
               transition={{ duration: 0.55, ease: MOTION_TOKENS.ease }}
@@ -106,26 +130,31 @@ export function CinematicIntro({
           </motion.div>
 
           {/* Top Bar */}
-          <div className="relative z-10 flex items-center gap-3">
-            <span className="inline-flex items-center justify-center w-9 h-9 border border-[#354452] bg-[#151B22] text-[11px] font-semibold tracking-wider text-[#72C9E8]">
-              {BRAND.monogram}
-            </span>
-            <span className="text-xs text-[#A8B1BB] tabular-nums">
-              {stepNum} / 05
+          <div className="relative z-10 flex items-center justify-between gap-4">
+            <div className="flex items-center gap-3">
+              <span className="inline-flex items-center justify-center w-9 h-9 border border-[#354452] bg-[#101923] text-[11px] font-semibold tracking-wider text-[#72C9E8]">
+                {BRAND.monogram}
+              </span>
+              <span className="font-mono text-xs text-[#A8B1BB] tabular-nums">
+                {stepNum} / 05
+              </span>
+            </div>
+            <span className="hidden sm:inline font-mono text-[11px] tracking-[0.14em] uppercase text-[#A8B1BB]/70">
+              {BRAND.name}
             </span>
           </div>
 
           {/* Central Identity Reveal (Zero portraits, avatars, or decorative shapes) */}
           <motion.div
-            animate={stage === 5 ? { y: -8, opacity: 0.2 } : { y: 0, opacity: 1 }}
-            transition={{ duration: 0.52, ease: MOTION_TOKENS.ease }}
+            animate={stage === 5 ? { y: -12, opacity: 0 } : { y: 0, opacity: 1 }}
+            transition={{ duration: 0.48, ease: MOTION_TOKENS.ease }}
             className="relative z-10 max-w-3xl mx-auto w-full text-center space-y-5 my-auto px-2"
           >
             <div className="overflow-hidden">
               <motion.p
                 initial={{ y: '105%', opacity: 0 }}
                 animate={stage >= 2 ? { y: '0%', opacity: 1 } : { y: '105%', opacity: 0 }}
-                transition={{ duration: 0.62, ease: MOTION_TOKENS.ease }}
+                transition={{ duration: 0.6, ease: MOTION_TOKENS.ease }}
                 className="font-display text-2xl sm:text-4xl font-semibold tracking-[0.08em] uppercase text-[#F0F2F4]"
               >
                 {INTRO_SEQUENCE.brandLabel}
@@ -144,7 +173,7 @@ export function CinematicIntro({
                 <motion.h1
                   initial={{ y: '105%', opacity: 0 }}
                   animate={stage >= 3 ? { y: '0%', opacity: 1 } : { y: '105%', opacity: 0 }}
-                  transition={{ duration: 0.64, ease: MOTION_TOKENS.ease }}
+                  transition={{ duration: 0.62, ease: MOTION_TOKENS.ease }}
                   className="font-display text-3xl sm:text-5xl lg:text-6xl font-bold tracking-tight leading-[1.06] text-[#F0F2F4]"
                 >
                   {INTRO_SEQUENCE.statement}
@@ -154,7 +183,7 @@ export function CinematicIntro({
               <motion.p
                 initial={{ opacity: 0, y: 8 }}
                 animate={stage >= 4 ? { opacity: 1, y: 0 } : { opacity: 0, y: 8 }}
-                transition={{ duration: 0.52, ease: MOTION_TOKENS.ease }}
+                transition={{ duration: 0.5, ease: MOTION_TOKENS.ease }}
                 className="text-sm sm:text-base leading-relaxed text-[#A8B1BB] max-w-xl mx-auto"
               >
                 {INTRO_SEQUENCE.supportingLine}
@@ -169,7 +198,7 @@ export function CinematicIntro({
               type="button"
               whileTap={{ scale: 0.97 }}
               onClick={() => onStageChange(5)}
-              className="group font-medium text-[#72C9E8] hover:text-[#F0F2F4] transition-colors whitespace-nowrap"
+              className="group inline-flex items-center gap-2 px-3 py-1.5 border border-[#354452]/80 bg-[#101923]/80 font-medium text-[#72C9E8] hover:border-[#477DFF] hover:text-[#F0F2F4] transition-colors whitespace-nowrap"
             >
               <span className="link-underline">{INTRO_SEQUENCE.enterLabel}</span>
             </motion.button>
