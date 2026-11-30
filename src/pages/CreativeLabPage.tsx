@@ -156,7 +156,10 @@ export function CreativeLabPage() {
               layoutId="creative-lab-filter"
               ariaLabel="Filter visual design studies"
             />
-            <span className="font-mono text-xs text-[#A8B1BB] tabular-nums">
+            <span
+              aria-live="polite"
+              className="font-mono text-xs text-[#A8B1BB] tabular-nums"
+            >
               {visibleStudies.length} {visibleStudies.length === 1 ? 'Study' : 'Studies'}
             </span>
           </div>

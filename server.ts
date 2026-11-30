@@ -95,6 +95,21 @@ export async function createServerApp(options: AppServerOptions = {}) {
     }
   );
 
+  app.all('/api/contact', (_req: Request, res: Response) => {
+    res.setHeader('Allow', 'POST');
+    res.status(405).json({
+      ok: false,
+      message: GENERIC_FAILURE_MESSAGE,
+    });
+  });
+
+  app.use('/api', (_req: Request, res: Response) => {
+    res.status(404).json({
+      ok: false,
+      message: GENERIC_FAILURE_MESSAGE,
+    });
+  });
+
   app.use((err: unknown, _req: Request, res: Response, next: NextFunction) => {
     if (err instanceof SyntaxError || (typeof err === 'object' && err !== null && 'type' in err)) {
       res.status(400).json({

@@ -366,7 +366,10 @@ export function RobloxPage({ selectedSlug, onNavigate }: RobloxPageProps) {
           <div className="bg-[#151B22] border border-[#354452] surface-architect p-6 sm:p-8 grid grid-cols-1 lg:grid-cols-12 gap-6 items-center">
             <div className="lg:col-span-6 space-y-4">
               <div className="flex items-center justify-between gap-3">
-                <span className="font-mono text-[11px] font-medium text-[#A8B1BB] tabular-nums">
+                <span
+                  aria-live="polite"
+                  className="font-mono text-[11px] font-medium text-[#A8B1BB] tabular-nums"
+                >
                   Module {String(allSystems.findIndex((s) => s.name === selectedSystem.name) + 1).padStart(2, '0')} / {String(allSystems.length).padStart(2, '0')}
                 </span>
                 <div className="inline-flex items-center gap-1.5">
@@ -426,6 +429,7 @@ export function RobloxPage({ selectedSlug, onNavigate }: RobloxPageProps) {
                     <button
                       key={stage.id}
                       type="button"
+                      aria-pressed={isActiveNode}
                       onClick={() => setActivePipelineNode(stage.id)}
                       className={`interactive-press relative min-h-[38px] py-2 px-2 border transition-colors ${
                         isActiveNode
@@ -486,6 +490,7 @@ export function RobloxPage({ selectedSlug, onNavigate }: RobloxPageProps) {
                         <button
                           key={sys.name}
                           type="button"
+                          aria-pressed={isSelected}
                           onClick={() => setSelectedSystemName(sys.name)}
                           className={`group interactive-press relative text-left p-5 border-r border-b border-[#354452] transition-colors space-y-1.5 ${
                             isSelected
@@ -617,7 +622,10 @@ export function RobloxPage({ selectedSlug, onNavigate }: RobloxPageProps) {
                 </h3>
               </div>
               <div className="flex items-center gap-3">
-                <span className="font-mono text-xs font-medium text-[#455261] tabular-nums">
+                <span
+                  aria-live="polite"
+                  className="font-mono text-xs font-medium text-[#455261] tabular-nums"
+                >
                   Zone {activeArea.tier} / 06
                 </span>
                 <div className="inline-flex items-center gap-1.5">

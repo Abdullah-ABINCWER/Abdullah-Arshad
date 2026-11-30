@@ -217,6 +217,7 @@ export function GameVaultPage({ selectedSlug, onNavigate }: GameVaultPageProps) 
                   )}
                   <button
                     type="button"
+                    aria-expanded={expandedStage}
                     onClick={toggleFullscreen}
                     className="interactive-press inline-flex items-center gap-1.5 min-h-[36px] px-3.5 py-1.5 text-xs font-medium border border-[#354452] bg-[#151B22] text-[#72C9E8] hover:border-[#477DFF] hover:bg-[#202B36] hover:text-[#F0F2F4] transition-colors whitespace-nowrap"
                   >
@@ -472,7 +473,10 @@ export function GameVaultPage({ selectedSlug, onNavigate }: GameVaultPageProps) 
               ariaLabel="Filter Game Vault entries"
             />
 
-            <span className="text-xs font-medium text-[#A8B1BB] tabular-nums">
+            <span
+              aria-live="polite"
+              className="text-xs font-medium text-[#A8B1BB] tabular-nums"
+            >
               Showing {visibleGames.length} {visibleGames.length === 1 ? 'Entry' : 'Entries'}
             </span>
           </div>
