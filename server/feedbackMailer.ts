@@ -51,10 +51,10 @@ export interface MailProviderDeps {
 function stripControlChars(value: string, allowNewlines = false): string {
   if (allowNewlines) {
     return value
-      .replace(/\r\n?/g, '\n')
+      .replace(/\r\n/g, '\n')
       .replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F\u007F]/g, '');
   }
-  return value.replace(/[\r\n\u0000-\u001F\u007F]+/g, ' ').replace(/\s+/g, ' ');
+  return value.replace(/[\r\n\u0000-\u001F\u007F]/g, ' ');
 }
 
 function escapeHtml(raw: string): string {
@@ -130,21 +130,18 @@ export function buildCollaborationEmailContent(
   const safeMessage = stripControlChars(data.message, true).trim();
   const timestamp = submittedAt.toISOString().replace('T', ' ').replace(/\.\d+Z$/, ' UTC');
 
-  const subject = `New Feedback — ${safeTopic}`;
+  const subject = `[Abdullah Arshad Website] New Feedback Submission — ${safeTopic}`;
 
   const text = [
-    'Abdullah Arshad Website · New Feedback Submission',
-    '--------------------------------------------------',
+    'New Feedback Submission received via Abdullah Arshad Website',
+    '------------------------------------------------------------',
+    `Visitor Name: ${safeName}`,
+    `Reply Email: ${safeEmail}`,
     `Selected Topic: ${safeTopic}`,
-    `Visitor Name:   ${safeName}`,
-    `Reply Email:    ${safeEmail}`,
-    `Submitted At:   ${timestamp}`,
+    `Submitted At: ${timestamp}`,
     '',
     'Message:',
     safeMessage,
-    '',
-    '--------------------------------------------------',
-    'Sent via the private Feedback & Contact form.',
   ].join('\n');
 
   const html = `<!doctype html>
@@ -152,40 +149,35 @@ export function buildCollaborationEmailContent(
   <body style="margin:0;padding:24px;background-color:#101923;color:#F0F2F4;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;">
     <table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="max-width:620px;margin:0 auto;background-color:#0B1118;border:1px solid #354452;">
       <tr>
-        <td style="padding:24px 28px;border-bottom:1px solid #354452;border-top:2px solid #477DFF;">
+        <td style="padding:24px 28px;border-bottom:1px solid #354452;">
           <p style="margin:0 0 6px;font-size:11px;letter-spacing:0.14em;text-transform:uppercase;color:#72C9E8;">Abdullah Arshad Website</p>
-          <h1 style="margin:0;font-size:20px;line-height:1.3;color:#F0F2F4;">New Feedback — ${escapeHtml(safeTopic)}</h1>
+          <h1 style="margin:0;font-size:20px;line-height:1.3;color:#F0F2F4;">New Feedback Submission — ${escapeHtml(safeTopic)}</h1>
         </td>
       </tr>
       <tr>
         <td style="padding:24px 28px;">
           <table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="border-collapse:collapse;font-size:14px;">
             <tr>
-              <td style="padding:8px 0;color:#A8B1BB;width:140px;vertical-align:top;border-bottom:1px solid #151B22;">Website Identity</td>
-              <td style="padding:8px 0;color:#F0F2F4;border-bottom:1px solid #151B22;">Abdullah Arshad</td>
+              <td style="padding:8px 0;color:#A8B1BB;width:140px;vertical-align:top;">Visitor Name</td>
+              <td style="padding:8px 0;color:#F0F2F4;font-weight:600;">${escapeHtml(safeName)}</td>
             </tr>
             <tr>
-              <td style="padding:8px 0;color:#A8B1BB;vertical-align:top;border-bottom:1px solid #151B22;">Selected Topic</td>
-              <td style="padding:8px 0;color:#72C9E8;font-weight:600;border-bottom:1px solid #151B22;">${escapeHtml(safeTopic)}</td>
+              <td style="padding:8px 0;color:#A8B1BB;vertical-align:top;">Reply Email</td>
+              <td style="padding:8px 0;color:#72C9E8;">${escapeHtml(safeEmail)}</td>
             </tr>
             <tr>
-              <td style="padding:8px 0;color:#A8B1BB;vertical-align:top;border-bottom:1px solid #151B22;">Visitor Name</td>
-              <td style="padding:8px 0;color:#F0F2F4;font-weight:600;border-bottom:1px solid #151B22;">${escapeHtml(safeName)}</td>
-            </tr>
-            <tr>
-              <td style="padding:8px 0;color:#A8B1BB;vertical-align:top;border-bottom:1px solid #151B22;">Reply Email</td>
-              <td style="padding:8px 0;color:#72C9E8;border-bottom:1px solid #151B22;word-break:break-all;">${escapeHtml(safeEmail)}</td>
+              <td style="padding:8px 0;color:#A8B1BB;vertical-align:top;">Selected Topic</td>
+              <td style="padding:8px 0;color:#F0F2F4;">${escapeHtml(safeTopic)}</td>
             </tr>
             <tr>
               <td style="padding:8px 0;color:#A8B1BB;vertical-align:top;">Submitted At</td>
-              <td style="padding:8px 0;color:#A8B1BB;font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:12px;">${escapeHtml(timestamp)}</td>
+              <td style="padding:8px 0;color:#A8B1BB;">${escapeHtml(timestamp)}</td>
             </tr>
           </table>
-          <div style="margin-top:20px;padding:18px;background-color:#151B22;border:1px solid #354452;">
-            <p style="margin:0 0 10px;font-size:11px;letter-spacing:0.12em;text-transform:uppercase;color:#72C9E8;">Visitor Message</p>
-            <p style="margin:0;font-size:14px;line-height:1.7;color:#F0F2F4;white-space:pre-wrap;word-break:break-word;">${escapeHtml(safeMessage)}</p>
+          <div style="margin-top:20px;padding:16px;background-color:#151B22;border:1px solid #354452;">
+            <p style="margin:0 0 8px;font-size:11px;letter-spacing:0.1em;text-transform:uppercase;color:#72C9E8;">Message</p>
+            <p style="margin:0;font-size:14px;line-height:1.65;color:#F0F2F4;white-space:pre-wrap;">${escapeHtml(safeMessage)}</p>
           </div>
-          <p style="margin:16px 0 0;font-size:12px;color:#A8B1BB;">Replying directly to this email addresses <span style="color:#F0F2F4;">${escapeHtml(safeEmail)}</span>.</p>
         </td>
       </tr>
     </table>

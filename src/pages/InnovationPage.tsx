@@ -250,10 +250,7 @@ export function InnovationPage({ onNavigate }: InnovationPageProps) {
 
             <div className="lg:col-span-5 space-y-4">
               <div className="flex items-center justify-between gap-2 pb-2 border-b border-[#354452]/75">
-                <span
-                  aria-live="polite"
-                  className="text-[11px] font-medium text-[#A8B1BB] tabular-nums"
-                >
+                <span className="text-[11px] font-medium text-[#A8B1BB] tabular-nums">
                   Principle {activeTopic.index} / 0{INNOVATION_CONTENT.physicsSection.topics.length}
                 </span>
                 <div className="inline-flex items-center gap-1.5">
@@ -315,7 +312,6 @@ export function InnovationPage({ onNavigate }: InnovationPageProps) {
                 <button
                   key={topic.index}
                   type="button"
-                  aria-pressed={isSelected}
                   onClick={() => {
                     setTopicDirection(idx >= selectedTopicIdx ? 1 : -1);
                     setSelectedTopicIdx(idx);
@@ -519,7 +515,6 @@ export function InnovationPage({ onNavigate }: InnovationPageProps) {
                     )}
                     <button
                       type="button"
-                      aria-pressed={coilAxisPhase === 90}
                       onClick={() => {
                         setAutoCoilCycle(false);
                         setCoilAxisPhase((p) => (p === 0 ? 90 : 0));

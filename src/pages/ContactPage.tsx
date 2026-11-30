@@ -1,6 +1,6 @@
-import { FormEvent, useRef, useState } from 'react';
+import { FormEvent, useState } from 'react';
 import { AnimatePresence, motion, useReducedMotion } from 'motion/react';
-import { AlertCircle, ArrowUpRight, CheckCircle2, Loader2 } from 'lucide-react';
+import { AlertCircle, ArrowUpRight, CheckCircle2 } from 'lucide-react';
 import { BRAND } from '../data/siteContent';
 import {
   ContactFormFields,
@@ -38,25 +38,8 @@ export function ContactPage() {
   const [submitting, setSubmitting] = useState(false);
   const [submitted, setSubmitted] = useState(false);
   const [submitError, setSubmitError] = useState<string | null>(null);
-  const [liveStatus, setLiveStatus] = useState('');
-
-  const nameInputRef = useRef<HTMLInputElement | null>(null);
-  const emailInputRef = useRef<HTMLInputElement | null>(null);
-  const messageInputRef = useRef<HTMLTextAreaElement | null>(null);
 
   const trimmedLength = fields.message.trim().length;
-  const nearCharCap = trimmedLength >= Math.floor(MAX_CONTACT_MESSAGE_LENGTH * 0.9);
-  const meetsMinLength = trimmedLength >= MIN_CONTACT_MESSAGE_LENGTH;
-
-  const focusFirstError = (nextErrors: Partial<Record<keyof ContactFormFields, string>>) => {
-    if (nextErrors.name) {
-      nameInputRef.current?.focus();
-    } else if (nextErrors.email) {
-      emailInputRef.current?.focus();
-    } else if (nextErrors.message) {
-      messageInputRef.current?.focus();
-    }
-  };
 
   const handleSubmit = async (e: FormEvent) => {
     e.preventDefault();
@@ -66,14 +49,11 @@ export function ContactPage() {
     const result = validateContactForm(fields);
     if (!result.valid) {
       setErrors(result.errors);
-      setLiveStatus('Please review the highlighted fields before sending feedback.');
-      focusFirstError(result.errors);
       return;
     }
 
     setErrors({});
     setSubmitting(true);
-    setLiveStatus('Sending feedback...');
 
     try {
       const response = await fetch('/api/contact', {
@@ -100,19 +80,15 @@ export function ContactPage() {
         setHoneypot('');
         setErrors({});
         setSubmitted(true);
-        setLiveStatus(SUCCESS_CONFIRMATION);
         return;
       }
 
       if (payload?.errors) {
         setErrors(payload.errors);
-        focusFirstError(payload.errors);
       }
       setSubmitError(FAILURE_NOTICE);
-      setLiveStatus(FAILURE_NOTICE);
     } catch {
       setSubmitError(FAILURE_NOTICE);
-      setLiveStatus(FAILURE_NOTICE);
     } finally {
       setSubmitting(false);
     }
@@ -120,10 +96,6 @@ export function ContactPage() {
 
   return (
     <div className="bg-[#151B22] text-[#F0F2F4]">
-      <div className="sr-only" aria-live="polite" role="status">
-        {liveStatus}
-      </div>
-
       <section className="bg-[#101923] bg-blueprint-grid pt-28 pb-16 sm:pb-20 border-b border-[#354452]">
         <div className="max-w-7xl mx-auto px-5 sm:px-8 space-y-4">
           <SectionEyebrow>Feedback &amp; Contact</SectionEyebrow>
@@ -169,7 +141,7 @@ export function ContactPage() {
                       target="_blank"
                       rel="noopener noreferrer"
                       whileTap={prefersReduced ? undefined : { scale: 0.99 }}
-                      className="group py-4 px-2 sm:-mx-2 flex items-center justify-between gap-4 text-sm text-[#F0F2F4] hover:bg-[#101923]/60 hover:text-[#72C9E8] transition-colors"
+                      className="group py-4 px-2 -mx-2 flex items-center justify-between gap-4 text-sm text-[#F0F2F4] hover:bg-[#101923]/60 hover:text-[#72C9E8] transition-colors"
                     >
                       <span className="link-underline font-semibold">{social.label}</span>
                       <span className="inline-flex items-center gap-1.5 font-mono text-xs text-[#A8B1BB] group-hover:text-[#72C9E8] transition-colors">
@@ -218,7 +190,6 @@ export function ContactPage() {
                       onClick={() => {
                         setSubmitted(false);
                         setSubmitError(null);
-                        setLiveStatus('');
                       }}
                       className="interactive-press min-h-[44px] px-5 py-3 text-sm font-semibold border border-[#354452] bg-[#151B22] text-[#F0F2F4] hover:border-[#477DFF] hover:bg-[#202B36] hover:text-[#72C9E8] transition-colors whitespace-nowrap"
                     >
@@ -265,14 +236,12 @@ export function ContactPage() {
                     <label className="block space-y-1.5">
                       <span className="text-xs font-medium text-[#F0F2F4]">Name</span>
                       <input
-                        ref={nameInputRef}
                         type="text"
-                        autoComplete="name"
                         maxLength={MAX_CONTACT_NAME_LENGTH}
                         value={fields.name}
                         disabled={submitting}
                         aria-invalid={Boolean(errors.name)}
-                        aria-describedby={errors.name ? 'contact-name-err' : 'contact-name-hint'}
+                        aria-describedby={errors.name ? 'contact-name-err' : undefined}
                         onChange={(e) => {
                           setFields((prev) => ({ ...prev, name: e.target.value }));
                           if (errors.name) setErrors((prev) => ({ ...prev, name: undefined }));
@@ -285,10 +254,9 @@ export function ContactPage() {
                             : 'border-[#354452] hover:border-[#72C9E8]/60 focus:border-[#477DFF]'
                         }`}
                       />
-                      <AnimatePresence mode="wait">
-                        {errors.name ? (
+                      <AnimatePresence>
+                        {errors.name && (
                           <motion.span
-                            key="name-error"
                             id="contact-name-err"
                             initial={prefersReduced ? false : { opacity: 0, y: -4 }}
                             animate={{ opacity: 1, y: 0 }}
@@ -298,10 +266,6 @@ export function ContactPage() {
                           >
                             {errors.name}
                           </motion.span>
-                        ) : (
-                          <span id="contact-name-hint" className="block text-[11px] text-[#A8B1BB]">
-                            Minimum 2 characters.
-                          </span>
                         )}
                       </AnimatePresence>
                     </label>
@@ -309,14 +273,12 @@ export function ContactPage() {
                     <label className="block space-y-1.5">
                       <span className="text-xs font-medium text-[#F0F2F4]">Reply Email</span>
                       <input
-                        ref={emailInputRef}
                         type="email"
-                        autoComplete="email"
                         maxLength={254}
                         value={fields.email}
                         disabled={submitting}
                         aria-invalid={Boolean(errors.email)}
-                        aria-describedby={errors.email ? 'contact-email-err' : 'contact-email-hint'}
+                        aria-describedby={errors.email ? 'contact-email-err' : undefined}
                         onChange={(e) => {
                           setFields((prev) => ({ ...prev, email: e.target.value }));
                           if (errors.email) setErrors((prev) => ({ ...prev, email: undefined }));
@@ -329,10 +291,9 @@ export function ContactPage() {
                             : 'border-[#354452] hover:border-[#72C9E8]/60 focus:border-[#477DFF]'
                         }`}
                       />
-                      <AnimatePresence mode="wait">
-                        {errors.email ? (
+                      <AnimatePresence>
+                        {errors.email && (
                           <motion.span
-                            key="email-error"
                             id="contact-email-err"
                             initial={prefersReduced ? false : { opacity: 0, y: -4 }}
                             animate={{ opacity: 1, y: 0 }}
@@ -342,10 +303,6 @@ export function ContactPage() {
                           >
                             {errors.email}
                           </motion.span>
-                        ) : (
-                          <span id="contact-email-hint" className="block text-[11px] text-[#A8B1BB]">
-                            Used only so Abdullah can reply to your note.
-                          </span>
                         )}
                       </AnimatePresence>
                     </label>
@@ -355,7 +312,6 @@ export function ContactPage() {
                     label="Topic"
                     options={TOPIC_OPTIONS}
                     value={fields.topic}
-                    disabled={submitting}
                     onChange={(nextTopic) => {
                       setFields((prev) => ({ ...prev, topic: nextTopic }));
                       if (submitError) setSubmitError(null);
@@ -363,29 +319,19 @@ export function ContactPage() {
                   />
 
                   <label className="block space-y-1.5">
-                    <div className="flex flex-wrap items-center justify-between gap-2">
+                    <div className="flex items-center justify-between gap-2">
                       <span className="text-xs font-medium text-[#F0F2F4]">Message</span>
-                      <span
-                        className={`font-mono text-[11px] tabular-nums transition-colors ${
-                          nearCharCap
-                            ? 'text-[#E5A94C]'
-                            : meetsMinLength
-                              ? 'text-[#72C9E8]'
-                              : 'text-[#A8B1BB]'
-                        }`}
-                      >
-                        {trimmedLength} / {MAX_CONTACT_MESSAGE_LENGTH} ·{' '}
-                        {meetsMinLength ? 'Ready' : `${MIN_CONTACT_MESSAGE_LENGTH} min`}
+                      <span className="font-mono text-[11px] text-[#A8B1BB] tabular-nums">
+                        {trimmedLength} / {MIN_CONTACT_MESSAGE_LENGTH} min · {MAX_CONTACT_MESSAGE_LENGTH} max
                       </span>
                     </div>
                     <textarea
-                      ref={messageInputRef}
                       rows={5}
                       maxLength={MAX_CONTACT_MESSAGE_LENGTH}
                       value={fields.message}
                       disabled={submitting}
                       aria-invalid={Boolean(errors.message)}
-                      aria-describedby={errors.message ? 'contact-message-err' : 'contact-message-hint'}
+                      aria-describedby={errors.message ? 'contact-message-err' : undefined}
                       onChange={(e) => {
                         setFields((prev) => ({ ...prev, message: e.target.value }));
                         if (errors.message) setErrors((prev) => ({ ...prev, message: undefined }));
@@ -401,21 +347,16 @@ export function ContactPage() {
                     <div className="h-[2px] w-full bg-[#151B22] overflow-hidden">
                       <div
                         className={`h-full transition-all duration-200 origin-left ${
-                          nearCharCap
-                            ? 'bg-[#E5A94C]'
-                            : meetsMinLength
-                              ? 'bg-[#72C9E8]'
-                              : 'bg-[#477DFF]'
+                          trimmedLength >= MIN_CONTACT_MESSAGE_LENGTH ? 'bg-[#72C9E8]' : 'bg-[#477DFF]'
                         }`}
                         style={{
                           transform: `scaleX(${Math.min(1, trimmedLength / MIN_CONTACT_MESSAGE_LENGTH)})`,
                         }}
                       />
                     </div>
-                    <AnimatePresence mode="wait">
-                      {errors.message ? (
+                    <AnimatePresence>
+                      {errors.message && (
                         <motion.span
-                          key="message-error"
                           id="contact-message-err"
                           initial={prefersReduced ? false : { opacity: 0, y: -4 }}
                           animate={{ opacity: 1, y: 0 }}
@@ -425,10 +366,6 @@ export function ContactPage() {
                         >
                           {errors.message}
                         </motion.span>
-                      ) : (
-                        <span id="contact-message-hint" className="block text-[11px] text-[#A8B1BB]">
-                          Between {MIN_CONTACT_MESSAGE_LENGTH} and {MAX_CONTACT_MESSAGE_LENGTH} characters.
-                        </span>
                       )}
                     </AnimatePresence>
                   </label>
@@ -441,17 +378,10 @@ export function ContactPage() {
                         animate={{ opacity: 1, y: 0 }}
                         exit={{ opacity: 0, y: -4 }}
                         transition={{ duration: MOTION_TOKENS.duration.fast }}
-                        className="flex items-start justify-between gap-3 p-3.5 border border-[#E5A94C]/70 bg-[#0B1118] text-xs text-[#E5A94C]"
+                        className="flex items-start gap-2.5 p-3.5 border border-[#E5A94C]/70 bg-[#0B1118] text-xs text-[#E5A94C]"
                       >
-                        <div className="flex items-start gap-2.5">
-                          <AlertCircle size={15} className="shrink-0 mt-0.5" />
-                          <div className="space-y-0.5">
-                            <p className="font-medium">{submitError}</p>
-                            <p className="text-[11px] text-[#A8B1BB]">
-                              Your entered details are preserved so you can retry immediately.
-                            </p>
-                          </div>
-                        </div>
+                        <AlertCircle size={15} className="shrink-0 mt-0.5" />
+                        <span>{submitError}</span>
                       </motion.div>
                     )}
                   </AnimatePresence>
@@ -466,16 +396,9 @@ export function ContactPage() {
                       whileHover={prefersReduced || submitting ? undefined : { y: -1 }}
                       whileTap={prefersReduced || submitting ? undefined : { scale: 0.98, y: 1 }}
                       transition={{ duration: MOTION_TOKENS.duration.press }}
-                      className="interactive-press inline-flex items-center justify-center gap-2 min-h-[44px] px-7 py-3 text-sm font-semibold bg-[#477DFF] text-[#F0F2F4] hover:bg-[#72C9E8] hover:text-[#101923] disabled:opacity-55 disabled:cursor-not-allowed transition-colors whitespace-nowrap"
+                      className="interactive-press min-h-[44px] px-7 py-3 text-sm font-semibold bg-[#477DFF] text-[#F0F2F4] hover:bg-[#72C9E8] hover:text-[#101923] disabled:opacity-55 disabled:cursor-not-allowed transition-colors whitespace-nowrap"
                     >
-                      {submitting && (
-                        <Loader2
-                          size={15}
-                          className={prefersReduced ? '' : 'animate-spin'}
-                          aria-hidden="true"
-                        />
-                      )}
-                      <span>{submitting ? 'Sending Feedback...' : 'Send Feedback'}</span>
+                      {submitting ? 'Sending Feedback...' : 'Send Feedback'}
                     </motion.button>
                   </div>
                 </motion.form>

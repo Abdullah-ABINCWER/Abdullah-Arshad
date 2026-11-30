@@ -294,7 +294,6 @@ interface InteractiveDropdownProps {
   options: DropdownOption[];
   value: string;
   onChange: (value: string) => void;
-  disabled?: boolean;
   className?: string;
 }
 
@@ -303,7 +302,6 @@ export function InteractiveDropdown({
   options,
   value,
   onChange,
-  disabled = false,
   className = '',
 }: InteractiveDropdownProps) {
   const prefersReduced = useReducedMotion();
@@ -325,12 +323,6 @@ export function InteractiveDropdown({
     const spaceBelow = window.innerHeight - rect.bottom;
     setOpenAbove(spaceBelow < 240 && rect.top > 240);
   };
-
-  useEffect(() => {
-    if (disabled && open) {
-      setOpen(false);
-    }
-  }, [disabled, open]);
 
   useEffect(() => {
     if (!open) return;
@@ -356,14 +348,12 @@ export function InteractiveDropdown({
   }, [open]);
 
   const openMenu = () => {
-    if (disabled) return;
     evaluatePlacement();
     setHighlightedIdx(Math.max(0, options.findIndex((o) => o.value === value)));
     setOpen(true);
   };
 
   const handleKeyDown = (e: React.KeyboardEvent) => {
-    if (disabled) return;
     if (!open) {
       if (e.key === 'ArrowDown' || e.key === 'ArrowUp' || e.key === 'Enter' || e.key === ' ') {
         e.preventDefault();
@@ -404,21 +394,19 @@ export function InteractiveDropdown({
       <motion.button
         ref={triggerRef}
         type="button"
-        disabled={disabled}
         aria-labelledby={labelId}
         aria-haspopup="listbox"
         aria-expanded={open}
         aria-controls={listId}
         aria-activedescendant={open ? `${listId}-opt-${highlightedIdx}` : undefined}
-        whileTap={prefersReduced || disabled ? undefined : { scale: 0.99 }}
+        whileTap={prefersReduced ? undefined : { scale: 0.99 }}
         transition={{ duration: MOTION_TOKENS.duration.press }}
         onClick={() => {
-          if (disabled) return;
           if (open) setOpen(false);
           else openMenu();
         }}
         onKeyDown={handleKeyDown}
-        className={`w-full min-h-[42px] px-3.5 py-2.5 text-sm bg-[#0B1118] border flex items-center justify-between gap-3 text-left transition-all duration-150 disabled:opacity-60 disabled:cursor-not-allowed ${
+        className={`w-full min-h-[42px] px-3.5 py-2.5 text-sm bg-[#0B1118] border flex items-center justify-between gap-3 text-left transition-all duration-150 ${
           open
             ? 'border-[#477DFF] text-[#F0F2F4] bg-[#101923] shadow-[inset_0_1px_0_rgba(240,242,244,0.06)]'
             : 'border-[#354452] text-[#F0F2F4] hover:border-[#72C9E8] hover:bg-[#101923]/60'

@@ -102,10 +102,7 @@ export function AboutPage({ onNavigate }: AboutPageProps) {
               ariaLabel="Filter identity chapters"
               tone="light"
             />
-            <span
-              aria-live="polite"
-              className="font-mono text-xs text-[#455261] tabular-nums"
-            >
+            <span className="font-mono text-xs text-[#455261] tabular-nums">
               {visibleChapters.length} {visibleChapters.length === 1 ? 'Chapter' : 'Chapters'}
             </span>
           </div>
@@ -115,7 +112,7 @@ export function AboutPage({ onNavigate }: AboutPageProps) {
               {visibleChapters.map((chapter) => (
                 <article
                   key={chapter.index}
-                  className="py-10 px-4 sm:-mx-4 grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-10 items-baseline transition-colors duration-200 hover:bg-white/65"
+                  className="py-10 px-4 -mx-4 grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-10 items-baseline transition-colors duration-200 hover:bg-white/65"
                 >
                   <div className="lg:col-span-2 flex items-center gap-3 font-mono text-xs text-[#2563EB]">
                     <span className="tabular-nums">{chapter.index}</span>
@@ -291,7 +288,7 @@ export function AboutPage({ onNavigate }: AboutPageProps) {
               {ABOUT_CONTENT.principles.map((principle, idx) => (
                 <li
                   key={idx}
-                  className="py-4 px-3 sm:-mx-3 flex items-baseline gap-5 text-sm sm:text-base text-[#F0F2F4] transition-colors duration-150 hover:bg-[#151B22]"
+                  className="py-4 px-3 -mx-3 flex items-baseline gap-5 text-sm sm:text-base text-[#F0F2F4] transition-colors duration-150 hover:bg-[#151B22]"
                 >
                   <span className="font-mono text-xs text-[#477DFF] tabular-nums">
                     0{idx + 1}

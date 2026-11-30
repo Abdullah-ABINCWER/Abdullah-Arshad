@@ -94,7 +94,7 @@ export function Navbar({
             : 'bg-[#101923]/78 backdrop-blur-sm border-b border-[#354452]/55'
         }`}
       >
-        <div className="max-w-7xl mx-auto px-4 sm:px-8 h-16 flex items-center justify-between gap-3 sm:gap-8">
+        <div className="max-w-7xl mx-auto px-5 sm:px-8 h-16 flex items-center justify-between gap-8">
           {/* Zone 1: Clean Brand Wordmark */}
           <motion.a
             href="#/"
@@ -104,7 +104,7 @@ export function Navbar({
             }}
             whileTap={prefersReduced ? undefined : { scale: 0.98 }}
             transition={{ duration: MOTION_TOKENS.duration.press }}
-            className="group inline-flex items-center gap-2.5 sm:gap-3 whitespace-nowrap shrink-0"
+            className="group inline-flex items-center gap-3 whitespace-nowrap shrink-0"
           >
             <span
               aria-hidden="true"
@@ -112,7 +112,7 @@ export function Navbar({
             >
               {BRAND.monogram}
             </span>
-            <span className="font-display text-[13px] sm:text-[15px] font-semibold tracking-[0.05em] sm:tracking-[0.06em] uppercase text-[#F0F2F4] transition-colors duration-200 group-hover:text-[#72C9E8]">
+            <span className="font-display text-sm sm:text-[15px] font-semibold tracking-[0.06em] uppercase text-[#F0F2F4] transition-colors duration-200 group-hover:text-[#72C9E8]">
               {BRAND.name}
             </span>
           </motion.a>
@@ -198,7 +198,7 @@ export function Navbar({
             aria-controls="mobile-navigation-drawer"
             whileTap={prefersReduced ? undefined : { scale: 0.96 }}
             transition={{ duration: MOTION_TOKENS.duration.press }}
-            className="lg:hidden inline-flex items-center justify-center gap-2 px-3 sm:px-3.5 h-10 border border-[#354452] bg-[#151B22] text-[#F0F2F4] hover:border-[#477DFF] transition-colors shrink-0"
+            className="lg:hidden inline-flex items-center justify-center gap-2 px-3.5 h-10 border border-[#354452] bg-[#151B22] text-[#F0F2F4] hover:border-[#477DFF] transition-colors shrink-0"
           >
             <span className="text-[11px] font-medium uppercase tracking-wider text-[#A8B1BB]">
               Menu
