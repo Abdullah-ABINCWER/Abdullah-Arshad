@@ -6,4 +6,5 @@ export const MEDIA_ASSETS = {
   vscodeLogo: '/assets/aistudio/image_a2532cc6.png',
   robloxSectionLogo: '/assets/aistudio/image_a86bbe8b.png',
   vfxLogo: '/assets/aistudio/image_0723e977.png',
+  aaLogoArtwork: '/assets/aistudio/file_000000000a3c8211a8fd2263a55a1a23_36717b06.webp',
 } as const;

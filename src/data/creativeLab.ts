@@ -1,5 +1,4 @@
 import { MEDIA_ASSETS } from './mediaAssets';
-import consoleVisualImg from '../assets/images/v4_studio_console_1795799848985.jpg';
 import tacticalArenaImg from '../assets/images/v4_tactical_arena_1795799827390.jpg';
 
 export interface VisualArtworkSlot {
@@ -53,8 +52,8 @@ export const CREATIVE_LAB_CONTENT = {
         title: 'Technical Identity & Presentation Decks',
         discipline: 'Digital Branding · Creative Presentations',
         status: 'System Exploration',
-        image: consoleVisualImg,
-        imageAlt: 'Dark minimalist developer console displaying wireframe polyhedron',
+        image: MEDIA_ASSETS.aaLogoArtwork,
+        imageAlt: 'Centered metallic blue AA geometric monogram with cyan illuminated edges on a dark navy background',
         summary:
           'Structuring typographic rhythm, tabular specification plates, and dark-mode presentation layouts where whitespace and accent blue direct attention.',
         editableNote: 'Focus — Grid proportion, hairline rhythm & dark-surface typography.',
