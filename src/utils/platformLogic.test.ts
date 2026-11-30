@@ -49,6 +49,15 @@ test('validateContactForm rejects empty or malformed fields and passes valid dra
   });
   assert.equal(valid.valid, true);
   assert.deepEqual(valid.errors, {});
+
+  const tooLong = validateContactForm({
+    name: 'Abdullah Reader',
+    email: 'reader@example.com',
+    topic: 'Roblox Systems',
+    message: 'x'.repeat(2501),
+  });
+  assert.equal(tooLong.valid, false);
+  assert.ok(tooLong.errors.message);
 });
 
 test('computeCyclotronMetrics scales frequency linearly with magnetic field B', () => {

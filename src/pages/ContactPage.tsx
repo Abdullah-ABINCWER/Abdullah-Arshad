@@ -1,8 +1,14 @@
-import { FormEvent, useEffect, useRef, useState } from 'react';
+import { FormEvent, useState } from 'react';
 import { AnimatePresence, motion, useReducedMotion } from 'motion/react';
-import { AlertCircle, ArrowUpRight, Check, CheckCircle2, Copy } from 'lucide-react';
+import { AlertCircle, ArrowUpRight, CheckCircle2 } from 'lucide-react';
 import { BRAND } from '../data/siteContent';
-import { ContactFormFields, validateContactForm } from '../utils/platformLogic';
+import {
+  ContactFormFields,
+  MAX_CONTACT_MESSAGE_LENGTH,
+  MAX_CONTACT_NAME_LENGTH,
+  MIN_CONTACT_MESSAGE_LENGTH,
+  validateContactForm,
+} from '../utils/platformLogic';
 import { MOTION_TOKENS, SectionEyebrow } from '../components/MotionPrimitives';
 import { DropdownOption, InteractiveDropdown } from '../components/InteractiveUI';
 
@@ -14,78 +20,77 @@ const INITIAL_FIELDS: ContactFormFields = {
 };
 
 const TOPIC_OPTIONS: DropdownOption[] = [
-  { value: 'General Inquiry', label: 'General Inquiry', hint: 'Collaboration or platform overview' },
+  { value: 'General Inquiry', label: 'General Inquiry', hint: 'Feedback, questions, or platform overview' },
   { value: 'Roblox Development', label: 'Roblox Development', hint: 'Systems, Studio & Rojo architecture' },
   { value: 'Innovation & Physics', label: 'Innovation & Physics', hint: 'Particle dynamics & cyclotron modeling' },
   { value: 'Creative Lab', label: 'Creative Lab', hint: 'Motion curves, VFX & branding' },
 ];
 
-type CopyState = 'idle' | 'copied' | 'error';
+const SUCCESS_CONFIRMATION =
+  'Your note has been submitted successfully. Thank you for reaching out.';
+const FAILURE_NOTICE = 'Your note could not be submitted. Please try again later.';
 
 export function ContactPage() {
   const prefersReduced = useReducedMotion();
   const [fields, setFields] = useState<ContactFormFields>(INITIAL_FIELDS);
+  const [honeypot, setHoneypot] = useState('');
   const [errors, setErrors] = useState<Partial<Record<keyof ContactFormFields, string>>>({});
+  const [submitting, setSubmitting] = useState(false);
   const [submitted, setSubmitted] = useState(false);
-  const [copyState, setCopyState] = useState<CopyState>('idle');
-  const copyTimerRef = useRef<number | null>(null);
+  const [submitError, setSubmitError] = useState<string | null>(null);
 
-  useEffect(() => {
-    return () => {
-      if (copyTimerRef.current) {
-        window.clearTimeout(copyTimerRef.current);
-      }
-    };
-  }, []);
+  const trimmedLength = fields.message.trim().length;
 
-  const handleSubmit = (e: FormEvent) => {
+  const handleSubmit = async (e: FormEvent) => {
     e.preventDefault();
+    if (submitting) return;
+
+    setSubmitError(null);
     const result = validateContactForm(fields);
     if (!result.valid) {
       setErrors(result.errors);
       return;
     }
+
     setErrors({});
-    setSubmitted(true);
-    setCopyState('idle');
-  };
+    setSubmitting(true);
 
-  const formattedNote = `Topic: ${fields.topic}\nFrom: ${fields.name.trim()} (${fields.email.trim()})\n\n${fields.message.trim()}`;
-
-  const scheduleCopyReset = () => {
-    if (copyTimerRef.current) {
-      window.clearTimeout(copyTimerRef.current);
-    }
-    copyTimerRef.current = window.setTimeout(() => {
-      setCopyState('idle');
-    }, 2200);
-  };
-
-  const handleCopyDraft = async () => {
     try {
-      if (navigator.clipboard?.writeText) {
-        await navigator.clipboard.writeText(formattedNote);
-      } else {
-        throw new Error('Clipboard API unavailable');
+      const response = await fetch('/api/contact', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({
+          name: fields.name.trim(),
+          email: fields.email.trim(),
+          topic: fields.topic,
+          message: fields.message.trim(),
+          website: honeypot,
+        }),
+      });
+
+      const payload = (await response.json().catch(() => null)) as {
+        ok?: boolean;
+        errors?: Partial<Record<keyof ContactFormFields, string>>;
+      } | null;
+
+      if (response.ok && payload?.ok === true) {
+        setFields(INITIAL_FIELDS);
+        setHoneypot('');
+        setErrors({});
+        setSubmitted(true);
+        return;
       }
-      setCopyState('copied');
-      scheduleCopyReset();
+
+      if (payload?.errors) {
+        setErrors(payload.errors);
+      }
+      setSubmitError(FAILURE_NOTICE);
     } catch {
-      try {
-        const temp = document.createElement('textarea');
-        temp.value = formattedNote;
-        temp.setAttribute('readonly', '');
-        temp.style.position = 'fixed';
-        temp.style.opacity = '0';
-        document.body.appendChild(temp);
-        temp.select();
-        const ok = document.execCommand('copy');
-        document.body.removeChild(temp);
-        setCopyState(ok ? 'copied' : 'error');
-      } catch {
-        setCopyState('error');
-      }
-      scheduleCopyReset();
+      setSubmitError(FAILURE_NOTICE);
+    } finally {
+      setSubmitting(false);
     }
   };
 
@@ -93,12 +98,12 @@ export function ContactPage() {
     <div className="bg-[#151B22] text-[#F0F2F4]">
       <section className="bg-[#101923] bg-blueprint-grid pt-28 pb-16 sm:pb-20 border-b border-[#354452]">
         <div className="max-w-7xl mx-auto px-5 sm:px-8 space-y-4">
-          <SectionEyebrow>Notes &amp; Collaboration</SectionEyebrow>
+          <SectionEyebrow>Feedback &amp; Contact</SectionEyebrow>
           <h1 className="font-display text-4xl sm:text-6xl font-bold leading-[1.04] tracking-tight max-w-3xl">
-            Draft a note or reach linked platforms.
+            Send feedback or reach linked platforms.
           </h1>
           <p className="text-base sm:text-lg leading-relaxed text-[#A8B1BB] max-w-2xl">
-            No fabricated personal contact addresses are displayed here. Use the local note composer below to structure a message cleanly or attach a direct contact channel in siteContent.ts later.
+            Share feedback, suggestions, project ideas, or general inquiries directly through the private form below without exposing personal contact addresses.
           </p>
         </div>
       </section>
@@ -108,13 +113,13 @@ export function ContactPage() {
           <div className="lg:col-span-5 space-y-8">
             <div className="space-y-3 border-b border-[#354452] pb-6">
               <p className="font-mono text-xs uppercase tracking-wider text-[#72C9E8]">
-                Contact Slot Status
+                Private Feedback Channel
               </p>
               <p className="font-display text-2xl font-bold text-[#F0F2F4]">
-                Direct Email Unconfigured
+                Direct Inbox Delivery
               </p>
               <p className="text-sm text-[#A8B1BB] leading-relaxed">
-                This slot intentionally omits placeholder personal email addresses until Abdullah configures a preferred contact destination.
+                Submitted notes are validated and routed privately to Abdullah&apos;s inbox with your reply email attached so responses can be sent directly.
               </p>
             </div>
 
@@ -167,45 +172,16 @@ export function ContactPage() {
                   <div className="inline-flex items-center gap-2.5 text-[#72C9E8]">
                     <CheckCircle2 size={20} />
                     <span className="font-mono text-xs uppercase tracking-wider">
-                      Draft Structured Locally
+                      Feedback Delivered
                     </span>
                   </div>
-                  <h2 className="font-display text-3xl font-bold text-[#F0F2F4]">
-                    Note formatted for {fields.name.trim()}.
+                  <h2 className="font-display text-2xl sm:text-3xl font-bold text-[#F0F2F4]">
+                    {SUCCESS_CONFIRMATION}
                   </h2>
-                  <pre className="p-4 bg-[#151B22] border border-[#354452] text-xs font-mono text-[#A8B1BB] whitespace-pre-wrap">
-                    {formattedNote}
-                  </pre>
-                  <div className="flex flex-wrap items-center gap-4 pt-2">
-                    <motion.button
-                      type="button"
-                      whileHover={prefersReduced ? undefined : { y: -1 }}
-                      whileTap={prefersReduced ? undefined : { scale: 0.98, y: 1 }}
-                      transition={{ duration: MOTION_TOKENS.duration.press }}
-                      onClick={handleCopyDraft}
-                      className={`interactive-press inline-flex items-center gap-2 min-h-[44px] px-6 py-3 text-sm font-semibold transition-colors whitespace-nowrap ${
-                        copyState === 'copied'
-                          ? 'bg-[#72C9E8] text-[#101923]'
-                          : copyState === 'error'
-                            ? 'bg-[#E5A94C] text-[#101923]'
-                            : 'bg-[#477DFF] text-[#F0F2F4] hover:bg-[#72C9E8] hover:text-[#101923]'
-                      }`}
-                    >
-                      {copyState === 'copied' ? (
-                        <Check size={15} />
-                      ) : copyState === 'error' ? (
-                        <AlertCircle size={15} />
-                      ) : (
-                        <Copy size={15} />
-                      )}
-                      <span>
-                        {copyState === 'copied'
-                          ? 'Copied to Clipboard'
-                          : copyState === 'error'
-                            ? 'Copy Unavailable'
-                            : 'Copy Formatted Note'}
-                      </span>
-                    </motion.button>
+                  <p className="text-sm text-[#A8B1BB] leading-relaxed">
+                    Your message and reply address have been forwarded privately.
+                  </p>
+                  <div className="pt-2">
                     <motion.button
                       type="button"
                       whileHover={prefersReduced ? undefined : { y: -1 }}
@@ -213,12 +189,11 @@ export function ContactPage() {
                       transition={{ duration: MOTION_TOKENS.duration.press }}
                       onClick={() => {
                         setSubmitted(false);
-                        setFields(INITIAL_FIELDS);
-                        setCopyState('idle');
+                        setSubmitError(null);
                       }}
                       className="interactive-press min-h-[44px] px-5 py-3 text-sm font-semibold border border-[#354452] bg-[#151B22] text-[#F0F2F4] hover:border-[#477DFF] hover:bg-[#202B36] hover:text-[#72C9E8] transition-colors whitespace-nowrap"
                     >
-                      Draft Another Note
+                      Send Another Feedback Note
                     </motion.button>
                   </div>
                 </motion.div>
@@ -235,11 +210,26 @@ export function ContactPage() {
                 >
                   <div className="space-y-1 border-b border-[#354452] pb-4">
                     <p className="font-mono text-xs uppercase tracking-wider text-[#72C9E8]">
-                      Note Composer
+                      Feedback Note
                     </p>
                     <h2 className="font-display text-3xl font-bold">
-                      Prepare Collaboration Note
+                      Send Feedback
                     </h2>
+                  </div>
+
+                  {/* Invisible spam honeypot field */}
+                  <div className="sr-only" aria-hidden="true">
+                    <label>
+                      Website
+                      <input
+                        type="text"
+                        name="website"
+                        tabIndex={-1}
+                        autoComplete="off"
+                        value={honeypot}
+                        onChange={(e) => setHoneypot(e.target.value)}
+                      />
+                    </label>
                   </div>
 
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
@@ -247,15 +237,18 @@ export function ContactPage() {
                       <span className="text-xs font-medium text-[#F0F2F4]">Name</span>
                       <input
                         type="text"
+                        maxLength={MAX_CONTACT_NAME_LENGTH}
                         value={fields.name}
+                        disabled={submitting}
                         aria-invalid={Boolean(errors.name)}
                         aria-describedby={errors.name ? 'contact-name-err' : undefined}
                         onChange={(e) => {
                           setFields((prev) => ({ ...prev, name: e.target.value }));
                           if (errors.name) setErrors((prev) => ({ ...prev, name: undefined }));
+                          if (submitError) setSubmitError(null);
                         }}
                         placeholder="Your name"
-                        className={`w-full px-3.5 py-2.5 text-sm bg-[#0B1118] border text-[#F0F2F4] transition-colors ${
+                        className={`w-full px-3.5 py-2.5 text-sm bg-[#0B1118] border text-[#F0F2F4] transition-colors disabled:opacity-60 ${
                           errors.name
                             ? 'border-[#E5A94C] focus:border-[#E5A94C]'
                             : 'border-[#354452] hover:border-[#72C9E8]/60 focus:border-[#477DFF]'
@@ -281,15 +274,18 @@ export function ContactPage() {
                       <span className="text-xs font-medium text-[#F0F2F4]">Reply Email</span>
                       <input
                         type="email"
+                        maxLength={254}
                         value={fields.email}
+                        disabled={submitting}
                         aria-invalid={Boolean(errors.email)}
                         aria-describedby={errors.email ? 'contact-email-err' : undefined}
                         onChange={(e) => {
                           setFields((prev) => ({ ...prev, email: e.target.value }));
                           if (errors.email) setErrors((prev) => ({ ...prev, email: undefined }));
+                          if (submitError) setSubmitError(null);
                         }}
                         placeholder="you@domain.com"
-                        className={`w-full px-3.5 py-2.5 text-sm bg-[#0B1118] border text-[#F0F2F4] transition-colors ${
+                        className={`w-full px-3.5 py-2.5 text-sm bg-[#0B1118] border text-[#F0F2F4] transition-colors disabled:opacity-60 ${
                           errors.email
                             ? 'border-[#E5A94C] focus:border-[#E5A94C]'
                             : 'border-[#354452] hover:border-[#72C9E8]/60 focus:border-[#477DFF]'
@@ -316,29 +312,33 @@ export function ContactPage() {
                     label="Topic"
                     options={TOPIC_OPTIONS}
                     value={fields.topic}
-                    onChange={(nextTopic) =>
-                      setFields((prev) => ({ ...prev, topic: nextTopic }))
-                    }
+                    onChange={(nextTopic) => {
+                      setFields((prev) => ({ ...prev, topic: nextTopic }));
+                      if (submitError) setSubmitError(null);
+                    }}
                   />
 
                   <label className="block space-y-1.5">
-                    <div className="flex items-center justify-between">
+                    <div className="flex items-center justify-between gap-2">
                       <span className="text-xs font-medium text-[#F0F2F4]">Message</span>
                       <span className="font-mono text-[11px] text-[#A8B1BB] tabular-nums">
-                        {fields.message.trim().length} / 12 min chars
+                        {trimmedLength} / {MIN_CONTACT_MESSAGE_LENGTH} min · {MAX_CONTACT_MESSAGE_LENGTH} max
                       </span>
                     </div>
                     <textarea
                       rows={5}
+                      maxLength={MAX_CONTACT_MESSAGE_LENGTH}
                       value={fields.message}
+                      disabled={submitting}
                       aria-invalid={Boolean(errors.message)}
                       aria-describedby={errors.message ? 'contact-message-err' : undefined}
                       onChange={(e) => {
                         setFields((prev) => ({ ...prev, message: e.target.value }));
                         if (errors.message) setErrors((prev) => ({ ...prev, message: undefined }));
+                        if (submitError) setSubmitError(null);
                       }}
-                      placeholder="Share a note, feedback, or project idea..."
-                      className={`w-full px-3.5 py-2.5 text-sm bg-[#0B1118] border text-[#F0F2F4] resize-y transition-colors ${
+                      placeholder="Share feedback, suggestions, project ideas, or a general inquiry..."
+                      className={`w-full px-3.5 py-2.5 text-sm bg-[#0B1118] border text-[#F0F2F4] resize-y transition-colors disabled:opacity-60 ${
                         errors.message
                           ? 'border-[#E5A94C] focus:border-[#E5A94C]'
                           : 'border-[#354452] hover:border-[#72C9E8]/60 focus:border-[#477DFF]'
@@ -347,10 +347,10 @@ export function ContactPage() {
                     <div className="h-[2px] w-full bg-[#151B22] overflow-hidden">
                       <div
                         className={`h-full transition-all duration-200 origin-left ${
-                          fields.message.trim().length >= 12 ? 'bg-[#72C9E8]' : 'bg-[#477DFF]'
+                          trimmedLength >= MIN_CONTACT_MESSAGE_LENGTH ? 'bg-[#72C9E8]' : 'bg-[#477DFF]'
                         }`}
                         style={{
-                          transform: `scaleX(${Math.min(1, fields.message.trim().length / 12)})`,
+                          transform: `scaleX(${Math.min(1, trimmedLength / MIN_CONTACT_MESSAGE_LENGTH)})`,
                         }}
                       />
                     </div>
@@ -370,18 +370,35 @@ export function ContactPage() {
                     </AnimatePresence>
                   </label>
 
+                  <AnimatePresence>
+                    {submitError && (
+                      <motion.div
+                        role="alert"
+                        initial={prefersReduced ? false : { opacity: 0, y: -4 }}
+                        animate={{ opacity: 1, y: 0 }}
+                        exit={{ opacity: 0, y: -4 }}
+                        transition={{ duration: MOTION_TOKENS.duration.fast }}
+                        className="flex items-start gap-2.5 p-3.5 border border-[#E5A94C]/70 bg-[#0B1118] text-xs text-[#E5A94C]"
+                      >
+                        <AlertCircle size={15} className="shrink-0 mt-0.5" />
+                        <span>{submitError}</span>
+                      </motion.div>
+                    )}
+                  </AnimatePresence>
+
                   <div className="flex flex-wrap items-center justify-between gap-4 pt-1">
                     <span className="font-mono text-[11px] text-[#A8B1BB]">
-                      Client-side validation · Zero server storage
+                      Validated submission · Private delivery
                     </span>
                     <motion.button
                       type="submit"
-                      whileHover={prefersReduced ? undefined : { y: -1 }}
-                      whileTap={prefersReduced ? undefined : { scale: 0.98, y: 1 }}
+                      disabled={submitting}
+                      whileHover={prefersReduced || submitting ? undefined : { y: -1 }}
+                      whileTap={prefersReduced || submitting ? undefined : { scale: 0.98, y: 1 }}
                       transition={{ duration: MOTION_TOKENS.duration.press }}
-                      className="interactive-press min-h-[44px] px-7 py-3 text-sm font-semibold bg-[#477DFF] text-[#F0F2F4] hover:bg-[#72C9E8] hover:text-[#101923] transition-colors whitespace-nowrap"
+                      className="interactive-press min-h-[44px] px-7 py-3 text-sm font-semibold bg-[#477DFF] text-[#F0F2F4] hover:bg-[#72C9E8] hover:text-[#101923] disabled:opacity-55 disabled:cursor-not-allowed transition-colors whitespace-nowrap"
                     >
-                      Format Note
+                      {submitting ? 'Sending Feedback...' : 'Send Feedback'}
                     </motion.button>
                   </div>
                 </motion.form>

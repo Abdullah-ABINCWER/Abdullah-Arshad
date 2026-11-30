@@ -51,6 +51,10 @@ export interface ContactValidationResult {
   errors: Partial<Record<keyof ContactFormFields, string>>;
 }
 
+export const MIN_CONTACT_MESSAGE_LENGTH = 12;
+export const MAX_CONTACT_MESSAGE_LENGTH = 2500;
+export const MAX_CONTACT_NAME_LENGTH = 100;
+
 export function validateContactForm(fields: ContactFormFields): ContactValidationResult {
   const errors: Partial<Record<keyof ContactFormFields, string>> = {};
   const trimmedName = fields.name.trim();
@@ -59,14 +63,18 @@ export function validateContactForm(fields: ContactFormFields): ContactValidatio
 
   if (trimmedName.length < 2) {
     errors.name = 'Please enter at least 2 characters for your name.';
+  } else if (trimmedName.length > MAX_CONTACT_NAME_LENGTH) {
+    errors.name = `Please keep your name under ${MAX_CONTACT_NAME_LENGTH} characters.`;
   }
 
-  if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(trimmedEmail)) {
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(trimmedEmail) || trimmedEmail.length > 254) {
     errors.email = 'Please enter a valid email address.';
   }
 
-  if (trimmedMessage.length < 12) {
+  if (trimmedMessage.length < MIN_CONTACT_MESSAGE_LENGTH) {
     errors.message = 'Please share a brief note of at least 12 characters.';
+  } else if (trimmedMessage.length > MAX_CONTACT_MESSAGE_LENGTH) {
+    errors.message = `Please keep your message under ${MAX_CONTACT_MESSAGE_LENGTH} characters.`;
   }
 
   return {
