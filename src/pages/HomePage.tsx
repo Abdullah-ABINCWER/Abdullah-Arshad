@@ -509,13 +509,13 @@ export function HomePage({ onNavigate, introStage = 'done' }: HomePageProps) {
               >
                 <FrameTicks />
                 <ImageClipReveal variant="pan">
-                  <div className="aspect-[16/9] w-full overflow-hidden">
+                  <div className="aspect-[16/9] w-full bg-black overflow-hidden">
                     <ResilientImage
                       src={areaCreative.image}
                       alt={areaCreative.imageAlt}
                       fallbackTitle={areaCreative.title}
                       variant="dark"
-                      className="w-full h-full object-cover transition-transform duration-700 ease-out group-hover:scale-[1.03]"
+                      className="w-full h-full object-contain object-center transition-transform duration-700 ease-out group-hover:scale-[1.03]"
                     />
                   </div>
                 </ImageClipReveal>

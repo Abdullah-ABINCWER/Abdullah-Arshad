@@ -198,7 +198,9 @@ export function CreativeLabPage() {
                               <div
                                 className={`${
                                   isLead ? 'aspect-[16/10]' : 'aspect-[4/3]'
-                                } w-full overflow-hidden`}
+                                } w-full overflow-hidden ${
+                                  item.id === 'vd-vfx-geometry' ? 'bg-black' : ''
+                                }`}
                               >
                                 <ResilientImage
                                   src={item.image}
@@ -206,7 +208,11 @@ export function CreativeLabPage() {
                                   fallbackTitle={item.title}
                                   fallbackSubtitle={item.editableNote}
                                   variant="dark"
-                                  className="w-full h-full object-cover transition-transform duration-500 ease-[cubic-bezier(0.16,1,0.3,1)] group-hover:scale-[1.025]"
+                                  className={`w-full h-full ${
+                                    item.id === 'vd-vfx-geometry'
+                                      ? 'object-contain object-center'
+                                      : 'object-cover'
+                                  } transition-transform duration-500 ease-[cubic-bezier(0.16,1,0.3,1)] group-hover:scale-[1.025]`}
                                 />
                               </div>
                             </ImageClipReveal>

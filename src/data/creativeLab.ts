@@ -1,4 +1,4 @@
-import vfxMotionImg from '../assets/images/v4_vfx_motion_1795799827220.jpg';
+import { MEDIA_ASSETS } from './mediaAssets';
 import consoleVisualImg from '../assets/images/v4_studio_console_1795799848985.jpg';
 import tacticalArenaImg from '../assets/images/v4_tactical_arena_1795799827390.jpg';
 
@@ -41,8 +41,8 @@ export const CREATIVE_LAB_CONTENT = {
         title: 'Refractive Motion & VFX Composition',
         discipline: 'Visual Effects · Graphic Design',
         status: 'Ongoing Visual Study',
-        image: vfxMotionImg,
-        imageAlt: 'Abstract refractive glass and electric blue geometric vector study',
+        image: MEDIA_ASSETS.vfxLogo,
+        imageAlt: 'Gold metallic VFX monogram on black background',
         summary:
           'Layering sharp light trajectories, metallic grid structures, and high-contrast Midnight Navy surfaces for game branding and motion graphics.',
         editableNote: 'Focus — Layered geometric refraction, glow restraint & Midnight Navy surfaces.',
